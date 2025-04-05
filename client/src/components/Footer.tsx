@@ -1,0 +1,36 @@
+import React from "react";
+
+const Footer: React.FC = () => {
+  return (
+    <footer className="bg-white border-t border-gray-200">
+      <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <div className="md:flex md:items-center md:justify-between">
+          <div className="flex justify-center md:justify-start">
+            <h2 className="text-base font-semibold text-gray-900">OopsProof</h2>
+            <p className="ml-2 text-sm text-gray-500">
+              AI-Powered Babyproofing Assistant
+            </p>
+          </div>
+          <div className="mt-4 md:mt-0">
+            <div className="flex space-x-6 justify-center md:justify-end">
+              <a href="#" className="text-gray-400 hover:text-gray-500">
+                Terms
+              </a>
+              <a href="#" className="text-gray-400 hover:text-gray-500">
+                Privacy
+              </a>
+              <a href="#" className="text-gray-400 hover:text-gray-500">
+                Contact
+              </a>
+            </div>
+            <p className="mt-2 text-center md:text-right text-xs text-gray-500">
+              © 2023 OopsProof. All rights reserved.
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;

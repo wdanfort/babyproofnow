@@ -1,0 +1,169 @@
+import React, { useEffect, useState } from "react";
+import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { Analysis } from "@shared/schema";
+import ProgressBar from "@/components/ProgressBar";
+import AnalysisResult from "@/components/AnalysisResult";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { AppSession } from "@/App";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
+import { useToast } from "@/hooks/use-toast";
+
+interface AnalysisPageProps {
+  session: AppSession | null;
+  updateSessionStep: (step: AppSession["step"]) => void;
+}
+
+const AnalysisPage: React.FC<AnalysisPageProps> = ({
+  session,
+  updateSessionStep,
+}) => {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
+
+  // Redirect if no session
+  useEffect(() => {
+    if (!session) {
+      setLocation("/");
+    }
+  }, [session, setLocation]);
+
+  // Fetch analysis results
+  const { data: analyses, isLoading, isError } = useQuery<Analysis[]>({
+    queryKey: [session ? `/api/analyses/${session.sessionId}` : null],
+    enabled: !!session,
+    refetchInterval: isInitialLoading ? 2000 : false, // Poll every 2 seconds while initial loading
+  });
+
+  // Handle showing initial loading state
+  useEffect(() => {
+    if (analyses && analyses.length > 0) {
+      setIsInitialLoading(false);
+    }
+
+    // Set a timeout to stop loading state after 30 seconds
+    const timeout = setTimeout(() => {
+      setIsInitialLoading(false);
+    }, 30000);
+
+    return () => clearTimeout(timeout);
+  }, [analyses]);
+
+  const handleBackToUpload = () => {
+    if (session) {
+      updateSessionStep("upload");
+      setLocation("/upload");
+    }
+  };
+
+  const handleContinueToEmail = () => {
+    if (session) {
+      updateSessionStep("email");
+      setLocation("/email");
+    }
+  };
+
+  if (!session) {
+    return null; // Will redirect in useEffect
+  }
+
+  return (
+    <>
+      <ProgressBar currentStep="analysis" />
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Card>
+          <CardContent className="px-6 py-8">
+            {/* Loading state */}
+            {(isLoading || isInitialLoading) && (
+              <div className="flex items-center justify-center mb-8">
+                <Spinner className="h-12 w-12" />
+                <p className="ml-4 text-lg font-medium text-gray-700">
+                  Analyzing your photos with AI...
+                </p>
+              </div>
+            )}
+
+            {/* Error state */}
+            {isError && (
+              <div className="text-center py-8">
+                <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                  <svg
+                    className="h-6 w-6 text-red-600"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="mt-4 text-lg font-medium text-gray-900">
+                  Error loading analysis
+                </h3>
+                <p className="mt-2 text-gray-500">
+                  There was an error fetching your analysis results. Please try again.
+                </p>
+                <div className="mt-6">
+                  <Button onClick={() => window.location.reload()}>
+                    Retry
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* Results */}
+            {!isLoading && !isError && !isInitialLoading && (
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-6">
+                  Safety Analysis Results
+                </h2>
+
+                {analyses && analyses.length > 0 ? (
+                  analyses.map((analysis) => (
+                    <AnalysisResult
+                      key={analysis.id}
+                      filename={analysis.filename}
+                      roomType={analysis.room_type}
+                      riskLevel={analysis.risk_level}
+                      hazards={analysis.hazards}
+                    />
+                  ))
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500">
+                      No analysis results available yet. Please upload some photos first.
+                    </p>
+                  </div>
+                )}
+
+                <div className="flex justify-between mt-8">
+                  <Button variant="outline" onClick={handleBackToUpload}>
+                    <ArrowLeft className="h-4 w-4 mr-1" />
+                    Back to Upload
+                  </Button>
+                  <Button
+                    onClick={handleContinueToEmail}
+                    disabled={!analyses || analyses.length === 0}
+                  >
+                    Continue to Email Report
+                    <ArrowRight className="h-4 w-4 ml-1" />
+                  </Button>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </>
+  );
+};
+
+export default AnalysisPage;

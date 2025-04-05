@@ -1,0 +1,192 @@
+import React, { useEffect } from "react";
+import { useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { AppSession } from "@/App";
+import { ShieldCheck, Camera, Mail, AlertTriangle } from "lucide-react";
+
+interface HomeProps {
+  createSession: () => Promise<AppSession>;
+  session: AppSession | null;
+}
+
+const Home: React.FC<HomeProps> = ({ createSession, session }) => {
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    // If there's an active session, redirect to the appropriate step
+    if (session) {
+      switch (session.step) {
+        case "upload":
+          setLocation("/upload");
+          break;
+        case "analysis":
+          setLocation("/analysis");
+          break;
+        case "email":
+          setLocation("/email");
+          break;
+        case "success":
+          setLocation("/success");
+          break;
+      }
+    }
+  }, [session, setLocation]);
+
+  const handleGetStarted = async () => {
+    try {
+      await createSession();
+      setLocation("/upload");
+    } catch (error) {
+      console.error("Failed to create session:", error);
+    }
+  };
+
+  return (
+    <div className="bg-gray-50">
+      {/* Hero Section */}
+      <div className="relative bg-white overflow-hidden">
+        <div className="max-w-7xl mx-auto">
+          <div className="relative z-10 pb-8 bg-white sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32">
+            <main className="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
+              <div className="sm:text-center lg:text-left">
+                <h1 className="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
+                  <span className="block xl:inline">AI-Powered</span>{" "}
+                  <span className="block text-primary xl:inline">
+                    Babyproofing Assistant
+                  </span>
+                </h1>
+                <p className="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
+                  Upload photos of your home and our AI will identify potential
+                  hazards, assess risks, and provide personalized babyproofing
+                  recommendations.
+                </p>
+                <div className="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
+                  <div className="rounded-md shadow">
+                    <Button
+                      size="lg"
+                      className="w-full px-8 py-6 text-base"
+                      onClick={handleGetStarted}
+                    >
+                      Get Started
+                    </Button>
+                  </div>
+                  <div className="mt-3 sm:mt-0 sm:ml-3">
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      className="w-full px-8 py-6 text-base"
+                    >
+                      Learn More
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+        <div className="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
+          <div className="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full bg-gradient-to-r from-primary/10 to-primary/30 flex items-center justify-center">
+            <div className="text-center px-4">
+              <ShieldCheck className="h-24 w-24 text-primary mx-auto" />
+              <p className="mt-4 text-xl font-medium text-gray-900">
+                Keep your little ones safe
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* How It Works Section */}
+      <div className="py-12 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="lg:text-center">
+            <h2 className="text-base text-primary font-semibold tracking-wide uppercase">
+              How It Works
+            </h2>
+            <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+              Babyproofing made simple
+            </p>
+            <p className="mt-4 max-w-2xl text-xl text-gray-500 lg:mx-auto">
+              Our AI-powered system helps you identify and address potential
+              safety hazards in your home.
+            </p>
+          </div>
+
+          <div className="mt-10">
+            <div className="space-y-10 md:space-y-0 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-10">
+              <div className="flex flex-col items-center md:items-start">
+                <div className="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                  <Camera className="h-6 w-6" />
+                </div>
+                <div className="mt-5 text-center md:text-left">
+                  <h3 className="text-lg leading-6 font-medium text-gray-900">
+                    1. Upload Photos
+                  </h3>
+                  <p className="mt-2 text-base text-gray-500">
+                    Take photos of each room in your home and upload them to our
+                    secure platform.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center md:items-start">
+                <div className="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                  <AlertTriangle className="h-6 w-6" />
+                </div>
+                <div className="mt-5 text-center md:text-left">
+                  <h3 className="text-lg leading-6 font-medium text-gray-900">
+                    2. AI Analysis
+                  </h3>
+                  <p className="mt-2 text-base text-gray-500">
+                    Our advanced AI analyzes each image to identify potential
+                    hazards and safety risks.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center md:items-start">
+                <div className="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
+                  <Mail className="h-6 w-6" />
+                </div>
+                <div className="mt-5 text-center md:text-left">
+                  <h3 className="text-lg leading-6 font-medium text-gray-900">
+                    3. Get Recommendations
+                  </h3>
+                  <p className="mt-2 text-base text-gray-500">
+                    Receive a comprehensive report with personalized
+                    room-by-room safety recommendations.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* CTA Section */}
+      <div className="bg-primary">
+        <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8 lg:flex lg:items-center lg:justify-between">
+          <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <span className="block">Ready to babyproof your home?</span>
+            <span className="block text-indigo-100">
+              Start analyzing your space today.
+            </span>
+          </h2>
+          <div className="mt-8 flex lg:mt-0 lg:flex-shrink-0">
+            <div className="inline-flex rounded-md shadow">
+              <Button
+                size="lg"
+                className="w-full bg-white text-primary hover:bg-gray-50"
+                onClick={handleGetStarted}
+              >
+                Get Started
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Home;

@@ -1,0 +1,106 @@
+import {
+  users,
+  type User,
+  type InsertUser,
+  analyses,
+  type Analysis,
+  type InsertAnalysis,
+  sessions,
+  type Session,
+  type InsertSession,
+} from "@shared/schema";
+
+// Storage interface
+export interface IStorage {
+  // User methods
+  getUser(id: number): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  
+  // Analysis methods
+  createAnalysis(analysis: InsertAnalysis): Promise<Analysis>;
+  getAnalysesBySessionId(sessionId: string): Promise<Analysis[]>;
+  
+  // Session methods
+  createSession(session: InsertSession): Promise<Session>;
+  getSession(id: string): Promise<Session | undefined>;
+  updateSession(id: string, data: Partial<InsertSession>): Promise<Session>;
+}
+
+export class MemStorage implements IStorage {
+  private users: Map<number, User>;
+  private analyses: Map<number, Analysis>;
+  private sessions: Map<string, Session>;
+  private userIdCounter: number;
+  private analysisIdCounter: number;
+  
+  constructor() {
+    this.users = new Map();
+    this.analyses = new Map();
+    this.sessions = new Map();
+    this.userIdCounter = 1;
+    this.analysisIdCounter = 1;
+  }
+  
+  // User methods
+  async getUser(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+  
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => user.email === email,
+    );
+  }
+  
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = this.userIdCounter++;
+    const user: User = { ...insertUser, id };
+    this.users.set(id, user);
+    return user;
+  }
+  
+  // Analysis methods
+  async createAnalysis(insertAnalysis: InsertAnalysis): Promise<Analysis> {
+    const id = this.analysisIdCounter++;
+    const analysis: Analysis = { ...insertAnalysis, id };
+    this.analyses.set(id, analysis);
+    return analysis;
+  }
+  
+  async getAnalysesBySessionId(sessionId: string): Promise<Analysis[]> {
+    return Array.from(this.analyses.values()).filter(
+      (analysis) => analysis.session_id === sessionId,
+    );
+  }
+  
+  // Session methods
+  async createSession(insertSession: InsertSession): Promise<Session> {
+    const session: Session = { ...insertSession, id: insertSession.id || this.generateSessionId() };
+    this.sessions.set(session.id, session);
+    return session;
+  }
+  
+  async getSession(id: string): Promise<Session | undefined> {
+    return this.sessions.get(id);
+  }
+  
+  async updateSession(id: string, data: Partial<InsertSession>): Promise<Session> {
+    const session = this.sessions.get(id);
+    
+    if (!session) {
+      throw new Error(`Session with id ${id} not found`);
+    }
+    
+    const updatedSession: Session = { ...session, ...data };
+    this.sessions.set(id, updatedSession);
+    return updatedSession;
+  }
+  
+  private generateSessionId(): string {
+    return Math.random().toString(36).substring(2, 15) + 
+           Math.random().toString(36).substring(2, 15);
+  }
+}
+
+export const storage = new MemStorage();
