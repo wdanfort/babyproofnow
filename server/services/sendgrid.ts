@@ -51,10 +51,7 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter }:
     // Create the email
     const msg = {
       to,
-      from: {
-        email: 'noreply@oopsproof.com',
-        name: 'OopsProof Baby Safety'
-      }, // This email should be verified with SendGrid
+      from: 'safety@oopsproof.com', // This email should be verified with SendGrid
       subject: 'Your OopsProof Baby Safety Report',
       html: `
         <!DOCTYPE html>
@@ -117,18 +114,8 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter }:
 
     await sgMail.send(msg);
     return true;
-  } catch (error: unknown) {
+  } catch (error) {
     console.error('SendGrid email error:', error);
-    
-    // Log additional details if available
-    if (error && typeof error === 'object' && 'code' in error) {
-      console.error('SendGrid error details:', {
-        statusCode: (error as any).code,
-        body: (error as any).response?.body,
-        headers: (error as any).response?.headers
-      });
-    }
-    
     return false;
   }
 }

@@ -8,11 +8,7 @@ import {
   sessions,
   type Session,
   type InsertSession,
-  type Hazard,
 } from "@shared/schema";
-import { eq } from "drizzle-orm";
-import { db } from "./db";
-import { nanoid } from "nanoid";
 
 // Storage interface
 export interface IStorage {
@@ -31,91 +27,80 @@ export interface IStorage {
   updateSession(id: string, data: Partial<InsertSession>): Promise<Session>;
 }
 
-export class DatabaseStorage implements IStorage {
+export class MemStorage implements IStorage {
+  private users: Map<number, User>;
+  private analyses: Map<number, Analysis>;
+  private sessions: Map<string, Session>;
+  private userIdCounter: number;
+  private analysisIdCounter: number;
+  
+  constructor() {
+    this.users = new Map();
+    this.analyses = new Map();
+    this.sessions = new Map();
+    this.userIdCounter = 1;
+    this.analysisIdCounter = 1;
+  }
+  
   // User methods
   async getUser(id: number): Promise<User | undefined> {
-    const result = await db.select().from(users).where(eq(users.id, id));
-    return result.length > 0 ? result[0] : undefined;
+    return this.users.get(id);
   }
   
   async getUserByEmail(email: string): Promise<User | undefined> {
-    const result = await db.select().from(users).where(eq(users.email, email));
-    return result.length > 0 ? result[0] : undefined;
+    return Array.from(this.users.values()).find(
+      (user) => user.email === email,
+    );
   }
   
   async createUser(insertUser: InsertUser): Promise<User> {
-    // Ensure subscribedToNewsletter is never undefined
-    const userToInsert = {
-      ...insertUser,
-      subscribedToNewsletter: insertUser.subscribedToNewsletter ?? false
-    };
-    const result = await db.insert(users).values(userToInsert).returning();
-    return result[0];
+    const id = this.userIdCounter++;
+    const user: User = { ...insertUser, id };
+    this.users.set(id, user);
+    return user;
   }
   
   // Analysis methods
   async createAnalysis(insertAnalysis: InsertAnalysis): Promise<Analysis> {
-    // Using direct SQL query to bypass TypeScript issues with jsonb columns
-    // @ts-ignore
-    const query = db.insert(analyses).values(insertAnalysis);
-    const result = await query.returning();
-    return result[0];
+    const id = this.analysisIdCounter++;
+    const analysis: Analysis = { ...insertAnalysis, id };
+    this.analyses.set(id, analysis);
+    return analysis;
   }
   
   async getAnalysesBySessionId(sessionId: string): Promise<Analysis[]> {
-    return db.select().from(analyses).where(eq(analyses.session_id, sessionId));
+    return Array.from(this.analyses.values()).filter(
+      (analysis) => analysis.session_id === sessionId,
+    );
   }
   
   // Session methods
   async createSession(insertSession: InsertSession): Promise<Session> {
-    // Use the provided ID if it exists
-    const sessionValues = {
-      id: insertSession.id,
-      created_at: insertSession.created_at,
-      email: insertSession.email || null,
-      completed: insertSession.completed ?? false
-    };
-    
-    // @ts-ignore - TypeScript issues with jsonb columns
-    const query = db.insert(sessions).values(sessionValues);
-    
-    const result = await query.returning();
-    return result[0];
+    const session: Session = { ...insertSession, id: insertSession.id || this.generateSessionId() };
+    this.sessions.set(session.id, session);
+    return session;
   }
   
   async getSession(id: string): Promise<Session | undefined> {
-    const result = await db.select().from(sessions).where(eq(sessions.id, id));
-    return result.length > 0 ? result[0] : undefined;
+    return this.sessions.get(id);
   }
   
   async updateSession(id: string, data: Partial<InsertSession>): Promise<Session> {
-    // Ensure we're not sending undefined values to the database
-    const updateData: Partial<Session> = {};
+    const session = this.sessions.get(id);
     
-    if (data.email !== undefined) {
-      updateData.email = data.email || null;
-    }
-    
-    if (data.completed !== undefined) {
-      updateData.completed = data.completed;
-    }
-    
-    if (data.created_at !== undefined) {
-      updateData.created_at = data.created_at;
-    }
-    
-    const result = await db
-      .update(sessions)
-      .set(updateData)
-      .where(eq(sessions.id, id))
-      .returning();
-    
-    if (result.length === 0) {
+    if (!session) {
       throw new Error(`Session with id ${id} not found`);
     }
     
-    return result[0];
+    const updatedSession: Session = { ...session, ...data };
+    this.sessions.set(id, updatedSession);
+    return updatedSession;
+  }
+  
+  private generateSessionId(): string {
+    return Math.random().toString(36).substring(2, 15) + 
+           Math.random().toString(36).substring(2, 15);
   }
 }
 
-export const storage = new DatabaseStorage();
+export const storage = new MemStorage();
