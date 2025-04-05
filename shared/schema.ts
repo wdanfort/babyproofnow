@@ -49,6 +49,7 @@ export const sessions = pgTable("sessions", {
   email: text("email"),
   created_at: text("created_at").notNull(),
   completed: boolean("completed").default(false),
+  step: text("step").default("upload"),
 });
 
 // Insert schemas

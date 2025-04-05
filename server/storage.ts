@@ -118,7 +118,8 @@ export class MemStorage implements IStorage {
       ...insertSession,
       id: sessionId,
       email: null,
-      completed: false
+      completed: false,
+      step: "upload"
     };
     
     this.sessions.set(session.id, session);
