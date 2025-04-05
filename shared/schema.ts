@@ -63,9 +63,7 @@ export const insertAnalysisSchema = createInsertSchema(analyses).omit({
   id: true,
 });
 
-export const insertSessionSchema = createInsertSchema(sessions).omit({
-  id: true,
-});
+export const insertSessionSchema = createInsertSchema(sessions);
 
 // Additional schemas for validation
 export const emailSchema = z.object({

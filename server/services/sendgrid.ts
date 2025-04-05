@@ -117,15 +117,15 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter }:
 
     await sgMail.send(msg);
     return true;
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('SendGrid email error:', error);
     
     // Log additional details if available
-    if (error.response) {
+    if (error && typeof error === 'object' && 'code' in error) {
       console.error('SendGrid error details:', {
-        statusCode: error.code,
-        body: error.response.body,
-        headers: error.response.headers
+        statusCode: (error as any).code,
+        body: (error as any).response?.body,
+        headers: (error as any).response?.headers
       });
     }
     
