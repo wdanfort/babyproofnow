@@ -68,16 +68,16 @@ export class DatabaseStorage implements IStorage {
   
   // Session methods
   async createSession(insertSession: InsertSession): Promise<Session> {
-    // Using direct SQL query to bypass TypeScript issues
-    const sessionId = nanoid();
-    
-    // @ts-ignore
-    const query = db.insert(sessions).values({
-      id: sessionId,
+    // Use the provided ID if it exists
+    const sessionValues = {
+      id: insertSession.id,
       created_at: insertSession.created_at,
       email: insertSession.email || null,
       completed: insertSession.completed ?? false
-    });
+    };
+    
+    // @ts-ignore - TypeScript issues with jsonb columns
+    const query = db.insert(sessions).values(sessionValues);
     
     const result = await query.returning();
     return result[0];
