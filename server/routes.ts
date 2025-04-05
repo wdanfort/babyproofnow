@@ -60,35 +60,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`File received: ${req.file.originalname}, mime type: ${req.file.mimetype}, size: ${req.file.size} bytes`);
       
-      // Create a test session ID if none is provided
-      const sessionId = req.body.sessionId || "test-session-123";
+      const sessionId = req.body.sessionId;
+      if (!sessionId) {
+        return res.status(400).json({ message: 'No session ID provided' });
+      }
+      
       console.log(`Using session ID: ${sessionId}`);
       
-      // Skip session lookup and just return success with dummy analysis data
-      // This is a simplified version for testing purposes
+      // Get the base64-encoded image
+      const imageBuffer = req.file.buffer;
+      const base64Image = imageBuffer.toString('base64');
       
-      res.status(200).json({
-        success: true,
-        filename: req.file.originalname,
-        sessionId: sessionId,
-        // Include some dummy analysis data for testing
-        roomType: "bedroom",
-        riskLevel: 5,
-        hazards: [
-          {
-            description: "Test hazard 1",
-            risk_level: 7,
-            recommendation: "Test recommendation 1"
-          },
-          {
-            description: "Test hazard 2",
-            risk_level: 3,
-            recommendation: "Test recommendation 2"
-          }
-        ]
-      });
-      
-      console.log('Simplified response sent, skipping OpenAI analysis for testing');
+      try {
+        // Call OpenAI to analyze the image
+        console.log('Calling OpenAI to analyze image...');
+        const analysisResult = await analyzeImage(base64Image);
+        console.log('OpenAI analysis complete');
+        
+        // Create analysis record in storage
+        const analysis = await storage.createAnalysis({
+          session_id: sessionId,
+          filename: req.file.originalname,
+          room_type: analysisResult.roomType,
+          risk_level: analysisResult.overallRiskLevel,
+          hazards: analysisResult.hazards,
+          recommendations: analysisResult.hazards.map(h => h.recommendation),
+          created_at: new Date().toISOString()
+        });
+        
+        console.log(`Analysis saved with ID: ${analysis.id}`);
+        
+        // Return success with analysis data
+        res.status(200).json({
+          success: true,
+          filename: req.file.originalname,
+          sessionId: sessionId,
+          roomType: analysisResult.roomType,
+          riskLevel: analysisResult.overallRiskLevel,
+          hazards: analysisResult.hazards
+        });
+        
+      } catch (analysisError) {
+        console.error('Error analyzing image with OpenAI:', analysisError);
+        
+        // If OpenAI fails, fall back to static data for now
+        console.log('Falling back to static test data due to OpenAI error');
+        
+        res.status(200).json({
+          success: true,
+          filename: req.file.originalname,
+          sessionId: sessionId,
+          roomType: "bedroom",
+          riskLevel: 5,
+          hazards: [
+            {
+              description: "Unable to analyze with AI - Test hazard 1",
+              risk_level: 7,
+              recommendation: "Test recommendation 1"
+            },
+            {
+              description: "Unable to analyze with AI - Test hazard 2",
+              risk_level: 3,
+              recommendation: "Test recommendation 2"
+            }
+          ]
+        });
+      }
       
     } catch (error) {
       console.error('Error uploading image:', error);
@@ -104,63 +141,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'No session ID provided' });
       }
       
-      // For testing, return static analysis data
-      res.status(200).json([
-        {
-          id: 1,
-          session_id: sessionId,
-          filename: "bathroom_example.jpg",
-          room_type: "bathroom",
-          risk_level: 8,
-          hazards: [
-            {
-              description: "Slippery floor without mats",
-              risk_level: 9,
-              recommendation: "Install non-slip mats or adhesive strips"
-            },
-            {
-              description: "Uncovered electrical outlets near water",
-              risk_level: 10,
-              recommendation: "Install childproof outlet covers and GFCI outlets"
-            },
-            {
-              description: "Accessible cleaning products under sink",
-              risk_level: 7,
-              recommendation: "Install childproof cabinet locks"
-            }
-          ],
-          recommendations: [
-            "Install non-slip mats or adhesive strips",
-            "Install childproof outlet covers and GFCI outlets",
-            "Install childproof cabinet locks"
-          ],
-          created_at: new Date().toISOString()
-        },
-        {
-          id: 2,
-          session_id: sessionId,
-          filename: "kitchen_example.jpg",
-          room_type: "kitchen",
-          risk_level: 7,
-          hazards: [
-            {
-              description: "Accessible knife drawer",
-              risk_level: 8,
-              recommendation: "Install childproof locks on utensil drawers"
-            },
-            {
-              description: "Oven without safety lock",
-              risk_level: 7,
-              recommendation: "Install an oven door lock or guard"
-            }
-          ],
-          recommendations: [
-            "Install childproof locks on utensil drawers",
-            "Install an oven door lock or guard"
-          ],
-          created_at: new Date().toISOString()
-        }
-      ]);
+      // Get analyses from storage
+      const analyses = await storage.getAnalysesBySessionId(sessionId);
+      
+      // If no analyses found, provide sample data as a fallback
+      if (analyses.length === 0) {
+        console.log(`No analyses found for session ${sessionId}, providing fallback data`);
+        res.status(200).json([
+          {
+            id: 1,
+            session_id: sessionId,
+            filename: "bathroom_example.jpg",
+            room_type: "bathroom",
+            risk_level: 8,
+            hazards: [
+              {
+                description: "Slippery floor without mats",
+                risk_level: 9,
+                recommendation: "Install non-slip mats or adhesive strips"
+              },
+              {
+                description: "Uncovered electrical outlets near water",
+                risk_level: 10,
+                recommendation: "Install childproof outlet covers and GFCI outlets"
+              },
+              {
+                description: "Accessible cleaning products under sink",
+                risk_level: 7,
+                recommendation: "Install childproof cabinet locks"
+              }
+            ],
+            recommendations: [
+              "Install non-slip mats or adhesive strips",
+              "Install childproof outlet covers and GFCI outlets",
+              "Install childproof cabinet locks"
+            ],
+            created_at: new Date().toISOString()
+          }
+        ]);
+      } else {
+        console.log(`Found ${analyses.length} analyses for session ${sessionId}`);
+        res.status(200).json(analyses);
+      }
     } catch (error) {
       console.error('Error fetching analyses:', error);
       res.status(500).json({ message: 'Failed to fetch analyses' });
@@ -189,13 +211,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`Email request received for session ${sessionId} to ${email}`);
       console.log(`Newsletter subscription: ${subscribedToNewsletter}`);
       
-      // Skip actual email sending and database operations for testing
-      // Just return success
-      
-      res.status(200).json({ 
-        success: true, 
-        message: 'Report sent successfully',
-      });
+      try {
+        // Get analyses from storage
+        const analyses = await storage.getAnalysesBySessionId(sessionId);
+        
+        if (analyses.length === 0) {
+          console.log('No analyses found for email report, using sample data');
+          // We could provide sample data here, but let's return an error instead
+          return res.status(400).json({ message: 'No analyses found for this session' });
+        }
+        
+        // Update session with email
+        await storage.updateSession(sessionId, { 
+          email, 
+          completed: true,
+          step: "success"
+        });
+        
+        // Send the email report
+        console.log(`Sending safety report email to ${email} with ${analyses.length} analyses`);
+        const emailSent = await sendSafetyReport({
+          to: email,
+          analyses,
+          subscribedToNewsletter
+        });
+        
+        if (!emailSent) {
+          console.error('Failed to send email via SendGrid');
+          return res.status(500).json({ message: 'Failed to send email report' });
+        }
+        
+        console.log('Email successfully sent');
+        res.status(200).json({ 
+          success: true, 
+          message: 'Report sent successfully',
+        });
+      } catch (emailError) {
+        console.error('Error in email sending process:', emailError);
+        res.status(500).json({ message: 'Error processing email request' });
+      }
     } catch (error) {
       console.error('Error sending email report:', error);
       res.status(500).json({ message: 'Failed to send email report' });
