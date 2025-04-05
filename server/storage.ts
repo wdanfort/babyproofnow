@@ -8,6 +8,7 @@ import {
   sessions,
   type Session,
   type InsertSession,
+  type Hazard,
 } from "@shared/schema";
 
 // Storage interface
@@ -55,7 +56,11 @@ export class MemStorage implements IStorage {
   
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = this.userIdCounter++;
-    const user: User = { ...insertUser, id };
+    const user: User = {
+      ...insertUser,
+      id,
+      subscribedToNewsletter: insertUser.subscribedToNewsletter || false
+    };
     this.users.set(id, user);
     return user;
   }
@@ -63,7 +68,38 @@ export class MemStorage implements IStorage {
   // Analysis methods
   async createAnalysis(insertAnalysis: InsertAnalysis): Promise<Analysis> {
     const id = this.analysisIdCounter++;
-    const analysis: Analysis = { ...insertAnalysis, id };
+    
+    // Create properly typed hazards array for Database
+    const typedHazards: { description: string; risk_level: number; recommendation: string }[] = [];
+    if (Array.isArray(insertAnalysis.hazards)) {
+      for (const hazard of insertAnalysis.hazards) {
+        typedHazards.push({
+          description: String(hazard.description || ''),
+          risk_level: Number(hazard.risk_level || 0),
+          recommendation: String(hazard.recommendation || '')
+        });
+      }
+    }
+    
+    // Create properly typed recommendations array
+    const recommendations: string[] = [];
+    if (Array.isArray(insertAnalysis.recommendations)) {
+      for (const rec of insertAnalysis.recommendations) {
+        recommendations.push(String(rec));
+      }
+    }
+    
+    const analysis: Analysis = {
+      id,
+      session_id: insertAnalysis.session_id,
+      filename: insertAnalysis.filename,
+      room_type: insertAnalysis.room_type,
+      risk_level: insertAnalysis.risk_level,
+      hazards: typedHazards,
+      recommendations,
+      created_at: insertAnalysis.created_at
+    };
+    
     this.analyses.set(id, analysis);
     return analysis;
   }
@@ -76,7 +112,15 @@ export class MemStorage implements IStorage {
   
   // Session methods
   async createSession(insertSession: InsertSession): Promise<Session> {
-    const session: Session = { ...insertSession, id: insertSession.id || this.generateSessionId() };
+    const sessionId = this.generateSessionId();
+    
+    const session: Session = { 
+      ...insertSession,
+      id: sessionId,
+      email: null,
+      completed: false
+    };
+    
     this.sessions.set(session.id, session);
     return session;
   }

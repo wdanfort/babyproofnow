@@ -35,15 +35,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // prefix all routes with /api
   app.post('/api/sessions', async (req: Request, res: Response) => {
     try {
-      const sessionId = nanoid();
-      
-      await storage.createSession({
-        id: sessionId,
-        created_at: new Date().toISOString(),
-        completed: false,
+      // Create a new session
+      const session = await storage.createSession({
+        created_at: new Date().toISOString()
       });
       
-      res.status(201).json({ sessionId });
+      console.log(`New session created with ID: ${session.id}`);
+      
+      res.status(201).json({ sessionId: session.id });
     } catch (error) {
       console.error('Error creating session:', error);
       res.status(500).json({ message: 'Failed to create session' });
@@ -52,11 +51,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/upload', upload.single('image'), async (req: Request, res: Response) => {
     try {
+      console.log('Upload request received');
+      
       if (!req.file) {
+        console.log('No file received in request');
         return res.status(400).json({ message: 'No image file provided' });
       }
       
+      console.log(`File received: ${req.file.originalname}, mime type: ${req.file.mimetype}, size: ${req.file.size} bytes`);
+      
       const { sessionId } = req.body;
+      console.log(`Session ID from request: ${sessionId}`);
       
       if (!sessionId) {
         return res.status(400).json({ message: 'No session ID provided' });
@@ -64,6 +69,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Check if session exists
       const session = await storage.getSession(sessionId);
+      console.log(`Session found: ${!!session}`);
       
       if (!session) {
         return res.status(404).json({ message: 'Session not found' });
@@ -72,18 +78,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Convert file buffer to base64
       const base64Image = req.file.buffer.toString('base64');
       const filename = req.file.originalname || `image-${Date.now()}${path.extname(req.file.originalname || '.jpg')}`;
+      console.log(`Processing image: ${filename}`);
       
+      // Send success response immediately
       res.status(200).json({
         success: true,
         filename,
         sessionId,
       });
       
+      console.log('Response sent, beginning image analysis in background');
+      
       // Background processing to analyze the image
       setTimeout(async () => {
         try {
+          console.log(`Starting OpenAI analysis for ${filename}`);
           // Analyze the image using OpenAI
           const analysis = await analyzeImage(base64Image);
+          console.log(`Analysis completed for ${filename}, room type: ${analysis.roomType}, risk level: ${analysis.overallRiskLevel}`);
           
           // Store the analysis result
           await storage.createAnalysis({
@@ -95,8 +107,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             recommendations: analysis.hazards.map(h => h.recommendation),
             created_at: new Date().toISOString(),
           });
+          console.log(`Analysis saved for ${filename}`);
         } catch (error) {
-          console.error('Error processing image in background:', error);
+          console.error(`Error processing image in background for ${filename}:`, error);
         }
       }, 0);
     } catch (error) {
