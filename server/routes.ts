@@ -42,7 +42,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`New session created with ID: ${session.id}`);
       
-      res.status(201).json({ sessionId: session.id });
+      // Return the entire session object
+      res.status(201).json(session);
     } catch (error) {
       console.error('Error creating session:', error);
       res.status(500).json({ message: 'Failed to create session' });
@@ -71,11 +72,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const imageBuffer = req.file.buffer;
       const base64Image = imageBuffer.toString('base64');
       
+      // Check if we have a valid API key before attempting to use OpenAI
+      if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === "missing-api-key") {
+        console.error('Missing OpenAI API key - Cannot analyze image');
+        return res.status(400).json({ 
+          message: 'OpenAI API key is missing or invalid. Please provide a valid API key to use image analysis.'
+        });
+      }
+
       try {
         // Call OpenAI to analyze the image
         console.log('Calling OpenAI to analyze image...');
         const analysisResult = await analyzeImage(base64Image);
-        console.log('OpenAI analysis complete');
+        console.log('OpenAI analysis complete:', analysisResult);
         
         // Create analysis record in storage
         const analysis = await storage.createAnalysis({
@@ -102,28 +111,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
       } catch (analysisError) {
         console.error('Error analyzing image with OpenAI:', analysisError);
-        
-        // If OpenAI fails, fall back to static data for now
-        console.log('Falling back to static test data due to OpenAI error');
-        
-        res.status(200).json({
-          success: true,
-          filename: req.file.originalname,
-          sessionId: sessionId,
-          roomType: "bedroom",
-          riskLevel: 5,
-          hazards: [
-            {
-              description: "Unable to analyze with AI - Test hazard 1",
-              risk_level: 7,
-              recommendation: "Test recommendation 1"
-            },
-            {
-              description: "Unable to analyze with AI - Test hazard 2",
-              risk_level: 3,
-              recommendation: "Test recommendation 2"
-            }
-          ]
+        return res.status(500).json({ 
+          message: 'Failed to analyze image with OpenAI. Please try again.',
+          error: analysisError instanceof Error ? analysisError.message : 'Unknown error'
         });
       }
       
@@ -144,45 +134,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get analyses from storage
       const analyses = await storage.getAnalysesBySessionId(sessionId);
       
-      // If no analyses found, provide sample data as a fallback
-      if (analyses.length === 0) {
-        console.log(`No analyses found for session ${sessionId}, providing fallback data`);
-        res.status(200).json([
-          {
-            id: 1,
-            session_id: sessionId,
-            filename: "bathroom_example.jpg",
-            room_type: "bathroom",
-            risk_level: 8,
-            hazards: [
-              {
-                description: "Slippery floor without mats",
-                risk_level: 9,
-                recommendation: "Install non-slip mats or adhesive strips"
-              },
-              {
-                description: "Uncovered electrical outlets near water",
-                risk_level: 10,
-                recommendation: "Install childproof outlet covers and GFCI outlets"
-              },
-              {
-                description: "Accessible cleaning products under sink",
-                risk_level: 7,
-                recommendation: "Install childproof cabinet locks"
-              }
-            ],
-            recommendations: [
-              "Install non-slip mats or adhesive strips",
-              "Install childproof outlet covers and GFCI outlets",
-              "Install childproof cabinet locks"
-            ],
-            created_at: new Date().toISOString()
-          }
-        ]);
-      } else {
-        console.log(`Found ${analyses.length} analyses for session ${sessionId}`);
-        res.status(200).json(analyses);
-      }
+      console.log(`Found ${analyses.length} analyses for session ${sessionId}`);
+      res.status(200).json(analyses);
     } catch (error) {
       console.error('Error fetching analyses:', error);
       res.status(500).json({ message: 'Failed to fetch analyses' });
@@ -216,36 +169,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const analyses = await storage.getAnalysesBySessionId(sessionId);
         
         if (analyses.length === 0) {
-          console.log('No analyses found for email report, using sample data');
-          // We could provide sample data here, but let's return an error instead
-          return res.status(400).json({ message: 'No analyses found for this session' });
+          console.log('No analyses found for email report');
+          return res.status(400).json({ message: 'No analyses found for this session. Please upload and analyze at least one photo first.' });
         }
         
-        // Update session with email
-        await storage.updateSession(sessionId, { 
-          email, 
-          completed: true,
-          step: "success"
-        });
-        
-        // Send the email report
-        console.log(`Sending safety report email to ${email} with ${analyses.length} analyses`);
-        const emailSent = await sendSafetyReport({
-          to: email,
-          analyses,
-          subscribedToNewsletter
-        });
-        
-        if (!emailSent) {
-          console.error('Failed to send email via SendGrid');
-          return res.status(500).json({ message: 'Failed to send email report' });
+        // Check if SendGrid API key is available
+        if (!process.env.SENDGRID_API_KEY || process.env.SENDGRID_API_KEY === "missing-api-key") {
+          console.error('Missing SendGrid API key - Cannot send email');
+          return res.status(400).json({ 
+            message: 'SendGrid API key is missing or invalid. Please provide a valid API key to send emails.'
+          });
         }
         
-        console.log('Email successfully sent');
-        res.status(200).json({ 
-          success: true, 
-          message: 'Report sent successfully',
-        });
+        try {
+          // Send the email report
+          console.log(`Sending safety report email to ${email} with ${analyses.length} analyses`);
+          await sendSafetyReport({
+            to: email,
+            analyses,
+            subscribedToNewsletter
+          });
+          
+          // Update session with email only after successful email sending
+          await storage.updateSession(sessionId, { 
+            email, 
+            completed: true,
+            step: "success"
+          });
+          
+          console.log('Email successfully sent');
+          res.status(200).json({ 
+            success: true, 
+            message: 'Report sent successfully',
+          });
+        } catch (sendGridError) {
+          console.error('Error with SendGrid email:', sendGridError);
+          return res.status(500).json({ 
+            message: 'Failed to send email report. ' + 
+                    (sendGridError instanceof Error ? sendGridError.message : 'Unknown error with email service')
+          });
+        }
       } catch (emailError) {
         console.error('Error in email sending process:', emailError);
         res.status(500).json({ message: 'Error processing email request' });

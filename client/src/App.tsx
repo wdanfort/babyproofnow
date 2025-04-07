@@ -43,6 +43,7 @@ function Router() {
   // Create a new session
   const createSession = async () => {
     try {
+      console.log("Creating a new session...");
       const response = await fetch("/api/sessions", {
         method: "POST",
         headers: {
@@ -51,15 +52,19 @@ function Router() {
       });
 
       if (!response.ok) {
+        console.error("Server returned error:", response.status, response.statusText);
         throw new Error("Failed to create session");
       }
 
       const data = await response.json();
+      console.log("New session created:", data);
+      
       const newSession: AppSession = {
-        sessionId: data.sessionId,
+        sessionId: data.id, // Changed from data.sessionId to data.id to match server response
         step: "upload",
       };
 
+      console.log("Setting session:", newSession);
       setSession(newSession);
       localStorage.setItem("oopsProofSession", JSON.stringify(newSession));
       return newSession;

@@ -122,23 +122,43 @@ export class MemStorage implements IStorage {
       step: "upload"
     };
     
-    this.sessions.set(session.id, session);
+    this.sessions.set(sessionId, session);
+    console.log(`Created session in storage with ID: ${sessionId}`);
     return session;
   }
   
   async getSession(id: string): Promise<Session | undefined> {
-    return this.sessions.get(id);
+    const session = this.sessions.get(id);
+    console.log(`Retrieved session for ID ${id}: ${session ? 'found' : 'not found'}`);
+    return session;
   }
   
   async updateSession(id: string, data: Partial<InsertSession>): Promise<Session> {
+    console.log(`Attempting to update session ${id} with data:`, data);
+    
+    // Check if session exists in map
     const session = this.sessions.get(id);
     
     if (!session) {
-      throw new Error(`Session with id ${id} not found`);
+      console.log(`Session with ID ${id} not found. Available session IDs:`, Array.from(this.sessions.keys()));
+      
+      // Create a new session if it doesn't exist
+      const newSession: Session = {
+        id: id,
+        created_at: new Date().toISOString(),
+        email: data.email || null,
+        completed: data.completed !== undefined ? data.completed : false,
+        step: data.step || "upload"
+      };
+      
+      this.sessions.set(id, newSession);
+      console.log(`Created new session for ID ${id} instead`);
+      return newSession;
     }
     
     const updatedSession: Session = { ...session, ...data };
     this.sessions.set(id, updatedSession);
+    console.log(`Updated session ${id} successfully`);
     return updatedSession;
   }
   

@@ -1,12 +1,23 @@
 import sgMail from '@sendgrid/mail';
 import { Analysis } from '@shared/schema';
 
-if (!process.env.SENDGRID_API_KEY) {
-  console.warn("Warning: SENDGRID_API_KEY environment variable is not set. Email functionality will not work.");
+// Check if SendGrid API key is properly configured
+const hasSendGridKey = !!process.env.SENDGRID_API_KEY && 
+                       process.env.SENDGRID_API_KEY !== "missing-api-key";
+
+if (!hasSendGridKey) {
+  console.warn("Warning: SENDGRID_API_KEY environment variable is not set or invalid. Email functionality will not work.");
 }
 
-// Set SendGrid API key
-sgMail.setApiKey(process.env.SENDGRID_API_KEY || "missing-api-key");
+// Set SendGrid API key if we have one
+if (hasSendGridKey) {
+  try {
+    sgMail.setApiKey(process.env.SENDGRID_API_KEY as string);
+    console.log("SendGrid API key configured successfully");
+  } catch (error) {
+    console.error("Error configuring SendGrid API key:", error);
+  }
+}
 
 interface SendReportParams {
   to: string;
@@ -15,7 +26,15 @@ interface SendReportParams {
 }
 
 export async function sendSafetyReport({ to, analyses, subscribedToNewsletter }: SendReportParams): Promise<boolean> {
+  // Check if SendGrid is configured properly before attempting to send email
+  if (!hasSendGridKey) {
+    console.error('Cannot send email: SendGrid API key is missing or invalid');
+    throw new Error('SendGrid API key is not configured. Please provide a valid API key.');
+  }
+  
   try {
+    console.log(`Preparing to send email report to ${to} with ${analyses.length} analyses`);
+    
     // Format the analyses into a readable HTML format
     const analysesHtml = analyses.map((analysis) => {
       const roomTypeFormatted = analysis.room_type.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
@@ -100,7 +119,7 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter }:
             ` : ''}
             
             <div class="footer">
-              <p>© 2023 OopsProof. All rights reserved.</p>
+              <p>© ${new Date().getFullYear()} OopsProof. All rights reserved.</p>
               <p>
                 <a href="#" style="color: #4f46e5; text-decoration: none;">Terms</a> | 
                 <a href="#" style="color: #4f46e5; text-decoration: none;">Privacy</a> | 
@@ -112,10 +131,12 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter }:
       `,
     };
 
+    console.log('Sending email via SendGrid...');
     await sgMail.send(msg);
+    console.log('Email sent successfully!');
     return true;
   } catch (error) {
     console.error('SendGrid email error:', error);
-    return false;
+    throw new Error(`Failed to send email: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
