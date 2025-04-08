@@ -67,10 +67,11 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter }:
       `;
     }).join('');
 
-    // Create the email
+    // Create the email - use a valid sender email address
+    // The from address must be a verified sender in your SendGrid account
     const msg = {
       to,
-      from: 'safety@oopsproof.com', // This email should be verified with SendGrid
+      from: 'safety@oopsproof.com', // This should be a verified sender in SendGrid
       subject: 'Your OopsProof Baby Safety Report',
       html: `
         <!DOCTYPE html>
@@ -132,11 +133,38 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter }:
     };
 
     console.log('Sending email via SendGrid...');
-    await sgMail.send(msg);
-    console.log('Email sent successfully!');
-    return true;
+    try {
+      const response = await sgMail.send(msg);
+      console.log(`Email sent successfully! Status code: ${response[0]?.statusCode}`);
+      console.log(`Message ID: ${response[0]?.headers['x-message-id'] || 'Unknown'}`);
+      return true;
+    } catch (sendError: any) {
+      // Log detailed SendGrid API error information
+      console.error('SendGrid API error:');
+      
+      if (sendError.response) {
+        console.error(`Status code: ${sendError.response.statusCode}`);
+        console.error('Error body:', sendError.response.body);
+        
+        // Check for common SendGrid issues
+        if (sendError.response.statusCode === 403) {
+          console.error('AUTHORIZATION ERROR: Your SendGrid API key may not have the correct permissions');
+        } else if (sendError.response.statusCode === 401) {
+          console.error('AUTHENTICATION ERROR: Your SendGrid API key may be invalid');
+        } else if (sendError.response.body && sendError.response.body.errors) {
+          console.error('Specific errors:');
+          sendError.response.body.errors.forEach((err: any) => {
+            console.error(`- ${err.message} (${err.field || 'unknown field'})`);
+          });
+        }
+      } else {
+        console.error('Network or connection error:', sendError.message);
+      }
+      
+      throw new Error(`Failed to send email via SendGrid: ${sendError.message || 'Unknown error'}`);
+    }
   } catch (error) {
-    console.error('SendGrid email error:', error);
+    console.error('SendGrid email preparation error:', error);
     throw new Error(`Failed to send email: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }

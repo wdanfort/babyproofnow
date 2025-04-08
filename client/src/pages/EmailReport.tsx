@@ -75,20 +75,46 @@ const EmailReport: React.FC<EmailReportProps> = ({
     setIsSubmitting(true);
 
     try {
-      await apiRequest("POST", "/api/email-report", {
+      // Show a pending toast
+      const pendingToast = toast({
+        title: "Sending report...",
+        description: "We're preparing and sending your safety report.",
+      });
+      
+      const response = await apiRequest("POST", "/api/email-report", {
         ...data,
         sessionId: session.sessionId,
         subscribedToNewsletter: false // Always false now
       });
 
+      // Dismiss the pending toast
+      toast.dismiss(pendingToast);
+      
+      // Show success toast
+      toast({
+        title: "Success!",
+        description: "Your safety report has been processed and will be emailed to you shortly.",
+        variant: "default",
+      });
+      
+      // Update session step and navigate to success page
       updateSessionStep("success");
       setLocation("/success");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error sending email report:", error);
+      
+      // Determine the specific error message if possible
+      let errorMessage = "Failed to send the email report. Please try again later.";
+      
+      if (error.response && error.response.data && error.response.data.message) {
+        errorMessage = error.response.data.message;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
       toast({
         title: "Error",
-        description:
-          "Failed to send the email report. Please try again later.",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {

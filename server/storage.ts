@@ -89,6 +89,12 @@ export class MemStorage implements IStorage {
       }
     }
     
+    // Handle image data properly 
+    let image_data: string | null = null;
+    if (typeof insertAnalysis.image_data === 'string') {
+      image_data = insertAnalysis.image_data;
+    }
+    
     const analysis: Analysis = {
       id,
       session_id: insertAnalysis.session_id,
@@ -97,7 +103,8 @@ export class MemStorage implements IStorage {
       risk_level: insertAnalysis.risk_level,
       hazards: typedHazards,
       recommendations,
-      created_at: insertAnalysis.created_at
+      created_at: insertAnalysis.created_at,
+      image_data
     };
     
     this.analyses.set(id, analysis);
