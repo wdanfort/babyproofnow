@@ -74,7 +74,7 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
     // The from address must be a verified sender in your SendGrid account
     const msg = {
       to,
-      from: 'safety@oopsproof.com', // This should be a verified sender in SendGrid
+      from: 'wbdanforth@gmail.com', // This is a verified sender in SendGrid
       subject: 'Your OopsProof Baby Safety Report',
       html: `
         <!DOCTYPE html>
