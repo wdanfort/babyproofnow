@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import ProgressBar from "@/components/ProgressBar";
 import ImageUpload, { UploadedImage } from "@/components/ImageUpload";
@@ -19,6 +19,9 @@ const Upload: React.FC<UploadProps> = ({
 }) => {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const [childAge, setChildAge] = useState<string>("");
+  const [developmentStage, setDevelopmentStage] = useState<string>("");
+  const [homeType, setHomeType] = useState<string>("");
 
   useEffect(() => {
     // If there's no session, create one
@@ -34,7 +37,42 @@ const Upload: React.FC<UploadProps> = ({
     }
   }, [session, createSession, toast]);
 
+  // Save child information to session
+  const saveChildInfo = () => {
+    if (session) {
+      // Create an updated session for localStorage
+      const updatedSession = {
+        ...session,
+        childAge,
+        developmentStage,
+        homeType
+      };
+      
+      // Update localStorage
+      localStorage.setItem("oopsProofSession", JSON.stringify(updatedSession));
+      
+      // Update server-side session
+      fetch(`/api/sessions/${session.sessionId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          child_age: childAge,
+          development_stage: developmentStage,
+          home_type: homeType
+        }),
+      })
+        .then(response => response.json())
+        .then(data => console.log("Session updated on server:", data))
+        .catch(error => console.error("Error updating session:", error));
+    }
+  };
+
   const handleUploadComplete = (_images: UploadedImage[]) => {
+    // Save child information before proceeding
+    saveChildInfo();
+    
     if (session) {
       updateSessionStep("analysis");
       setLocation("/analysis");
@@ -65,8 +103,8 @@ const Upload: React.FC<UploadProps> = ({
               Our AI will analyze your photos of your home, identify potential hazards, and
               provide babyproofing recommendations. Take some time to photograph the spaces that you expect your child will access (intentionally or accidentally).
             </p>
-            <div className="bg-pink-50 p-4 rounded-lg mb-6">
-              <h3 className="font-medium text-gray-900 mb-2">Common rooms we recommend photographing include:</h3>
+            <div className="bg-blue-50 p-4 rounded-lg mb-6">
+              <h3 className="font-medium text-gray-900 mb-2">We recommend starting with these:</h3>
               <ul className="list-disc pl-5 space-y-1 text-gray-700">
                 <li>Kitchens</li>
                 <li>Nurseries</li>
@@ -75,6 +113,64 @@ const Upload: React.FC<UploadProps> = ({
                 <li>Bathrooms</li>
                 <li>Outdoor areas</li>
               </ul>
+            </div>
+            
+            <div className="border border-blue-200 rounded-lg p-4 mb-6">
+              <h3 className="font-medium text-gray-900 mb-3">Child Information</h3>
+              <p className="text-sm text-gray-600 mb-3">This helps us provide more personalized recommendations for your child's specific needs.</p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <label htmlFor="childAge" className="block text-sm font-medium text-gray-700">Age (months)</label>
+                  <select 
+                    id="childAge" 
+                    name="childAge" 
+                    value={childAge}
+                    onChange={(e) => setChildAge(e.target.value)}
+                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+                  >
+                    <option value="">Select age</option>
+                    <option value="0-6">0-6 months</option>
+                    <option value="7-12">7-12 months</option>
+                    <option value="13-18">13-18 months</option>
+                    <option value="19-24">19-24 months</option>
+                    <option value="25+">25+ months</option>
+                  </select>
+                </div>
+                
+                <div className="space-y-2">
+                  <label htmlFor="developmentStage" className="block text-sm font-medium text-gray-700">Development Stage</label>
+                  <select 
+                    id="developmentStage" 
+                    name="developmentStage"
+                    value={developmentStage}
+                    onChange={(e) => setDevelopmentStage(e.target.value)}
+                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+                  >
+                    <option value="">Select stage</option>
+                    <option value="rolling">Rolling</option>
+                    <option value="crawling">Crawling</option>
+                    <option value="walking">Walking</option>
+                    <option value="climbing">Climbing</option>
+                    <option value="running">Running</option>
+                  </select>
+                </div>
+                
+                <div className="space-y-2">
+                  <label htmlFor="homeType" className="block text-sm font-medium text-gray-700">Home Type</label>
+                  <select 
+                    id="homeType" 
+                    name="homeType"
+                    value={homeType}
+                    onChange={(e) => setHomeType(e.target.value)}
+                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+                  >
+                    <option value="">Select type</option>
+                    <option value="own">Own</option>
+                    <option value="rent">Rent</option>
+                  </select>
+                </div>
+              </div>
             </div>
 
             <ImageUpload

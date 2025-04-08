@@ -15,6 +15,9 @@ import Footer from "@/components/Footer";
 export type AppSession = {
   sessionId: string;
   step: "upload" | "analysis" | "email" | "success";
+  childAge?: string;
+  developmentStage?: string;
+  homeType?: string;
 };
 
 function Router() {

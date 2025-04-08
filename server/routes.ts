@@ -9,7 +9,8 @@ import {
   RoomType, 
   emailSchema, 
   insertSessionSchema, 
-  insertAnalysisSchema 
+  insertAnalysisSchema,
+  childInfoSchema
 } from "@shared/schema";
 import { analyzeImage } from "./services/openai";
 import { sendSafetyReport } from "./services/sendgrid";
@@ -33,6 +34,7 @@ const upload = multer({
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // prefix all routes with /api
+  // Create a new session
   app.post('/api/sessions', async (req: Request, res: Response) => {
     try {
       // Create a new session
@@ -47,6 +49,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error creating session:', error);
       res.status(500).json({ message: 'Failed to create session' });
+    }
+  });
+  
+  // Update session with child information
+  app.patch('/api/sessions/:sessionId', async (req: Request, res: Response) => {
+    try {
+      const { sessionId } = req.params;
+      
+      if (!sessionId) {
+        return res.status(400).json({ message: 'No session ID provided' });
+      }
+      
+      // Validate request body
+      const validation = childInfoSchema.safeParse(req.body);
+      
+      if (!validation.success) {
+        return res.status(400).json({ 
+          message: 'Invalid child information data', 
+          errors: validation.error.errors 
+        });
+      }
+      
+      const { child_age, development_stage, home_type } = validation.data;
+      
+      // Update session with child information
+      const updatedSession = await storage.updateSession(sessionId, {
+        child_age: child_age || null,
+        development_stage: development_stage || null,
+        home_type: home_type || null
+      });
+      
+      console.log(`Session ${sessionId} updated with child information`);
+      res.status(200).json(updatedSession);
+    } catch (error) {
+      console.error('Error updating session:', error);
+      res.status(500).json({ message: 'Failed to update session' });
     }
   });
 
@@ -81,9 +119,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       try {
-        // Call OpenAI to analyze the image
-        console.log('Calling OpenAI to analyze image...');
-        const analysisResult = await analyzeImage(base64Image);
+        // Get session information for child details
+        const session = await storage.getSession(sessionId);
+        
+        // Prepare child information for analysis if available
+        const childInfo = session ? {
+          childAge: session.child_age || undefined,
+          developmentStage: session.development_stage || undefined, 
+          homeType: session.home_type || undefined
+        } : undefined;
+        
+        // Call OpenAI to analyze the image with child information
+        console.log('Calling OpenAI to analyze image...', childInfo ? 'With child info' : 'Without child info');
+        const analysisResult = await analyzeImage(base64Image, childInfo);
         console.log('OpenAI analysis complete:', analysisResult);
         
         // Create analysis record in storage with image data

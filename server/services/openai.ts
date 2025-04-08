@@ -18,10 +18,38 @@ export interface AnalysisResult {
   overallRiskLevel: number;
 }
 
-export async function analyzeImage(base64Image: string): Promise<AnalysisResult> {
+export interface ChildInfo {
+  childAge?: string | null;
+  developmentStage?: string | null;
+  homeType?: string | null;
+}
+
+export async function analyzeImage(base64Image: string, childInfo?: ChildInfo): Promise<AnalysisResult> {
   try {
+    // Customize prompt based on child information
+    let childInfoText = "";
+    if (childInfo) {
+      const details = [];
+      if (childInfo.childAge) details.push(`Age: ${childInfo.childAge} months`);
+      if (childInfo.developmentStage) details.push(`Development Stage: ${childInfo.developmentStage}`);
+      if (childInfo.homeType) details.push(`Home Type: ${childInfo.homeType === 'own' ? 'Owned' : 'Rented'}`);
+      
+      if (details.length > 0) {
+        childInfoText = `
+Consider the following child-specific information when analyzing hazards:
+${details.join('\n')}
+
+IMPORTANT: Tailor your recommendations to be appropriate for this specific child's needs and development stage:
+- For younger infants (0-6 months), focus more on caregiver areas and items that will be relevant in coming months
+- For mobile infants (7-18 months), focus on low items, climbing hazards, and choking risks
+- For toddlers (19+ months), include advice about climbing, opening cabinets/doors, and accessing higher areas
+- For rented homes, suggest temporary/removable safety solutions when possible
+`;
+      }
+    }
+    
     const prompt = `
-    You are an expert in child safety and babyproofing. Analyze this image of a room and identify potential hazards for babies and toddlers (0-3 years old).
+    You are an expert in child safety and babyproofing. Analyze this image of a room and identify potential hazards for babies and toddlers (0-3 years old).${childInfoText}
 
     Provide the following information in JSON format:
     1. Room type: Identify the type of room (${ROOM_TYPES.join(", ")})

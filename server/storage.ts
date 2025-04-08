@@ -126,7 +126,10 @@ export class MemStorage implements IStorage {
       id: sessionId,
       email: null,
       completed: false,
-      step: "upload"
+      step: "upload",
+      child_age: null,
+      development_stage: null,
+      home_type: null
     };
     
     this.sessions.set(sessionId, session);
@@ -155,7 +158,10 @@ export class MemStorage implements IStorage {
         created_at: new Date().toISOString(),
         email: data.email || null,
         completed: data.completed !== undefined ? data.completed : false,
-        step: data.step || "upload"
+        step: data.step || "upload",
+        child_age: data.child_age || null,
+        development_stage: data.development_stage || null,
+        home_type: data.home_type || null
       };
       
       this.sessions.set(id, newSession);

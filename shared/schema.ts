@@ -51,6 +51,9 @@ export const sessions = pgTable("sessions", {
   created_at: text("created_at").notNull(),
   completed: boolean("completed").default(false),
   step: text("step").default("upload"),
+  child_age: text("child_age"),
+  development_stage: text("development_stage"),
+  home_type: text("home_type"),
 });
 
 // Insert schemas
@@ -78,6 +81,12 @@ export const emailSchema = z.object({
 export const uploadImageResponseSchema = z.object({
   imageUrl: z.string(),
   filename: z.string(),
+});
+
+export const childInfoSchema = z.object({
+  child_age: z.string().nullable().optional(),
+  development_stage: z.string().nullable().optional(),
+  home_type: z.string().nullable().optional()
 });
 
 // Types
