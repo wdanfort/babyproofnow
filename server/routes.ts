@@ -32,6 +32,15 @@ const upload = multer({
   },
 });
 
+// Helper function to format room type for display
+const formatRoomType = (roomType: string): string => {
+  return roomType
+    .replace(/_/g, " ")
+    .split(" ")
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+};
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // prefix all routes with /api
   // Create a new session
@@ -216,13 +225,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         analyses.reduce((acc, curr) => acc + curr.risk_level, 0) / analyses.length
       );
       
-      // Get the highest risk hazards (top 3)
-      const allHazards = analyses.flatMap(a => a.hazards);
+      // Get the highest risk hazards (top 3) with room information
+      const allHazards = analyses.flatMap(a => 
+        a.hazards.map(h => ({
+          ...h,
+          roomType: a.room_type,
+          roomId: a.id
+        }))
+      );
       const sortedHazards = [...allHazards].sort((a, b) => b.risk_level - a.risk_level);
       const topHazards = sortedHazards.slice(0, 3);
       
-      // Generate recommendations based on the top hazards
-      const topRecommendations = topHazards.map(h => h.recommendation);
+      // Generate recommendations based on the top hazards, with room information
+      const topRecommendations = topHazards.map(h => 
+        `${h.recommendation} (${formatRoomType(h.roomType)})`
+      );
+      
+      // Using formatRoomType function defined at the top
       
       // Get session info for child details
       const session = await storage.getSession(sessionId);

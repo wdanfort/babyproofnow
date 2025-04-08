@@ -13,6 +13,8 @@ interface TopHazard {
   description: string;
   risk_level: number;
   recommendation: string;
+  roomType?: string; // Added to associate hazard with room type
+  roomId?: number;   // Added to uniquely identify the room analysis
 }
 
 interface ChildInformation {
@@ -158,6 +160,11 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
                 <div>
                   <div className="font-medium text-gray-800">{hazard.description}</div>
                   <div className="text-sm text-gray-600">{hazard.recommendation}</div>
+                  {hazard.roomType && (
+                    <div className="text-xs text-blue-600 mt-1">
+                      Location: {formatRoomType(hazard.roomType)}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
