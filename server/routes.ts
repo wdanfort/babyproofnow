@@ -10,7 +10,8 @@ import {
   emailSchema, 
   insertSessionSchema, 
   insertAnalysisSchema,
-  childInfoSchema
+  childInfoSchema,
+  User
 } from "@shared/schema";
 import { analyzeImage } from "./services/openai";
 import { sendSafetyReport } from "./services/sendgrid";
@@ -268,6 +269,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Endpoint to send follow-up emails to users
+  app.get('/api/follow-up-emails', async (req: Request, res: Response) => {
+    try {
+      // Check for API key
+      const apiKey = req.headers['x-api-key'];
+      if (!apiKey || apiKey !== process.env.API_SECRET) {
+        return res.status(401).json({ message: 'Unauthorized: Invalid API key' });
+      }
+
+      // Find users who need follow-up emails
+      const usersForFollowUp = await storage.getUsersForFollowUp();
+      console.log(`Found ${usersForFollowUp.length} users who need follow-up emails`);
+
+      // For each user, send an appropriate follow-up email based on their child's development stage
+      const results = [];
+      for (const user of usersForFollowUp) {
+        try {
+          // In a real implementation, you would:
+          // 1. Generate personalized content based on user's child data
+          // 2. Send email with updated recommendations
+          // 3. Update the next follow-up date
+          
+          // For now, just record that we processed the user and update their follow-up date
+          console.log(`Would send follow-up email to ${user.email}`);
+          
+          // Calculate next follow-up date (6 months from now)
+          const nextFollowUpDate = new Date();
+          nextFollowUpDate.setMonth(nextFollowUpDate.getMonth() + 6);
+          
+          // Update the user's follow-up date
+          await storage.updateNextFollowUpDate(user.id, nextFollowUpDate.toISOString());
+          
+          results.push({
+            userId: user.id,
+            email: user.email,
+            status: 'processed',
+            nextFollowUp: nextFollowUpDate.toISOString()
+          });
+        } catch (userError) {
+          console.error(`Error processing follow-up for user ${user.id}:`, userError);
+          results.push({
+            userId: user.id,
+            email: user.email,
+            status: 'error',
+            error: userError instanceof Error ? userError.message : 'Unknown error'
+          });
+        }
+      }
+      
+      res.status(200).json({
+        processed: results.length,
+        results
+      });
+    } catch (error) {
+      console.error('Error processing follow-up emails:', error);
+      res.status(500).json({ message: 'Failed to process follow-up emails' });
+    }
+  });
+  
   app.post('/api/email-report', async (req: Request, res: Response) => {
     try {
       // Validate request body
@@ -280,7 +340,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      const { email, subscribedToNewsletter } = validation.data;
+      const { email, subscribedToNewsletter, first_name, last_name, notification_preferences = true } = validation.data;
       const { sessionId } = req.body;
       
       if (!sessionId) {
@@ -298,6 +358,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log('No analyses found for email report');
           return res.status(400).json({ message: 'No analyses found for this session. Please upload and analyze at least one photo first.' });
         }
+        
+        // Get session to retrieve child information
+        const session = await storage.getSession(sessionId);
         
         // Check if SendGrid API key is available
         if (!process.env.SENDGRID_API_KEY || process.env.SENDGRID_API_KEY === "missing-api-key") {
@@ -318,6 +381,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
             step: "success"
           });
           
+          // Create or update the user for follow-up emails
+          const userData = {
+            first_name: first_name,
+            last_name: last_name,
+            subscribedToNewsletter,
+            notification_preferences
+          };
+          
+          // Store user with child information for follow-up emails
+          const user = await storage.createOrUpdateUser(email, userData);
+          console.log(`User ${user.id} created/updated for follow-up emails`);
+          
+          // Calculate age-appropriate follow-up date based on child's current age
+          if (session && session.child_age) {
+            try {
+              // Extract numeric age from string like "3 months" or "2 years"
+              const ageString = session.child_age.toLowerCase();
+              const ageMatch = ageString.match(/(\d+)/);
+              let months = 0;
+              
+              if (ageMatch && ageMatch[1]) {
+                const ageNumber = parseInt(ageMatch[1], 10);
+                
+                if (ageString.includes('month')) {
+                  months = ageNumber;
+                } else if (ageString.includes('year')) {
+                  months = ageNumber * 12;
+                }
+                
+                // Determine follow-up timing based on age
+                let followUpMonths = 3; // Default to 3 months
+                
+                if (months < 6) {
+                  // For babies under 6 months, follow up in 2 months
+                  followUpMonths = 2;
+                } else if (months < 12) {
+                  // For babies 6-12 months, follow up in 3 months
+                  followUpMonths = 3;
+                } else if (months < 24) {
+                  // For toddlers 1-2 years, follow up in 4 months
+                  followUpMonths = 4;
+                } else {
+                  // For older children, follow up in 6 months
+                  followUpMonths = 6;
+                }
+                
+                // Calculate next follow-up date
+                const nextFollowUpDate = new Date();
+                nextFollowUpDate.setMonth(nextFollowUpDate.getMonth() + followUpMonths);
+                
+                // Update user with next follow-up date
+                await storage.updateNextFollowUpDate(user.id, nextFollowUpDate.toISOString());
+                console.log(`Set next follow-up date for user ${user.id} to ${nextFollowUpDate.toISOString()}`);
+              }
+            } catch (ageError) {
+              console.error('Error calculating follow-up date from age:', ageError);
+              // Use default follow-up date (handled in createOrUpdateUser)
+            }
+          }
+          
           console.log('Email flow completed, attempting to send email...');
           
           // Return success to the user immediately so they don't have to wait
@@ -330,7 +453,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           sendSafetyReport({
             to: email,
             analyses,
-            subscribedToNewsletter
+            subscribedToNewsletter,
+            firstName: first_name,
+            lastName: last_name,
+            notificationPreferences: notification_preferences
           }).then(() => {
             console.log(`Email successfully sent to ${email}`);
           }).catch(err => {

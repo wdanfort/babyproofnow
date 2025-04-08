@@ -10,6 +10,9 @@ import {
   type InsertSession,
   type Hazard,
 } from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
+import { nanoid } from "nanoid";
 
 // Storage interface
 export interface IStorage {
@@ -17,6 +20,9 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  createOrUpdateUser(email: string, data: Partial<InsertUser>): Promise<User>;
+  getUsersForFollowUp(): Promise<User[]>;
+  updateNextFollowUpDate(userId: number, nextFollowUpDate: string): Promise<void>;
   
   // Analysis methods
   createAnalysis(analysis: InsertAnalysis): Promise<Analysis>;
@@ -28,56 +34,97 @@ export interface IStorage {
   updateSession(id: string, data: Partial<InsertSession>): Promise<Session>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private analyses: Map<number, Analysis>;
-  private sessions: Map<string, Session>;
-  private userIdCounter: number;
-  private analysisIdCounter: number;
-  
-  constructor() {
-    this.users = new Map();
-    this.analyses = new Map();
-    this.sessions = new Map();
-    this.userIdCounter = 1;
-    this.analysisIdCounter = 1;
-  }
-  
+// Database implementation of storage
+export class DatabaseStorage implements IStorage {
   // User methods
   async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
-  
+
   async getUserByEmail(email: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.email === email,
-    );
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
   }
-  
+
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.userIdCounter++;
-    const user: User = {
-      ...insertUser,
-      id,
-      subscribedToNewsletter: insertUser.subscribedToNewsletter || false
-    };
-    this.users.set(id, user);
+    const [user] = await db.insert(users).values(insertUser).returning();
     return user;
   }
   
+  async createOrUpdateUser(email: string, data: Partial<InsertUser>): Promise<User> {
+    // Check if user exists
+    const existingUser = await this.getUserByEmail(email);
+    
+    if (existingUser) {
+      // Update the user
+      const [updatedUser] = await db
+        .update(users)
+        .set(data)
+        .where(eq(users.email, email))
+        .returning();
+      
+      return updatedUser;
+    } else {
+      // Create new user
+      const now = new Date().toISOString();
+      // Calculate next follow-up date (3 months from now by default)
+      const nextFollowUpDate = new Date();
+      nextFollowUpDate.setMonth(nextFollowUpDate.getMonth() + 3);
+      
+      const [newUser] = await db.insert(users).values({
+        email,
+        first_name: data.first_name || null,
+        last_name: data.last_name || null,
+        subscribedToNewsletter: data.subscribedToNewsletter || false,
+        notification_preferences: data.notification_preferences !== undefined ? data.notification_preferences : true,
+        last_follow_up_date: now,
+        next_follow_up_date: nextFollowUpDate.toISOString()
+      }).returning();
+      
+      return newUser;
+    }
+  }
+  
+  async getUsersForFollowUp(): Promise<User[]> {
+    const today = new Date().toISOString();
+    // Find users who have opted in for notifications and whose next follow-up date is today or earlier
+    const usersToNotify = await db
+      .select()
+      .from(users)
+      .where(
+        eq(users.notification_preferences, true)
+      );
+    
+    return usersToNotify.filter(user => {
+      if (!user.next_follow_up_date) return false;
+      return user.next_follow_up_date <= today;
+    });
+  }
+  
+  async updateNextFollowUpDate(userId: number, nextFollowUpDate: string): Promise<void> {
+    await db
+      .update(users)
+      .set({
+        last_follow_up_date: new Date().toISOString(),
+        next_follow_up_date: nextFollowUpDate
+      })
+      .where(eq(users.id, userId));
+  }
+
   // Analysis methods
   async createAnalysis(insertAnalysis: InsertAnalysis): Promise<Analysis> {
-    const id = this.analysisIdCounter++;
-    
-    // Create properly typed hazards array for Database
-    const typedHazards: { description: string; risk_level: number; recommendation: string }[] = [];
+    // Ensure proper typing for hazards and recommendations
+    const typedHazards: Hazard[] = [];
     if (Array.isArray(insertAnalysis.hazards)) {
       for (const hazard of insertAnalysis.hazards) {
-        typedHazards.push({
-          description: String(hazard.description || ''),
-          risk_level: Number(hazard.risk_level || 0),
-          recommendation: String(hazard.recommendation || '')
-        });
+        if (hazard && typeof hazard === 'object') {
+          typedHazards.push({
+            description: String(hazard.description || ''),
+            risk_level: Number(hazard.risk_level || 0),
+            recommendation: String(hazard.recommendation || '')
+          });
+        }
       }
     }
     
@@ -89,39 +136,33 @@ export class MemStorage implements IStorage {
       }
     }
     
-    // Handle image data properly 
+    // Handle image data
     let image_data: string | null = null;
     if (typeof insertAnalysis.image_data === 'string') {
       image_data = insertAnalysis.image_data;
     }
     
-    const analysis: Analysis = {
-      id,
-      session_id: insertAnalysis.session_id,
-      filename: insertAnalysis.filename,
-      room_type: insertAnalysis.room_type,
-      risk_level: insertAnalysis.risk_level,
+    // Create analysis with properly typed data
+    const [analysis] = await db.insert(analyses).values({
+      ...insertAnalysis,
       hazards: typedHazards,
-      recommendations,
-      created_at: insertAnalysis.created_at,
+      recommendations: recommendations,
       image_data
-    };
+    }).returning();
     
-    this.analyses.set(id, analysis);
     return analysis;
   }
-  
+
   async getAnalysesBySessionId(sessionId: string): Promise<Analysis[]> {
-    return Array.from(this.analyses.values()).filter(
-      (analysis) => analysis.session_id === sessionId,
-    );
+    return await db.select().from(analyses).where(eq(analyses.session_id, sessionId));
   }
-  
+
   // Session methods
   async createSession(insertSession: InsertSession): Promise<Session> {
-    const sessionId = this.generateSessionId();
+    const sessionId = nanoid(16);
     
-    const session: Session = { 
+    // Create new session with default values
+    const [session] = await db.insert(sessions).values({
       ...insertSession,
       id: sessionId,
       email: null,
@@ -130,30 +171,29 @@ export class MemStorage implements IStorage {
       child_age: null,
       development_stage: null,
       home_type: null
-    };
+    }).returning();
     
-    this.sessions.set(sessionId, session);
-    console.log(`Created session in storage with ID: ${sessionId}`);
+    console.log(`Created session in database with ID: ${sessionId}`);
     return session;
   }
-  
+
   async getSession(id: string): Promise<Session | undefined> {
-    const session = this.sessions.get(id);
+    const [session] = await db.select().from(sessions).where(eq(sessions.id, id));
     console.log(`Retrieved session for ID ${id}: ${session ? 'found' : 'not found'}`);
     return session;
   }
-  
+
   async updateSession(id: string, data: Partial<InsertSession>): Promise<Session> {
     console.log(`Attempting to update session ${id} with data:`, data);
     
-    // Check if session exists in map
-    const session = this.sessions.get(id);
+    // Check if session exists in database
+    const [existingSession] = await db.select().from(sessions).where(eq(sessions.id, id));
     
-    if (!session) {
-      console.log(`Session with ID ${id} not found. Available session IDs:`, Array.from(this.sessions.keys()));
+    if (!existingSession) {
+      console.log(`Session with ID ${id} not found. Creating new session.`);
       
       // Create a new session if it doesn't exist
-      const newSession: Session = {
+      const [newSession] = await db.insert(sessions).values({
         id: id,
         created_at: new Date().toISOString(),
         email: data.email || null,
@@ -162,23 +202,23 @@ export class MemStorage implements IStorage {
         child_age: data.child_age || null,
         development_stage: data.development_stage || null,
         home_type: data.home_type || null
-      };
+      }).returning();
       
-      this.sessions.set(id, newSession);
-      console.log(`Created new session for ID ${id} instead`);
+      console.log(`Created new session for ID ${id}`);
       return newSession;
     }
     
-    const updatedSession: Session = { ...session, ...data };
-    this.sessions.set(id, updatedSession);
+    // Update existing session
+    const [updatedSession] = await db
+      .update(sessions)
+      .set(data)
+      .where(eq(sessions.id, id))
+      .returning();
+    
     console.log(`Updated session ${id} successfully`);
     return updatedSession;
   }
-  
-  private generateSessionId(): string {
-    return Math.random().toString(36).substring(2, 15) + 
-           Math.random().toString(36).substring(2, 15);
-  }
 }
 
-export const storage = new MemStorage();
+// Use database storage
+export const storage = new DatabaseStorage();

@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ArrowLeft, Mail } from "lucide-react";
 import { AppSession } from "@/App";
 import { apiRequest } from "@/lib/queryClient";
@@ -26,9 +27,13 @@ interface EmailReportProps {
   updateSessionStep: (step: AppSession["step"]) => void;
 }
 
-// Create a simpler email schema
+// Create a more detailed email schema
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
+  first_name: z.string().optional(),
+  last_name: z.string().optional(),
+  notification_preferences: z.boolean().default(true),
+  subscribedToNewsletter: z.boolean().default(false),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -82,6 +87,10 @@ const EmailReport: React.FC<EmailReportProps> = ({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
+      first_name: "",
+      last_name: "",
+      notification_preferences: true,
+      subscribedToNewsletter: false,
     },
   });
 
@@ -113,8 +122,7 @@ const EmailReport: React.FC<EmailReportProps> = ({
       
       const response = await apiRequest("POST", "/api/email-report", {
         ...data,
-        sessionId: session.sessionId,
-        subscribedToNewsletter: false // Always false now
+        sessionId: session.sessionId
       });
       
       // Show success toast
@@ -192,6 +200,44 @@ const EmailReport: React.FC<EmailReportProps> = ({
                 onSubmit={form.handleSubmit(onSubmit)}
                 className="space-y-6"
               >
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <FormField
+                    control={form.control}
+                    name="first_name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>First name</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="text"
+                            placeholder="Your first name"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="last_name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Last name</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="text"
+                            placeholder="Your last name"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                
                 <FormField
                   control={form.control}
                   name="email"
@@ -206,6 +252,29 @@ const EmailReport: React.FC<EmailReportProps> = ({
                         />
                       </FormControl>
                       <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="notification_preferences"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel>
+                          Send me growth-based safety updates
+                        </FormLabel>
+                        <p className="text-sm text-gray-500">
+                          We'll send updated recommendations as your child grows and reaches new developmental milestones
+                        </p>
+                      </div>
                     </FormItem>
                   )}
                 />

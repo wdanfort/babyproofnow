@@ -2,13 +2,16 @@ import { pgTable, text, serial, integer, boolean, jsonb } from "drizzle-orm/pg-c
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// User table for storing email addresses
+// User table for storing email addresses and follow-up information
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
   email: text("email").notNull().unique(),
+  first_name: text("first_name"),
+  last_name: text("last_name"),
+  last_follow_up_date: text("last_follow_up_date"),
+  next_follow_up_date: text("next_follow_up_date"),
   subscribedToNewsletter: boolean("subscribed_to_newsletter").default(false),
+  notification_preferences: boolean("notification_preferences").default(true),
 });
 
 // Room types
@@ -57,12 +60,7 @@ export const sessions = pgTable("sessions", {
 });
 
 // Insert schemas
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
-  email: true,
-  subscribedToNewsletter: true,
-});
+export const insertUserSchema = createInsertSchema(users);
 
 export const insertAnalysisSchema = createInsertSchema(analyses).omit({
   id: true,
@@ -75,7 +73,10 @@ export const insertSessionSchema = createInsertSchema(sessions).omit({
 // Additional schemas for validation
 export const emailSchema = z.object({
   email: z.string().email(),
+  first_name: z.string().optional(),
+  last_name: z.string().optional(),
   subscribedToNewsletter: z.boolean().optional().default(false),
+  notification_preferences: z.boolean().optional().default(true),
 });
 
 export const uploadImageResponseSchema = z.object({

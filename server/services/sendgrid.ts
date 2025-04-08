@@ -23,9 +23,12 @@ interface SendReportParams {
   to: string;
   analyses: Analysis[];
   subscribedToNewsletter: boolean;
+  firstName?: string;
+  lastName?: string;
+  notificationPreferences?: boolean;
 }
 
-export async function sendSafetyReport({ to, analyses, subscribedToNewsletter }: SendReportParams): Promise<boolean> {
+export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, firstName, lastName, notificationPreferences = true }: SendReportParams): Promise<boolean> {
   // Check if SendGrid is configured properly before attempting to send email
   if (!hasSendGridKey) {
     console.error('Cannot send email: SendGrid API key is missing or invalid');
@@ -95,7 +98,7 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter }:
             
             <h1 style="color: #4f46e5; text-align: center; margin-bottom: 30px;">Your Baby Safety Report</h1>
             
-            <p>Thank you for using OopsProof! Below is a detailed analysis of potential safety hazards in your home and our recommendations for making your space safer for your little one.</p>
+            <p>${firstName ? `Hello ${firstName}${lastName ? ' ' + lastName : ''}!` : 'Hello!'} Thank you for using OopsProof! Below is a detailed analysis of potential safety hazards in your home and our recommendations for making your space safer for your little one.</p>
             
             <div style="margin: 30px 0;">
               ${analysesHtml}
@@ -112,10 +115,16 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter }:
               </ol>
             </div>
             
-            ${subscribedToNewsletter ? `
+            ${notificationPreferences || subscribedToNewsletter ? `
               <p style="background-color: #eff6ff; padding: 15px; border-radius: 5px; border-left: 4px solid #4f46e5;">
+                ${notificationPreferences ? `
+                <strong>Thank you for opting in to receive growth-based safety updates!</strong><br>
+                We'll send you personalized safety recommendations as your child reaches new developmental milestones.<br><br>
+                ` : ''}
+                ${subscribedToNewsletter ? `
                 <strong>Thank you for subscribing to our safety tips newsletter!</strong><br>
                 You'll receive monthly updates on child safety and baby-proofing best practices.
+                ` : ''}
               </p>
             ` : ''}
             
