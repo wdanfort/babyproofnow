@@ -43,7 +43,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
+    console.log(`Looking up user by email: ${email}`);
     const [user] = await db.select().from(users).where(eq(users.email, email));
+    console.log(`User lookup result: ${user ? `Found (username: ${user.username})` : 'Not found'}`);
     return user;
   }
 
@@ -57,6 +59,9 @@ export class DatabaseStorage implements IStorage {
     const existingUser = await this.getUserByEmail(email);
     
     if (existingUser) {
+      // Log existing user for debugging
+      console.log(`Updating existing user: ${email}, current username: ${existingUser.username}`);
+      
       // Update the user but preserve username/password
       const [updatedUser] = await db
         .update(users)
@@ -77,10 +82,13 @@ export class DatabaseStorage implements IStorage {
       const nextFollowUpDate = new Date();
       nextFollowUpDate.setMonth(nextFollowUpDate.getMonth() + 3);
       
+      // Generate a unique username based on email to avoid unique constraint violations
+      const generatedUsername = `user_${email.replace(/[^a-zA-Z0-9]/g, '_')}`;
+      
       const [newUser] = await db.insert(users).values({
         email,
-        username: '', // Default empty string for username to satisfy NOT NULL constraint
-        password: '', // Default empty string for password to satisfy NOT NULL constraint
+        username: generatedUsername, // Use email-based username to ensure uniqueness
+        password: 'placeholder_password', // Default password to satisfy NOT NULL constraint
         first_name: data.first_name || null,
         last_name: data.last_name || null,
         subscribedToNewsletter: data.subscribedToNewsletter || false,

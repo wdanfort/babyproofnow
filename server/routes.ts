@@ -395,10 +395,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.post('/api/email-report', async (req: Request, res: Response) => {
     try {
+      console.log('Email report request received:', req.body);
+      
       // Validate request body
       const validation = emailSchema.safeParse(req.body);
       
       if (!validation.success) {
+        console.log('Email report validation failed:', validation.error.errors);
         return res.status(400).json({ 
           message: 'Invalid request data', 
           errors: validation.error.errors 
