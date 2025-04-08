@@ -206,7 +206,7 @@ const EmailReport: React.FC<EmailReportProps> = ({
                     name="first_name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>First name</FormLabel>
+                        <FormLabel>First name <span className="text-sm font-normal text-gray-500">(optional)</span></FormLabel>
                         <FormControl>
                           <Input
                             type="text"
@@ -224,7 +224,7 @@ const EmailReport: React.FC<EmailReportProps> = ({
                     name="last_name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Last name</FormLabel>
+                        <FormLabel>Last name <span className="text-sm font-normal text-gray-500">(optional)</span></FormLabel>
                         <FormControl>
                           <Input
                             type="text"
@@ -243,14 +243,16 @@ const EmailReport: React.FC<EmailReportProps> = ({
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email address</FormLabel>
+                      <FormLabel>Email address <span className="text-sm font-normal text-red-500">*</span></FormLabel>
                       <FormControl>
                         <Input
                           type="email"
                           placeholder="you@example.com"
                           {...field}
+                          required
                         />
                       </FormControl>
+                      <p className="text-xs text-gray-500 mt-1">Please enter a valid email address (e.g., name@example.com)</p>
                       <FormMessage />
                     </FormItem>
                   )}

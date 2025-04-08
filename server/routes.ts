@@ -237,10 +237,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sortedHazards = [...allHazards].sort((a, b) => b.risk_level - a.risk_level);
       const topHazards = sortedHazards.slice(0, 3);
       
-      // Generate recommendations based on the top hazards, with room information
-      const topRecommendations = topHazards.map(h => 
-        `${h.recommendation} (${formatRoomType(h.roomType)})`
+      // Consolidate similar recommendations
+      const allRecommendations = allHazards.map(h => ({
+        text: h.recommendation,
+        roomType: h.roomType,
+        risk: h.risk_level
+      }));
+      
+      // Group similar recommendations using similarity detection
+      const uniqueRecommendations: { text: string, roomTypes: string[], risk: number }[] = [];
+      
+      allRecommendations.forEach(rec => {
+        // Check if a similar recommendation already exists
+        const similarIndex = uniqueRecommendations.findIndex(unique => 
+          // Simple similarity check - words in common
+          isSimilarRecommendation(unique.text, rec.text)
+        );
+        
+        if (similarIndex >= 0) {
+          // Add this room type if not already included
+          if (!uniqueRecommendations[similarIndex].roomTypes.includes(rec.roomType)) {
+            uniqueRecommendations[similarIndex].roomTypes.push(rec.roomType);
+          }
+          // Take the higher risk level
+          uniqueRecommendations[similarIndex].risk = Math.max(
+            uniqueRecommendations[similarIndex].risk, 
+            rec.risk
+          );
+        } else {
+          // Add as a new unique recommendation
+          uniqueRecommendations.push({
+            text: rec.text,
+            roomTypes: [rec.roomType],
+            risk: rec.risk
+          });
+        }
+      });
+      
+      // Sort by risk level and take top ones
+      const sortedRecommendations = uniqueRecommendations
+        .sort((a, b) => b.risk - a.risk)
+        .slice(0, 5);
+      
+      // Format recommendations with room types
+      const topRecommendations = sortedRecommendations.map(rec => 
+        `${rec.text} (${rec.roomTypes.map(rt => formatRoomType(rt)).join(', ')})`
       );
+      
+      // Function to check if two recommendations are similar
+      function isSimilarRecommendation(rec1: string, rec2: string): boolean {
+        // Normalize and split into words
+        const words1 = rec1.toLowerCase().split(/\s+/);
+        const words2 = rec2.toLowerCase().split(/\s+/);
+        
+        // Count common significant words (excluding common words like "a", "the", etc.)
+        const significantWords1 = words1.filter(w => w.length > 3);
+        const significantWords2 = words2.filter(w => w.length > 3);
+        
+        // Count matches
+        const commonWords = significantWords1.filter(w => significantWords2.includes(w));
+        
+        // Calculate similarity percentage based on the shorter array
+        const shortestLength = Math.min(significantWords1.length, significantWords2.length);
+        const similarity = shortestLength > 0 ? commonWords.length / shortestLength : 0;
+        
+        // Consider similar if 60% or more words match
+        return similarity >= 0.6;
+      }
       
       // Using formatRoomType function defined at the top
       

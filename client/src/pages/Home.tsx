@@ -1,8 +1,15 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { AppSession } from "@/App";
-import { ShieldCheck, Camera, Mail, AlertTriangle } from "lucide-react";
+import { ShieldCheck, Camera, Mail, AlertTriangle, Brain, Info } from "lucide-react";
+import { 
+  Dialog,
+  DialogContent, 
+  DialogDescription, 
+  DialogHeader, 
+  DialogTitle 
+} from "@/components/ui/dialog";
 
 interface HomeProps {
   createSession: () => Promise<AppSession>;
@@ -11,6 +18,7 @@ interface HomeProps {
 
 const Home: React.FC<HomeProps> = ({ createSession, session }) => {
   const [, setLocation] = useLocation();
+  const [disclaimerOpen, setDisclaimerOpen] = useState(false);
 
   useEffect(() => {
     // If there's an active session, redirect to the appropriate step
@@ -34,6 +42,15 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
 
   const handleGetStarted = async () => {
     try {
+      setDisclaimerOpen(true);
+    } catch (error) {
+      console.error("Failed to create session:", error);
+    }
+  };
+
+  const confirmStart = async () => {
+    try {
+      setDisclaimerOpen(false);
       await createSession();
       setLocation("/upload");
     } catch (error) {
@@ -50,6 +67,28 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
 
   return (
     <div className="bg-gray-50">
+      {/* Disclaimer Dialog */}
+      <Dialog open={disclaimerOpen} onOpenChange={setDisclaimerOpen}>
+        <DialogContent className="max-w-md mx-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold text-center">Disclaimer</DialogTitle>
+            <DialogDescription className="text-base text-gray-700 mt-2">
+              <p className="mb-4">
+                By using OopsProof, you acknowledge and agree that this tool is intended to provide general guidance and suggestions to support your babyproofing efforts. OopsProof does not guarantee complete safety or prevent all potential accidents or injuries. You agree not to hold OopsProof or its creators liable for any harm, damage, or injury that may result from the use or misuse of this service.
+              </p>
+              <p>
+                We strongly recommend using OopsProof in conjunction with other trusted resources, such as the U.S. Consumer Product Safety Commission's guide to childproofing your home, as well as consulting with certified child safety experts where appropriate.
+              </p>
+              <div className="mt-6 flex justify-center">
+                <Button onClick={confirmStart} className="w-full">
+                  I Understand & Accept
+                </Button>
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+
       {/* Hero Section */}
       <div className="relative bg-white overflow-hidden">
         <div className="max-w-7xl mx-auto">
@@ -130,22 +169,22 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                   </h3>
                   <p className="mt-2 text-base text-gray-500">
                     Take photos of each room in your home and upload them to our
-                    secure platform.
+                    secure platform. Your images stay private and are only used for analysis.
                   </p>
                 </div>
               </div>
 
               <div className="flex flex-col items-center md:items-start">
                 <div className="flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white">
-                  <AlertTriangle className="h-6 w-6" />
+                  <Brain className="h-6 w-6" />
                 </div>
                 <div className="mt-5 text-center md:text-left">
                   <h3 className="text-lg leading-6 font-medium text-gray-900">
-                    2. Analyze
+                    2. AI Analysis
                   </h3>
                   <p className="mt-2 text-base text-gray-500">
-                    Our advanced AI analyzes each image to identify potential
-                    hazards and safety risks.
+                    Our trained large language model (LLM) analyzes each image to identify 
+                    potential hazards based on room type and child development stage.
                   </p>
                 </div>
               </div>
@@ -156,14 +195,28 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                 </div>
                 <div className="mt-5 text-center md:text-left">
                   <h3 className="text-lg leading-6 font-medium text-gray-900">
-                    3. Get Recommendations
+                    3. Personalized Report
                   </h3>
                   <p className="mt-2 text-base text-gray-500">
-                    Receive a comprehensive report with personalized
-                    room-by-room safety recommendations.
+                    Receive a comprehensive email report with personalized
+                    recommendations tailored to your child's age and development.
                   </p>
                 </div>
               </div>
+            </div>
+          </div>
+          
+          <div className="mt-12 bg-gray-50 p-6 rounded-lg shadow-sm border border-gray-100">
+            <div className="flex items-start">
+              <Info className="h-6 w-6 text-primary mt-1 mr-2 flex-shrink-0" />
+              <p className="text-sm text-gray-600">
+                <span className="font-medium">How our technology works: </span> 
+                OopsProof relies on advanced image recognition powered by a trained large language model (LLM) to 
+                analyze your home environment and identify potential safety hazards. The AI has been trained to 
+                recognize common household dangers and provides recommendations based on established 
+                child safety guidelines. While our technology is sophisticated, it's designed to supplement, 
+                not replace, your own careful assessment and professional advice.
+              </p>
             </div>
           </div>
         </div>

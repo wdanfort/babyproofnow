@@ -116,12 +116,12 @@ const Upload: React.FC<UploadProps> = ({
             </div>
             
             <div className="border border-blue-200 rounded-lg p-4 mb-6">
-              <h3 className="font-medium text-gray-900 mb-3">Child Information</h3>
+              <h3 className="font-medium text-gray-900 mb-3">Child Information <span className="text-sm font-normal text-gray-500">(optional)</span></h3>
               <p className="text-sm text-gray-600 mb-3">This helps us provide more personalized recommendations for your child's specific needs.</p>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <label htmlFor="childAge" className="block text-sm font-medium text-gray-700">Age (months)</label>
+                  <label htmlFor="childAge" className="block text-sm font-medium text-gray-700">Age</label>
                   <select 
                     id="childAge" 
                     name="childAge" 
