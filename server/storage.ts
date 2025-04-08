@@ -57,10 +57,15 @@ export class DatabaseStorage implements IStorage {
     const existingUser = await this.getUserByEmail(email);
     
     if (existingUser) {
-      // Update the user
+      // Update the user but preserve username/password
       const [updatedUser] = await db
         .update(users)
-        .set(data)
+        .set({
+          ...data,
+          // Keep original username and password
+          username: existingUser.username,
+          password: existingUser.password
+        })
         .where(eq(users.email, email))
         .returning();
       
@@ -74,6 +79,8 @@ export class DatabaseStorage implements IStorage {
       
       const [newUser] = await db.insert(users).values({
         email,
+        username: '', // Default empty string for username to satisfy NOT NULL constraint
+        password: '', // Default empty string for password to satisfy NOT NULL constraint
         first_name: data.first_name || null,
         last_name: data.last_name || null,
         subscribedToNewsletter: data.subscribedToNewsletter || false,

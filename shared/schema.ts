@@ -5,6 +5,8 @@ import { z } from "zod";
 // User table for storing email addresses and follow-up information
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
+  username: text("username").notNull().default(''), // Default value to satisfy NOT NULL constraint
+  password: text("password").notNull().default(''), // Default value to satisfy NOT NULL constraint
   email: text("email").notNull().unique(),
   first_name: text("first_name"),
   last_name: text("last_name"),
