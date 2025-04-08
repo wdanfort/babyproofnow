@@ -87,32 +87,54 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
 
         <div className="sm:w-2/3">
           <h4 className="text-lg font-medium text-gray-900 mb-3">
-            Identified Hazards
+            Hazards & Recommendations
           </h4>
-          <ul className="space-y-3">
-            {hazards.map((hazard, index) => (
-              <li key={index} className="flex items-start">
-                <div className="flex-shrink-0">
-                  <AlertCircle className="h-5 w-5 text-red-500" />
-                </div>
-                <p className="ml-2 text-gray-700">{hazard.description}</p>
-              </li>
-            ))}
-          </ul>
-
-          <h4 className="text-lg font-medium text-gray-900 mt-5 mb-3">
-            Recommendations
-          </h4>
-          <ul className="space-y-3">
-            {hazards.map((hazard, index) => (
-              <li key={index} className="flex items-start">
-                <div className="flex-shrink-0">
-                  <CheckCircle2 className="h-5 w-5 text-green-500" />
-                </div>
-                <p className="ml-2 text-gray-700">{hazard.recommendation}</p>
-              </li>
-            ))}
-          </ul>
+          
+          <div className="overflow-hidden rounded-md border border-gray-200">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th scope="col" className="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Hazard
+                  </th>
+                  <th scope="col" className="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Risk Level
+                  </th>
+                  <th scope="col" className="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Recommendation
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {/* Sort hazards by risk level, highest first */}
+                {[...hazards].sort((a, b) => b.risk_level - a.risk_level).map((hazard, index) => {
+                  const hazardRiskInfo = getRiskLevelInfo(hazard.risk_level);
+                  
+                  return (
+                    <tr key={index}>
+                      <td className="py-4 px-4">
+                        <div className="flex items-start">
+                          <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
+                          <p className="ml-2 text-sm text-gray-700">{hazard.description}</p>
+                        </div>
+                      </td>
+                      <td className="py-4 px-4">
+                        <span className={`px-2 py-1 ${hazardRiskInfo.className} rounded text-xs font-medium`}>
+                          {hazard.risk_level}/10
+                        </span>
+                      </td>
+                      <td className="py-4 px-4">
+                        <div className="flex items-start">
+                          <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
+                          <p className="ml-2 text-sm text-gray-700">{hazard.recommendation}</p>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

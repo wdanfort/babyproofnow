@@ -76,7 +76,7 @@ const EmailReport: React.FC<EmailReportProps> = ({
 
     try {
       // Show a pending toast
-      const pendingToast = toast({
+      toast({
         title: "Sending report...",
         description: "We're preparing and sending your safety report.",
       });
@@ -86,9 +86,6 @@ const EmailReport: React.FC<EmailReportProps> = ({
         sessionId: session.sessionId,
         subscribedToNewsletter: false // Always false now
       });
-
-      // Dismiss the pending toast
-      toast.dismiss(pendingToast);
       
       // Show success toast
       toast({
