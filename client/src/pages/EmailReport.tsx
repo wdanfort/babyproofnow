@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,6 +19,7 @@ import { ArrowLeft, Mail } from "lucide-react";
 import { AppSession } from "@/App";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import AnalysisSummary from "@/components/AnalysisSummary";
 
 interface EmailReportProps {
   session: AppSession | null;
@@ -39,6 +40,8 @@ const EmailReport: React.FC<EmailReportProps> = ({
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [summaryData, setSummaryData] = useState<any>(null);
+  const [isSummaryLoading, setIsSummaryLoading] = useState(true);
 
   // Redirect if no session
   useEffect(() => {
@@ -46,6 +49,33 @@ const EmailReport: React.FC<EmailReportProps> = ({
       setLocation("/");
     }
   }, [session, setLocation]);
+  
+  // Fetch summary data
+  useEffect(() => {
+    if (session) {
+      setIsSummaryLoading(true);
+      fetch(`/api/summary/${session.sessionId}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error("Failed to fetch summary data");
+          }
+          return response.json();
+        })
+        .then(data => {
+          setSummaryData(data);
+          setIsSummaryLoading(false);
+        })
+        .catch(error => {
+          console.error("Error fetching summary:", error);
+          setIsSummaryLoading(false);
+          toast({
+            title: "Error",
+            description: "Failed to load analysis summary. Some data may be incomplete.",
+            variant: "destructive",
+          });
+        });
+    }
+  }, [session, toast]);
 
   // Form setup
   const form = useForm<FormData>({
@@ -127,14 +157,34 @@ const EmailReport: React.FC<EmailReportProps> = ({
     <>
       <ProgressBar currentStep="email" />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {isSummaryLoading ? (
+          <AnalysisSummary 
+            analyzed={{roomCount: 0, photoCount: 0, roomTypes: []}}
+            overallRiskLevel={0}
+            topHazards={[]}
+            topRecommendations={[]}
+            childInfo={null}
+            isLoading={true}
+          />
+        ) : summaryData && (
+          <AnalysisSummary 
+            analyzed={summaryData.analyzed}
+            overallRiskLevel={summaryData.overallRiskLevel}
+            topHazards={summaryData.topHazards}
+            topRecommendations={summaryData.topRecommendations}
+            childInfo={summaryData.childInfo}
+            isLoading={false}
+          />
+        )}
+        
         <Card>
           <CardContent className="px-6 py-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-2">
-              Get Your Babyproofing Report
+              Email Your Complete Safety Report
             </h2>
             <p className="text-gray-600 mb-6">
-              We'll email you a comprehensive safety report with all the analysis
-              and recommendations for your home.
+              Enter your email to receive this complete analysis plus customized product recommendations
+              tailored to your child's specific development stage and needs.
             </p>
 
             <Form {...form}>

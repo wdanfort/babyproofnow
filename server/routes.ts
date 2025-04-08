@@ -191,6 +191,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Failed to fetch analyses' });
     }
   });
+  
+  // Get analysis summary
+  app.get('/api/summary/:sessionId', async (req: Request, res: Response) => {
+    try {
+      const { sessionId } = req.params;
+      
+      if (!sessionId) {
+        return res.status(400).json({ message: 'No session ID provided' });
+      }
+      
+      // Get analyses from storage
+      const analyses = await storage.getAnalysesBySessionId(sessionId);
+      
+      if (analyses.length === 0) {
+        return res.status(404).json({ message: 'No analyses found for this session' });
+      }
+      
+      // Get unique room types
+      const roomTypes = Array.from(new Set(analyses.map(a => a.room_type)));
+      
+      // Calculate total risk level (average)
+      const totalRiskLevel = Math.round(
+        analyses.reduce((acc, curr) => acc + curr.risk_level, 0) / analyses.length
+      );
+      
+      // Get the highest risk hazards (top 3)
+      const allHazards = analyses.flatMap(a => a.hazards);
+      const sortedHazards = [...allHazards].sort((a, b) => b.risk_level - a.risk_level);
+      const topHazards = sortedHazards.slice(0, 3);
+      
+      // Generate recommendations based on the top hazards
+      const topRecommendations = topHazards.map(h => h.recommendation);
+      
+      // Get session info for child details
+      const session = await storage.getSession(sessionId);
+      const childInfo = session ? {
+        childAge: session.child_age,
+        developmentStage: session.development_stage,
+        homeType: session.home_type
+      } : null;
+      
+      res.status(200).json({
+        analyzed: {
+          roomCount: roomTypes.length,
+          photoCount: analyses.length,
+          roomTypes
+        },
+        overallRiskLevel: totalRiskLevel,
+        topHazards,
+        topRecommendations,
+        childInfo
+      });
+    } catch (error) {
+      console.error('Error generating summary:', error);
+      res.status(500).json({ message: 'Failed to generate summary' });
+    }
+  });
 
   app.post('/api/email-report', async (req: Request, res: Response) => {
     try {
