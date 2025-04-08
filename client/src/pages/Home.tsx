@@ -41,6 +41,13 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
     }
   };
 
+  const scrollToLearnMore = () => {
+    const howItWorksSection = document.getElementById('how-it-works');
+    if (howItWorksSection) {
+      howItWorksSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <div className="bg-gray-50">
       {/* Hero Section */}
@@ -73,6 +80,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                       variant="outline"
                       size="lg"
                       className="w-full px-8 py-6 text-base"
+                      onClick={scrollToLearnMore}
                     >
                       Learn More
                     </Button>
@@ -95,7 +103,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
       </div>
 
       {/* How It Works Section */}
-      <div className="py-12 bg-white">
+      <div id="how-it-works" className="py-12 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="lg:text-center">
             <h2 className="text-base text-primary font-semibold tracking-wide uppercase">
@@ -133,7 +141,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                 </div>
                 <div className="mt-5 text-center md:text-left">
                   <h3 className="text-lg leading-6 font-medium text-gray-900">
-                    2. AI Analysis
+                    2. Analyze
                   </h3>
                   <p className="mt-2 text-base text-gray-500">
                     Our advanced AI analyzes each image to identify potential

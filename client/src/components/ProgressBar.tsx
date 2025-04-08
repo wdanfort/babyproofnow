@@ -41,7 +41,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({ currentStep }) => {
               currentStep === "analysis" ? "font-semibold text-primary" : "text-gray-400"
             }`}
           >
-            2. AI Analysis
+            2. Analyze
           </div>
           <div
             className={`${

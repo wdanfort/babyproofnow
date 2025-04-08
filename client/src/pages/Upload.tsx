@@ -59,12 +59,23 @@ const Upload: React.FC<UploadProps> = ({
         <Card>
           <CardContent className="px-6 py-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-2">
-              Upload Room Photos for Safety Analysis
+              Upload Photos to Begin
             </h2>
             <p className="text-gray-600 mb-6">
-              Our AI will analyze your photos, identify potential hazards, and
-              provide babyproofing recommendations.
+              Our AI will analyze your photos of your home, identify potential hazards, and
+              provide babyproofing recommendations. Take some time to photograph the spaces that you expect your child will access (intentionally or accidentally).
             </p>
+            <div className="bg-pink-50 p-4 rounded-lg mb-6">
+              <h3 className="font-medium text-gray-900 mb-2">Common rooms we recommend photographing include:</h3>
+              <ul className="list-disc pl-5 space-y-1 text-gray-700">
+                <li>Kitchens</li>
+                <li>Nurseries</li>
+                <li>Hallways or areas with Staircases</li>
+                <li>Bedrooms</li>
+                <li>Bathrooms</li>
+                <li>Outdoor areas</li>
+              </ul>
+            </div>
 
             <ImageUpload
               sessionId={session.sessionId}

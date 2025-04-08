@@ -207,16 +207,8 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
             ))}
           </div>
 
-          <div className="flex justify-between mt-6">
-            <Button
-              variant="outline"
-              onClick={() => document.querySelector('input[type="file"]')?.click()}
-              disabled={isUploading}
-            >
-              <ImagePlus className="h-4 w-4 mr-1" />
-              Add More Photos
-            </Button>
-            <Button onClick={uploadImages} disabled={isUploading}>
+          <div className="flex justify-end mt-6">
+            <Button onClick={uploadImages} disabled={isUploading} size="lg">
               {isUploading ? (
                 <>
                   <Spinner className="mr-2 h-4 w-4" />
@@ -224,7 +216,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
                 </>
               ) : (
                 <>
-                  Analyze Photos
+                  Analyze
                   <Upload className="ml-1 h-4 w-4" />
                 </>
               )}

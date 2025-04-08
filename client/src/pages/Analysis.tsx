@@ -127,7 +127,8 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                 </h2>
 
                 {analyses && analyses.length > 0 ? (
-                  analyses.map((analysis) => (
+                  // Sort analyses by risk level (highest first)
+                  [...analyses].sort((a, b) => b.risk_level - a.risk_level).map((analysis) => (
                     <AnalysisResult
                       key={analysis.id}
                       filename={analysis.filename}
