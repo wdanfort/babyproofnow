@@ -41,6 +41,7 @@ export const analyses = pgTable("analyses", {
   hazards: jsonb("hazards").notNull().$type<Hazard[]>(),
   recommendations: jsonb("recommendations").notNull().$type<string[]>(),
   created_at: text("created_at").notNull(),
+  image_data: text("image_data"), // Base64 encoded image data with MIME type
 });
 
 // Session table to track uploads
@@ -71,7 +72,7 @@ export const insertSessionSchema = createInsertSchema(sessions).omit({
 // Additional schemas for validation
 export const emailSchema = z.object({
   email: z.string().email(),
-  subscribedToNewsletter: z.boolean().default(false),
+  subscribedToNewsletter: z.boolean().optional().default(false),
 });
 
 export const uploadImageResponseSchema = z.object({
@@ -84,7 +85,9 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertAnalysis = z.infer<typeof insertAnalysisSchema>;
 export type InsertSession = z.infer<typeof insertSessionSchema>;
 export type User = typeof users.$inferSelect;
-export type Analysis = typeof analyses.$inferSelect;
+export type Analysis = typeof analyses.$inferSelect & {
+  image_data?: string | null;
+};
 export type Session = typeof sessions.$inferSelect;
 export type EmailRequest = z.infer<typeof emailSchema>;
 export type UploadImageResponse = z.infer<typeof uploadImageResponseSchema>;

@@ -11,6 +11,7 @@ interface AnalysisResultProps {
   riskLevel: number;
   hazards: Hazard[];
   imageUrl?: string;
+  image_data?: string;
 }
 
 const AnalysisResult: React.FC<AnalysisResultProps> = ({
@@ -19,6 +20,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   riskLevel,
   hazards,
   imageUrl,
+  image_data,
 }) => {
   // Helper function to format room type
   const formatRoomType = (type: string) => {
@@ -48,15 +50,18 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   };
 
   const riskLevelInfo = getRiskLevelInfo(riskLevel);
+  
+  // Use imageUrl or image_data from database
+  const imageSource = imageUrl || image_data;
 
   return (
     <div className="mb-8 pb-8 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
       <div className="flex flex-col sm:flex-row gap-6">
         <div className="sm:w-1/3">
           <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden">
-            {imageUrl ? (
+            {imageSource ? (
               <img
-                src={imageUrl}
+                src={imageSource}
                 alt={`${formatRoomType(roomType)} photo`}
                 className="object-cover h-full w-full"
               />

@@ -86,7 +86,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const analysisResult = await analyzeImage(base64Image);
         console.log('OpenAI analysis complete:', analysisResult);
         
-        // Create analysis record in storage
+        // Create analysis record in storage with image data
         const analysis = await storage.createAnalysis({
           session_id: sessionId,
           filename: req.file.originalname,
@@ -94,7 +94,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           risk_level: analysisResult.overallRiskLevel,
           hazards: analysisResult.hazards,
           recommendations: analysisResult.hazards.map(h => h.recommendation),
-          created_at: new Date().toISOString()
+          created_at: new Date().toISOString(),
+          image_data: `data:${req.file.mimetype};base64,${base64Image}`
         });
         
         console.log(`Analysis saved with ID: ${analysis.id}`);
@@ -106,7 +107,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           sessionId: sessionId,
           roomType: analysisResult.roomType,
           riskLevel: analysisResult.overallRiskLevel,
-          hazards: analysisResult.hazards
+          hazards: analysisResult.hazards,
+          imageUrl: `data:${req.file.mimetype};base64,${base64Image}`
         });
         
       } catch (analysisError) {

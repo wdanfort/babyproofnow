@@ -134,6 +134,7 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                       roomType={analysis.room_type}
                       riskLevel={analysis.risk_level}
                       hazards={analysis.hazards}
+                      image_data={analysis.image_data || undefined}
                     />
                   ))
                 ) : (

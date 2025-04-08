@@ -3,7 +3,6 @@ import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { emailSchema } from "@shared/schema";
 import ProgressBar from "@/components/ProgressBar";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -16,7 +15,6 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { ArrowLeft, Mail } from "lucide-react";
 import { AppSession } from "@/App";
 import { apiRequest } from "@/lib/queryClient";
@@ -27,9 +25,9 @@ interface EmailReportProps {
   updateSessionStep: (step: AppSession["step"]) => void;
 }
 
-// Extend the email schema to make it compatible with react-hook-form
-const formSchema = emailSchema.extend({
-  subscribedToNewsletter: z.boolean().default(false),
+// Create a simpler email schema
+const formSchema = z.object({
+  email: z.string().email("Please enter a valid email address"),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -54,7 +52,6 @@ const EmailReport: React.FC<EmailReportProps> = ({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
-      subscribedToNewsletter: false,
     },
   });
 
@@ -81,6 +78,7 @@ const EmailReport: React.FC<EmailReportProps> = ({
       await apiRequest("POST", "/api/email-report", {
         ...data,
         sessionId: session.sessionId,
+        subscribedToNewsletter: false // Always false now
       });
 
       updateSessionStep("success");
@@ -135,30 +133,6 @@ const EmailReport: React.FC<EmailReportProps> = ({
                         />
                       </FormControl>
                       <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="subscribedToNewsletter"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel className="font-medium text-gray-700">
-                          Subscribe to safety tips newsletter
-                        </FormLabel>
-                        <p className="text-gray-500 text-sm">
-                          Get monthly updates on child safety and babyproofing
-                          best practices
-                        </p>
-                      </div>
                     </FormItem>
                   )}
                 />
