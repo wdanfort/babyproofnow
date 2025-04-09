@@ -1,6 +1,29 @@
 import sgMail from '@sendgrid/mail';
 import { Analysis } from '@shared/schema';
 
+// Function to provide safety context based on room type
+function getRoomSafetyContext(roomType: string): string {
+  switch(roomType) {
+    case 'kitchen':
+      return 'Kitchens present multiple hazards for young children including burns, poisoning, and sharp objects. According to the CDC, approximately 300 children ages 0-19 are treated in emergency rooms daily for burn-related injuries, with many occurring in the kitchen. Safety measures like cabinet locks, stove knob covers, and keeping chemicals out of reach are essential.';
+    
+    case 'bathroom':
+      return 'Bathrooms combine drowning, poisoning, and slip-and-fall risks. The CDC reports that drowning is the leading cause of injury death in children ages 1-4, and even small amounts of water can be dangerous. Medicine cabinet locks, toilet lid locks, and non-slip mats are critical safety features.';
+    
+    case 'bedroom':
+      return 'Bedrooms can harbor furniture tip-over risks, strangulation hazards from window cords, and choking hazards from small objects. The Consumer Product Safety Commission (CPSC) reports that a child is injured every 46 minutes from furniture tip-overs in the US. Furniture anchors and cord-free window coverings are recommended.';
+    
+    case 'living_room':
+      return 'Living rooms often contain multiple tip-over hazards (TVs, bookshelves), choking hazards, and potential fall areas. According to SafeKids Worldwide, TVs tip over every 30 minutes in the US, causing injuries. Corner guards on furniture, anchoring heavy items, and covering electrical outlets are important safety measures.';
+    
+    case 'yard':
+      return 'Outdoor areas present risks including drowning (pools, water features), falls, toxic plants, and equipment hazards. The CPSC reports that approximately 35,000 children under 5 are treated for play equipment-related injuries annually. Proper fencing, removing toxic plants, and supervising outdoor play are essential.';
+    
+    default:
+      return 'Each room in your home presents unique safety challenges. Regular safety assessments as your child grows and develops new abilities is crucial. According to the CDC, more than 9.2 million children visit emergency rooms for unintentional injuries each year, with the majority occurring in the home.';
+  }
+}
+
 // Check if SendGrid API key is properly configured
 const hasSendGridKey = !!process.env.SENDGRID_API_KEY && 
                        process.env.SENDGRID_API_KEY !== "missing-api-key";
@@ -70,6 +93,66 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
       `;
     }).join('');
 
+    // Group analyses by room type
+    const roomAnalysesMap = new Map<string, any[]>();
+    analyses.forEach(analysis => {
+      const roomType = analysis.room_type;
+      if (!roomAnalysesMap.has(roomType)) {
+        roomAnalysesMap.set(roomType, []);
+      }
+      roomAnalysesMap.get(roomType)?.push(analysis);
+    });
+
+    // Create content for each room type
+    const roomsHtml = Array.from(roomAnalysesMap.entries()).map(([roomType, roomAnalyses]) => {
+      const roomTypeFormatted = roomType.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+      
+      // Get all hazards for this room type
+      const allHazards = roomAnalyses.flatMap(analysis => analysis.hazards);
+      
+      // Sort hazards by risk level (highest first)
+      const sortedHazards = [...allHazards].sort((a: any, b: any) => b.risk_level - a.risk_level);
+      
+      // Format hazards
+      const hazardsHtml = sortedHazards.map((hazard: any) => `
+        <div style="margin-bottom: 15px; border-left: 3px solid ${hazard.risk_level >= 7 ? '#ef4444' : (hazard.risk_level >= 4 ? '#f97316' : '#22c55e')}; padding-left: 15px;">
+          <p style="margin: 0; color: #333; font-weight: 600;">⚠️ ${hazard.description}</p>
+          <p style="margin: 5px 0 0 0; color: #666;">
+            <strong>Risk Level:</strong> <span style="color: ${hazard.risk_level >= 7 ? '#ef4444' : (hazard.risk_level >= 4 ? '#f97316' : '#22c55e')}; font-weight: 600;">${hazard.risk_level}/10</span>
+          </p>
+          <p style="margin: 5px 0 0 0; color: #666;">
+            <strong>Recommendation:</strong> ${hazard.recommendation}
+          </p>
+        </div>
+      `).join('');
+
+      // Calculate average risk level for this room
+      const avgRiskLevel = Math.round(
+        sortedHazards.reduce((sum: number, h: any) => sum + h.risk_level, 0) / sortedHazards.length
+      );
+      
+      return `
+        <div style="margin-bottom: 40px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
+          <div style="background-color: #4f46e5; color: white; padding: 12px 20px;">
+            <h2 style="margin: 0; font-size: 20px;">${roomTypeFormatted}</h2>
+            <p style="margin: 5px 0 0 0; font-size: 14px;">Overall Risk Level: <span style="font-weight: bold;">${avgRiskLevel}/10</span></p>
+          </div>
+          
+          <div style="padding: 20px;">
+            <h3 style="margin-top: 0; color: #4b5563;">Identified Hazards & Recommendations</h3>
+            ${hazardsHtml}
+            
+            <div style="margin-top: 20px; background-color: #f8fafc; padding: 15px; border-radius: 5px;">
+              <h4 style="margin-top: 0; color: #4b5563;">Safety Context for ${roomTypeFormatted}</h4>
+              <p style="margin-bottom: 0; color: #4b5563; font-size: 14px;">
+                ${getRoomSafetyContext(roomType)}
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
     // Create the email - use a valid sender email address
     // The from address must be a verified sender in your SendGrid account
     const msg = {
@@ -84,10 +167,14 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <title>Your OopsProof Baby Safety Report</title>
             <style>
-              body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+              body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; }
               .header { text-align: center; margin-bottom: 30px; }
               .logo { color: #4f46e5; font-size: 24px; font-weight: bold; }
+              .gradient-text { background: linear-gradient(45deg, #4f46e5, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
               .footer { margin-top: 40px; text-align: center; font-size: 12px; color: #666; border-top: 1px solid #eaeaea; padding-top: 20px; }
+              .checklist-item { display: flex; align-items: flex-start; margin-bottom: 8px; }
+              .checklist-item::before { content: ""; display: inline-block; width: 18px; height: 18px; border: 2px solid #4f46e5; border-radius: 2px; margin-right: 10px; flex-shrink: 0; margin-top: 2px; }
+              .category-header { background: linear-gradient(45deg, #4f46e5, #a855f7); color: white; padding: 10px 15px; border-radius: 5px; font-weight: bold; }
             </style>
           </head>
           <body>
@@ -96,44 +183,148 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
               <p>AI-Powered Babyproofing Assistant</p>
             </div>
             
-            <h1 style="color: #4f46e5; text-align: center; margin-bottom: 30px;">Your Baby Safety Report</h1>
+            <h1 style="text-align: center; margin-bottom: 15px;"><span class="gradient-text">Your Baby Safety Report</span></h1>
             
-            <p>${firstName ? `Hello ${firstName}${lastName ? ' ' + lastName : ''}!` : 'Hello!'} Thank you for using OopsProof! Below is a detailed analysis of potential safety hazards in your home and our recommendations for making your space safer for your little one.</p>
+            <p style="font-size: 16px;">${firstName ? `Hello ${firstName}${lastName ? ' ' + lastName : ''}!` : 'Hello!'} Thank you for using OopsProof! Here is your comprehensive safety analysis with personalized recommendations based on the photos you've shared.</p>
             
-            <div style="margin: 30px 0;">
-              ${analysesHtml}
+            <div style="margin: 15px 0 30px; background-color: #f8fafc; padding: 15px; border-radius: 8px; border-left: 4px solid #4f46e5;">
+              <h3 style="margin-top: 0; color: #4b5563;">Analysis Summary</h3>
+              <p style="margin-bottom: 5px;">
+                • <strong>Rooms Analyzed:</strong> ${roomAnalysesMap.size}
+              </p>
+              <p style="margin-bottom: 5px;">
+                • <strong>Photos Processed:</strong> ${analyses.length}
+              </p>
+              <p style="margin-bottom: 0;">
+                • <strong>Overall Safety Score:</strong> ${
+                  Math.round(analyses.reduce((sum, a) => sum + a.risk_level, 0) / analyses.length)
+                }/10 risk level
+              </p>
             </div>
             
-            <div style="background-color: #f9fafb; padding: 20px; border-radius: 5px; margin: 30px 0;">
-              <h3 style="margin-top: 0;">Next Steps</h3>
+            <h2 style="color: #4f46e5; margin-top: 40px; border-bottom: 2px solid #4f46e5; padding-bottom: 8px;">Room-by-Room Analysis</h2>
+            
+            <div style="margin: 25px 0;">
+              ${roomsHtml}
+            </div>
+            
+            <h2 style="color: #4f46e5; margin-top: 40px; border-bottom: 2px solid #4f46e5; padding-bottom: 8px;">Comprehensive Babyproofing Checklist</h2>
+            
+            <div style="margin: 25px 0; background-color: #fafafa; padding: 25px; border-radius: 8px;">
+              <p style="margin-top: 0;">Beyond the specific issues identified in your photos, here's a comprehensive checklist to ensure your home is fully childproofed:</p>
+              
+              <div style="margin-top: 20px;">
+                <h3 class="category-header">Poison Prevention</h3>
+                <div style="padding: 15px;">
+                  <p class="checklist-item">Store cleaning supplies out of reach or in a locked area</p>
+                  <p class="checklist-item">Keep medications, supplements, and toiletries out of reach</p>
+                  <p class="checklist-item">Remove any poisonous houseplants</p>
+                  <p class="checklist-item">Keep the Poison Control number handy: (800) 222-1222</p>
+                </div>
+              </div>
+              
+              <div style="margin-top: 20px;">
+                <h3 class="category-header">Fall Prevention</h3>
+                <div style="padding: 15px;">
+                  <p class="checklist-item">Never use pressure gates at the top of stairways</p>
+                  <p class="checklist-item">Install hard-mounted gates at top of stairs</p>
+                  <p class="checklist-item">Install window guards or locks</p>
+                  <p class="checklist-item">Move furniture away from windows</p>
+                  <p class="checklist-item">Place non-slip padding under area rugs</p>
+                </div>
+              </div>
+              
+              <div style="margin-top: 20px;">
+                <h3 class="category-header">Drowning Prevention</h3>
+                <div style="padding: 15px;">
+                  <p class="checklist-item">Remember a toddler can drown in only 1 inch of water</p>
+                  <p class="checklist-item">Install toilet lid locks</p>
+                  <p class="checklist-item">Use an approved pool fence</p>
+                  <p class="checklist-item">Never leave a child unattended around water</p>
+                  <p class="checklist-item">Learn CPR</p>
+                </div>
+              </div>
+              
+              <div style="margin-top: 20px;">
+                <h3 class="category-header">Tipping & Choking Hazards</h3>
+                <div style="padding: 15px;">
+                  <p class="checklist-item">Anchor furniture taller than it is wide to wall studs</p>
+                  <p class="checklist-item">Mount or secure TVs properly</p>
+                  <p class="checklist-item">Remove small objects that could be choking hazards</p>
+                  <p class="checklist-item">Test small items: if they pass through a toilet paper tube, they're a potential choking risk</p>
+                </div>
+              </div>
+              
+              <div style="margin-top: 20px;">
+                <h3 class="category-header">Burn Prevention</h3>
+                <div style="padding: 15px;">
+                  <p class="checklist-item">Set water heater temperature at 120°F or below</p>
+                  <p class="checklist-item">Keep hot beverages out of reach</p>
+                  <p class="checklist-item">Use back burners when cooking and turn pot handles away from the front</p>
+                  <p class="checklist-item">Install hearth gates around fireplaces</p>
+                </div>
+              </div>
+              
+              <div style="margin-top: 20px;">
+                <h3 class="category-header">Sleep Safety</h3>
+                <div style="padding: 15px;">
+                  <p class="checklist-item">Place babies on their backs in a crib with a firm mattress</p>
+                  <p class="checklist-item">Keep crib free of pillows, blankets, and stuffed animals</p>
+                  <p class="checklist-item">Ensure crib mattress fits snugly with no gaps</p>
+                  <p class="checklist-item">Follow AAP (American Academy of Pediatrics) guidelines for safe sleep</p>
+                </div>
+              </div>
+              
+              <p style="margin-top: 20px; font-style: italic; font-size: 14px;">
+                Source: This checklist is based on guidelines from the American Academy of Pediatrics, Consumer Product Safety Commission, and SafeKids Worldwide.
+              </p>
+            </div>
+            
+            <div style="margin: 30px 0; background-color: #eff6ff; padding: 20px; border-radius: 8px; border-left: 4px solid #4f46e5;">
+              <h3 style="margin-top: 0; color: #1e40af;">Did You Know? Baby Safety Facts</h3>
+              <ul style="margin-bottom: 0;">
+                <li style="margin-bottom: 10px;">According to the CDC, unintentional injuries are the leading cause of death in children ages 0-4, with most incidents occurring in the home.</li>
+                <li style="margin-bottom: 10px;">CPSC data shows that about 2,800 children are treated in emergency rooms annually for injuries related to tip-over incidents.</li>
+                <li style="margin-bottom: 10px;">Window cord strangulation claims the lives of about one child per month in the United States, according to the Window Covering Safety Council.</li>
+                <li style="margin-bottom: 0;">The good news: Most childhood injuries are preventable with proper safety measures and supervision.</li>
+              </ul>
+            </div>
+            
+            <div style="background-color: #f9fafb; padding: 20px; border-radius: 8px; margin: 30px 0;">
+              <h3 style="margin-top: 0; color: #4f46e5;">Recommended Next Steps</h3>
               <ol style="margin-bottom: 0;">
-                <li>Review all the identified hazards and recommendations</li>
-                <li>Create a plan to address the highest risk items first</li>
-                <li>Purchase any needed safety equipment</li>
-                <li>Implement the safety measures as soon as possible</li>
-                <li>Regularly re-evaluate as your child grows and develops new abilities</li>
+                <li style="margin-bottom: 10px;"><strong>Address high-risk hazards first</strong> - Focus on dangers with the highest risk levels in your report.</li>
+                <li style="margin-bottom: 10px;"><strong>Create a safety shopping list</strong> - Use our recommendations to compile a list of safety products you'll need.</li>
+                <li style="margin-bottom: 10px;"><strong>Consider professional installation</strong> - For items like gates and furniture anchors, professional installation ensures proper security.</li>
+                <li style="margin-bottom: 10px;"><strong>Establish a regular safety check routine</strong> - Re-evaluate safety measures monthly as your child develops new abilities.</li>
+                <li style="margin-bottom: 0;"><strong>Share this report</strong> - Make sure all caregivers are aware of the identified hazards and safety protocols.</li>
               </ol>
             </div>
             
             ${notificationPreferences || subscribedToNewsletter ? `
-              <p style="background-color: #eff6ff; padding: 15px; border-radius: 5px; border-left: 4px solid #4f46e5;">
+              <div style="background-color: #eff6ff; padding: 20px; border-radius: 8px; margin: 30px 0; border-left: 4px solid #4f46e5;">
                 ${notificationPreferences ? `
-                <strong>Thank you for opting in to receive growth-based safety updates!</strong><br>
-                We'll send you personalized safety recommendations as your child reaches new developmental milestones.<br><br>
+                <h3 style="margin-top: 0; color: #1e40af;">Your Growth-Based Safety Updates</h3>
+                <p style="margin-bottom: ${subscribedToNewsletter ? '20px' : '0'};">
+                  We'll send you personalized safety recommendations as your child reaches key developmental milestones. Each stage of development brings new abilities—and new safety considerations. Our AI will tailor advice based on your child's age and environment.
+                </p>
                 ` : ''}
                 ${subscribedToNewsletter ? `
-                <strong>Thank you for subscribing to our safety tips newsletter!</strong><br>
-                You'll receive monthly updates on child safety and baby-proofing best practices.
+                <h3 style="margin-top: 0; color: #1e40af;">Your Safety Newsletter Subscription</h3>
+                <p style="margin-bottom: 0;">
+                  You'll receive our monthly safety newsletter with seasonal safety tips, product recalls, expert advice, and the latest childproofing techniques based on current research and recommendations.
+                </p>
                 ` : ''}
-              </p>
+              </div>
             ` : ''}
             
             <div class="footer">
-              <p>© ${new Date().getFullYear()} OopsProof. All rights reserved.</p>
+              <p style="margin-bottom: 10px;">This report is provided as a guide and does not substitute for professional safety consultation. Always use your judgment and consult pediatric safety experts for your specific situation.</p>
+              <p style="margin-bottom: 15px;">© ${new Date().getFullYear()} OopsProof. All rights reserved.</p>
               <p>
-                <a href="#" style="color: #4f46e5; text-decoration: none;">Terms</a> | 
-                <a href="#" style="color: #4f46e5; text-decoration: none;">Privacy</a> | 
-                <a href="#" style="color: #4f46e5; text-decoration: none;">Contact</a>
+                <a href="#" style="color: #4f46e5; text-decoration: none; margin: 0 10px;">Terms</a> | 
+                <a href="#" style="color: #4f46e5; text-decoration: none; margin: 0 10px;">Privacy</a> | 
+                <a href="#" style="color: #4f46e5; text-decoration: none; margin: 0 10px;">Contact</a>
               </p>
             </div>
           </body>
