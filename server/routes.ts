@@ -239,6 +239,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'No analyses found for this session' });
       }
       
+      // Ensure hazards are properly parsed from JSON if stored as string
+      analyses.forEach(analysis => {
+        if (typeof analysis.hazards === 'string') {
+          try {
+            analysis.hazards = JSON.parse(analysis.hazards);
+            console.log(`Had to parse hazards from string for analysis ${analysis.id}`);
+          } catch (e) {
+            console.error('Error parsing hazards JSON:', e);
+            analysis.hazards = [];
+          }
+        }
+        
+        // Verify we have an array of hazards with affiliate_product objects
+        if (analysis.hazards && Array.isArray(analysis.hazards)) {
+          analysis.hazards.forEach((hazard, index) => {
+            console.log(`Analysis ${analysis.id}, Hazard ${index}:`, 
+              hazard.description, 
+              'Has affiliate_product:', !!hazard.affiliate_product);
+          });
+        }
+      });
+      
       // Get unique room types
       const roomTypes = Array.from(new Set(analyses.map(a => a.room_type)));
       
@@ -317,12 +339,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
         homeType: session.home_type
       } : null;
       
+      // Add detailed logging to diagnose the issue
+      console.log('Analyses count:', analyses.length);
+      
+      analyses.forEach((analysis, index) => {
+        console.log(`Analysis ${index + 1} room type:`, analysis.room_type);
+        console.log(`Analysis ${index + 1} hazards count:`, (analysis.hazards || []).length);
+        
+        // Check hazards structure
+        if (analysis.hazards && Array.isArray(analysis.hazards)) {
+          analysis.hazards.forEach((hazard, hIndex) => {
+            console.log(`Hazard ${index + 1}.${hIndex + 1}:`, 
+              hazard.description, 
+              'Has affiliate product:', !!hazard.affiliate_product);
+            
+            if (hazard.affiliate_product) {
+              console.log(`Affiliate product for ${index + 1}.${hIndex + 1}:`, 
+                hazard.affiliate_product.type, 
+                hazard.affiliate_product.description);
+            }
+          });
+        } else {
+          console.log(`Analysis ${index + 1} hazards is not an array or undefined:`, analysis.hazards);
+        }
+      });
+      
       // Extract all affiliate products for the summary page
-      const allAffiliateProducts = analyses.flatMap(a => 
-        a.hazards
-          .filter(h => h.affiliate_product)
-          .map(h => h.affiliate_product)
-      );
+      const allAffiliateProducts = analyses.flatMap(a => {
+        if (!a.hazards || !Array.isArray(a.hazards)) return [];
+        
+        return a.hazards
+          .filter(h => h && h.affiliate_product)
+          .map(h => h.affiliate_product);
+      });
       
       // Debug information
       console.log('Found affiliate products for summary:', allAffiliateProducts.length);
@@ -443,6 +492,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log('No analyses found for email report');
           return res.status(400).json({ message: 'No analyses found for this session. Please upload and analyze at least one photo first.' });
         }
+        
+        // Ensure hazards are properly parsed from JSON if stored as string
+        analyses.forEach(analysis => {
+          if (typeof analysis.hazards === 'string') {
+            try {
+              analysis.hazards = JSON.parse(analysis.hazards);
+              console.log(`Had to parse hazards from string for email analysis ${analysis.id}`);
+            } catch (e) {
+              console.error('Error parsing hazards JSON for email:', e);
+              analysis.hazards = [];
+            }
+          }
+          
+          // Debug each hazard's affiliate product
+          if (analysis.hazards && Array.isArray(analysis.hazards)) {
+            analysis.hazards.forEach((hazard, idx) => {
+              console.log(`Email analysis hazard ${idx}:`, 
+                hazard.description, 
+                'Has affiliate product:', !!hazard.affiliate_product);
+              
+              if (hazard.affiliate_product) {
+                console.log(`Email affiliate product:`, hazard.affiliate_product.type);
+              }
+            });
+          }
+        });
         
         // Get session to retrieve child information
         const session = await storage.getSession(sessionId);

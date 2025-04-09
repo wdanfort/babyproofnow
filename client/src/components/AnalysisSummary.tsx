@@ -123,6 +123,8 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
     });
     
     // Then add products from all analyses that aren't already included
+    console.log('Entire analyzed object:', JSON.stringify(analyzed, null, 2));
+    
     if (analyzed.allAffiliateProducts && analyzed.allAffiliateProducts.length > 0) {
       console.log("Found allAffiliateProducts in summary:", analyzed.allAffiliateProducts.length);
       analyzed.allAffiliateProducts.forEach((product, index) => {
@@ -134,7 +136,13 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
       });
     } else {
       console.log("No allAffiliateProducts found in analyzed data");
-      console.log("Analyzed data:", analyzed);
+      console.log("Analyzed data structure:", Object.keys(analyzed));
+      // Check if nested within a sub-property
+      for (const key in analyzed) {
+        if (typeof analyzed[key] === 'object' && analyzed[key] !== null) {
+          console.log(`Checking sub-property: ${key}`, analyzed[key]);
+        }
+      }
     }
     
     // If we still don't have any products, add some common safety recommendations
