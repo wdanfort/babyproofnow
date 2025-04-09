@@ -13,6 +13,7 @@ import {
   childInfoSchema,
   User
 } from "@shared/schema";
+import { AffiliateProduct } from "@shared/affiliate-links";
 import { analyzeImage } from "./services/openai";
 import { sendSafetyReport } from "./services/sendgrid";
 
@@ -376,7 +377,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Debug information
       console.log('Found affiliate products for summary:', allAffiliateProducts.length);
       allAffiliateProducts
-        .filter(product => product && product.type && product.description)
+        .filter((product): product is AffiliateProduct => 
+          product !== null && 
+          product !== undefined && 
+          typeof product === 'object' && 
+          'type' in product && 
+          'description' in product)
         .forEach((product, index) => {
           console.log(`Product ${index + 1}: ${product.type} - ${product.description}`);
         });

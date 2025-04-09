@@ -134,11 +134,28 @@ export class DatabaseStorage implements IStorage {
     if (Array.isArray(insertAnalysis.hazards)) {
       for (const hazard of insertAnalysis.hazards) {
         if (hazard && typeof hazard === 'object') {
-          typedHazards.push({
+          const hazardObject: Hazard = {
             description: String(hazard.description || ''),
             risk_level: Number(hazard.risk_level || 0),
             recommendation: String(hazard.recommendation || '')
-          });
+          };
+          
+          // Preserve affiliate_product if it exists
+          if (hazard.affiliate_product && 
+              typeof hazard.affiliate_product === 'object' &&
+              'type' in hazard.affiliate_product && 
+              'description' in hazard.affiliate_product && 
+              'link' in hazard.affiliate_product) {
+            
+            const ap = hazard.affiliate_product;
+            hazardObject.affiliate_product = {
+              type: String(ap.type || ''),
+              description: String(ap.description || ''),
+              link: String(ap.link || '')
+            };
+          }
+          
+          typedHazards.push(hazardObject);
         }
       }
     }
@@ -169,7 +186,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAnalysesBySessionId(sessionId: string): Promise<Analysis[]> {
-    return await db.select().from(analyses).where(eq(analyses.session_id, sessionId));
+    const results = await db.select().from(analyses).where(eq(analyses.session_id, sessionId));
+    
+    // For debugging - log each analysis's hazards and whether they include affiliate products
+    for (const analysis of results) {
+      if (analysis.hazards && Array.isArray(analysis.hazards)) {
+        analysis.hazards.forEach((hazard, index) => {
+          console.log(`Analysis ${analysis.id}, Hazard ${index}: ${hazard.description}. Has affiliate_product: ${Boolean(hazard.affiliate_product)}`);
+        });
+      }
+    }
+    
+    return results;
   }
 
   // Session methods

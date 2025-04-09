@@ -138,11 +138,12 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
       console.log("No allAffiliateProducts found in analyzed data");
       console.log("Analyzed data structure:", Object.keys(analyzed));
       // Check if nested within a sub-property
-      for (const key in analyzed) {
-        if (typeof analyzed[key] === 'object' && analyzed[key] !== null) {
-          console.log(`Checking sub-property: ${key}`, analyzed[key]);
+      Object.keys(analyzed).forEach(key => {
+        const value = analyzed[key as keyof typeof analyzed];
+        if (typeof value === 'object' && value !== null) {
+          console.log(`Checking sub-property: ${key}`, value);
         }
-      }
+      });
     }
     
     // If we still don't have any products, add some common safety recommendations
