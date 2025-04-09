@@ -204,12 +204,27 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   // Check if we have at least one hazard with an affiliate product
   const hasHazardsWithProducts = Array.isArray(hazards) && hazards.some(h => h && h.affiliate_product);
 
-  // Disable auto-generation of enhanced images as it's not working reliably
-  // We'll let users manually trigger it if they want, but won't auto-attempt it
+  // Auto-generate enhanced images for the highest priority hazard with an affiliate product
   useEffect(() => {
-    // Mark as attempted to prevent auto-generation
-    setImageGenerationAttempted(true);
-  }, []);
+    const attemptGeneration = async () => {
+      // Only attempt generation once and if we have an image source
+      if (!imageSource || isGeneratingImage || enhancedImage || imageGenerationAttempted) {
+        return;
+      }
+      
+      // Check if we have affiliate products
+      if (hasHazardsWithProducts) {
+        console.log("Auto-generating enhanced image for safety visualization");
+        setImageGenerationAttempted(true);
+        generateEnhancedImage();
+      } else {
+        // Mark as attempted to prevent further auto-generation
+        setImageGenerationAttempted(true);
+      }
+    };
+    
+    attemptGeneration();
+  }, [imageSource, hazards]);
 
   return (
     <div className="mb-8 pb-8 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
@@ -243,27 +258,45 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
             )}
           </div>
           
-          {/* Enhanced image display - only shown when successfully generated */}
+          {/* Enhanced image display or generation button */}
           <div className="mt-4">
             {isGeneratingImage ? (
               <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden flex items-center justify-center">
                 <div className="text-center">
                   <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-600" />
-                  <p className="mt-2 text-sm text-gray-600">Generating enhanced image with safety product...</p>
+                  <p className="mt-2 text-sm text-gray-600">Creating safety visualization...</p>
                 </div>
               </div>
             ) : enhancedImage ? (
-              <div className="space-y-2">
-                <h4 className="text-sm font-medium text-gray-700">Safety Solution Visualization</h4>
-                <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden">
+              <div className="space-y-3 bg-blue-50 p-3 rounded-lg border border-blue-100">
+                <div className="flex items-center space-x-2">
+                  <Wand className="h-4 w-4 text-blue-600" />
+                  <h4 className="text-sm font-medium text-blue-900">Example Fix</h4>
+                </div>
+                <div className="aspect-square bg-white rounded-lg overflow-hidden shadow-sm">
                   <img
                     src={enhancedImage}
                     alt={`Enhanced ${formatRoomType(roomType)} with safety product`}
                     className="object-cover h-full w-full"
                   />
                 </div>
-                <p className="text-xs text-gray-500 italic">AI-generated visualization showing recommended safety product placement</p>
+                <p className="text-xs text-blue-700">
+                  This AI-generated visualization shows how a recommended safety product could be placed in your home.
+                </p>
               </div>
+            ) : imageGenerationAttempted && hasHazardsWithProducts ? (
+              <Button
+                variant="outline"
+                onClick={generateEnhancedImage}
+                className="w-full flex items-center justify-center gap-2 p-3"
+                disabled={isGeneratingImage}
+              >
+                <Wand className="h-4 w-4" />
+                <div className="text-left">
+                  <div className="font-medium">Create Safety Visualization</div>
+                  <div className="text-xs text-muted-foreground">See how safety products would look in your space</div>
+                </div>
+              </Button>
             ) : null}
           </div>
           
