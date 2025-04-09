@@ -1,7 +1,8 @@
 import React from "react";
 import { useLocation } from "wouter";
-import { Info, Home } from "lucide-react";
+import { Home } from "lucide-react";
 import { Button } from "./ui/button";
+import logoImage from "../assets/faviconBabyproofnow.png";
 
 interface HeaderProps {
   resetSession?: () => void;
@@ -33,8 +34,12 @@ const Header: React.FC<HeaderProps> = ({ resetSession }) => {
               className="flex items-center p-0 hover:bg-transparent" 
               onClick={handleHomeClick}
             >
-              <Info className="h-8 w-8 text-primary" />
-              <h1 className="ml-2 text-xl font-bold text-primary">BabyProofNow</h1>
+              <img 
+                src={logoImage} 
+                alt="BabyProofNow mascot" 
+                className="h-10 w-10" 
+              />
+              <h1 className="ml-2 text-xl font-bold text-softTeal">BabyProofNow</h1>
             </Button>
           </div>
           <nav className="flex space-x-4 items-center">

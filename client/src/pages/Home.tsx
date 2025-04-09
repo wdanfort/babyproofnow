@@ -2,10 +2,11 @@ import React, { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { AppSession } from "@/App";
-import { ShieldCheck, Camera, Mail, AlertTriangle, Brain, Info } from "lucide-react";
+import { ShieldCheck, Camera, Mail, AlertTriangle, Brain } from "lucide-react";
 import heroImage from "../assets/HeroBabyProofNow.png";
 import nurseryImage from "../assets/nursery.png";
 import livingroomImage from "../assets/livingroom.png";
+import mascotImage from "../assets/faviconBabyproofnow.png";
 import { 
   Dialog,
   DialogContent, 
@@ -73,8 +74,13 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
       {/* Disclaimer Dialog */}
       <Dialog open={disclaimerOpen} onOpenChange={setDisclaimerOpen}>
         <DialogContent className="max-w-md mx-auto">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-semibold text-center">Disclaimer</DialogTitle>
+          <DialogHeader className="flex flex-col items-center">
+            <img 
+              src={mascotImage} 
+              alt="BabyProofNow mascot" 
+              className="h-16 w-16 mb-4" 
+            />
+            <DialogTitle className="text-xl font-semibold text-center text-warmBrown">Disclaimer</DialogTitle>
             <DialogDescription className="text-base text-gray-700 mt-2">
               <p className="mb-4">
                 By using BabyProofNow, you acknowledge and agree that this tool is intended to provide general guidance and suggestions to support your babyproofing efforts. BabyProofNow does not guarantee complete safety or prevent all potential accidents or injuries. You agree not to hold BabyProofNow or its creators liable for any harm, damage, or injury that may result from the use or misuse of this service.
@@ -86,7 +92,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                 To support this service, Babyproofnow.com may occasionally recommend products through affiliate links in addition to standard recommendations. We stand by the quality of these recommendations, but as an Amazon Associate, I earn from qualifying purchases. BabyProofNow may receive a small commission for product recommendations.
               </p>
               <div className="mt-6 flex justify-center">
-                <Button onClick={confirmStart} className="w-full">
+                <Button onClick={confirmStart} className="btn-primary w-full">
                   I Understand & Accept
                 </Button>
               </div>
@@ -260,7 +266,11 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
           
           <div className="mt-12 card bg-white p-6">
             <div className="flex items-start">
-              <Info className="h-6 w-6 text-softTeal mt-1 mr-2 flex-shrink-0" />
+              <img 
+                src={mascotImage} 
+                alt="BabyProofNow mascot" 
+                className="h-8 w-8 mt-1 mr-2 flex-shrink-0" 
+              />
               <div>
                 <h4 className="font-bold text-warmBrown text-lg mb-2">How our technology works</h4>
                 <p className="text-gray-600">
@@ -291,7 +301,14 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
             <div className="card bg-white p-6 max-w-3xl mx-auto">
               <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                 <div className="flex-1">
-                  <h3 className="text-lg font-bold text-warmBrown mb-2">Get in Touch</h3>
+                  <div className="flex items-center mb-2">
+                    <img 
+                      src={mascotImage} 
+                      alt="BabyProofNow mascot" 
+                      className="h-8 w-8 mr-3" 
+                    />
+                    <h3 className="text-lg font-bold text-warmBrown">Get in Touch</h3>
+                  </div>
                   <p className="text-gray-600 mb-4">
                     Have questions about our service? Want to provide feedback or suggestions?
                     Our team is ready to assist you.
@@ -329,16 +346,25 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
       {/* CTA Section */}
       <div className="bg-gradient-to-br from-softTeal to-softTeal/90 mt-10">
         <div className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:py-20 lg:px-8 lg:flex lg:items-center lg:justify-between">
-          <div>
-            <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              <span className="block">Ready to babyproof your home?</span>
-              <span className="block text-babyYellow">
-                Start analyzing your space today.
-              </span>
-            </h2>
-            <p className="mt-4 text-lg text-white/90">
-              It's fast, free, and gives you peace of mind as a parent.
-            </p>
+          <div className="flex items-start">
+            <div className="hidden md:block mr-6">
+              <img 
+                src={mascotImage} 
+                alt="BabyProofNow mascot" 
+                className="h-24 w-24 drop-shadow-md" 
+              />
+            </div>
+            <div>
+              <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                <span className="block">Ready to babyproof your home?</span>
+                <span className="block text-babyYellow">
+                  Start analyzing your space today.
+                </span>
+              </h2>
+              <p className="mt-4 text-lg text-white/90">
+                It's fast, free, and gives you peace of mind as a parent.
+              </p>
+            </div>
           </div>
           <div className="mt-8 flex lg:mt-0 lg:flex-shrink-0">
             <div className="inline-flex rounded-md shadow">
