@@ -11,11 +11,10 @@ import {
   insertSessionSchema, 
   insertAnalysisSchema,
   childInfoSchema,
-  User,
-  Hazard
+  User
 } from "@shared/schema";
 import { AffiliateProduct } from "@shared/affiliate-links";
-import { analyzeImage, generateEnhancedImage } from "./services/openai";
+import { analyzeImage } from "./services/openai";
 import { sendSafetyReport } from "./services/sendgrid";
 
 // Set up multer for handling file uploads
@@ -466,71 +465,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // API endpoint to generate enhanced images showing safety solutions
-  app.post('/api/generate-enhanced-image', async (req: Request, res: Response) => {
-    try {
-      console.log("Received request to generate enhanced image");
-      const { base64Image, hazard, roomType } = req.body;
-      
-      if (!base64Image) {
-        console.error("Missing base64Image in request");
-        return res.status(400).json({ message: 'No image data provided' });
-      }
-      
-      if (!hazard) {
-        console.error("Missing hazard in request");
-        return res.status(400).json({ message: 'Hazard information is required' });
-      }
-      
-      if (!hazard.affiliate_product) {
-        console.error("Hazard is missing affiliate_product");
-        return res.status(400).json({ message: 'Hazard must have an affiliate product' });
-      }
-      
-      // Check if we have a valid API key before attempting to use OpenAI
-      if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === "missing-api-key") {
-        console.error('Missing OpenAI API key - Cannot generate enhanced image');
-        return res.status(400).json({ 
-          message: 'OpenAI API key is missing or invalid. Please provide a valid API key.'
-        });
-      }
-      
-      console.log(`Generating enhanced image for ${roomType} with ${hazard.affiliate_product.type}`);
-      console.log(`Hazard description: ${hazard.description}`);
-      
-      // Log request size
-      const requestSize = JSON.stringify(req.body).length;
-      console.log(`Request size: ${requestSize} bytes`);
-      
-      // Call OpenAI to generate the enhanced image
-      console.log("Calling OpenAI generateEnhancedImage function");
-      const enhancedImage = await generateEnhancedImage(
-        base64Image, 
-        hazard as Hazard, 
-        roomType
-      );
-      
-      if (enhancedImage) {
-        console.log('Successfully generated enhanced image');
-        const responseSize = enhancedImage.length;
-        console.log(`Response size: ${responseSize} bytes`);
-        return res.status(200).json({ enhancedImage });
-      } else {
-        console.log('Failed to generate enhanced image - null response from OpenAI');
-        return res.status(400).json({ 
-          message: 'Failed to generate enhanced image', 
-          enhancedImage: null 
-        });
-      }
-    } catch (error) {
-      console.error('Error generating enhanced image:', error);
-      res.status(500).json({ 
-        message: 'Error generating enhanced image', 
-        error: error instanceof Error ? error.message : 'Unknown error'
-      });
-    }
-  });
-
   app.post('/api/email-report', async (req: Request, res: Response) => {
     try {
       console.log('Email report request received:', req.body);
