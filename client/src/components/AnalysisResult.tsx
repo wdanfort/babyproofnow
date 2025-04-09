@@ -1,11 +1,15 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
-  ShoppingBag
+  ShoppingBag,
+  Loader2,
+  Eye
 } from "lucide-react";
 import { Hazard } from "@shared/schema";
 import { getAffiliateProductByType, findAffiliateProductForText, AffiliateProduct } from "@shared/affiliate-links";
+import { Button } from "@/components/ui/button";
+import { apiRequest } from "@/lib/queryClient";
 
 interface AnalysisResultProps {
   filename: string;
@@ -14,6 +18,7 @@ interface AnalysisResultProps {
   hazards: Hazard[];
   imageUrl?: string;
   image_data?: string;
+  sessionId: string;
 }
 
 const AnalysisResult: React.FC<AnalysisResultProps> = ({
@@ -23,7 +28,12 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   hazards,
   imageUrl,
   image_data,
+  sessionId
 }) => {
+  const [enhancedImages, setEnhancedImages] = useState<Record<number, string | null>>({});
+  const [loadingImages, setLoadingImages] = useState<Record<number, boolean>>({});
+  const [activeImage, setActiveImage] = useState<"original" | number>("original");
+
   // Helper function to format room type
   const formatRoomType = (type: string) => {
     return type
@@ -55,24 +65,172 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   
   // Use imageUrl or image_data from database
   const imageSource = imageUrl || image_data;
+  
+  const generateEnhancedImage = async (hazardIndex: number, hazard: Hazard) => {
+    if (!hazard.affiliate_product || !imageSource) return;
+    
+    // If already loading or we already have this image, don't request again
+    if (loadingImages[hazardIndex] || enhancedImages[hazardIndex] !== undefined) return;
+    
+    setLoadingImages(prev => ({ ...prev, [hazardIndex]: true }));
+    
+    try {
+      // Extract base64 content if the imageSource starts with data:image
+      const base64Image = imageSource.startsWith('data:image') 
+        ? imageSource.split(',')[1] 
+        : await fetchImageAsBase64(imageSource);
+      
+      if (!base64Image) {
+        throw new Error("Could not get image data");
+      }
+      
+      const response = await apiRequest<{ enhancedImage: string | null }>(`/api/generate-enhanced-image`, {
+        method: 'POST',
+        body: JSON.stringify({
+          base64Image,
+          hazard,
+          roomType: formatRoomType(roomType)
+        }),
+      });
+
+      if (response && response.enhancedImage) {
+        setEnhancedImages(prev => ({ 
+          ...prev, 
+          [hazardIndex]: `data:image/jpeg;base64,${response.enhancedImage}`
+        }));
+      } else {
+        setEnhancedImages(prev => ({ ...prev, [hazardIndex]: null }));
+      }
+    } catch (error) {
+      console.error("Error generating enhanced image:", error);
+      setEnhancedImages(prev => ({ ...prev, [hazardIndex]: null }));
+    } finally {
+      setLoadingImages(prev => ({ ...prev, [hazardIndex]: false }));
+    }
+  };
+  
+  // Helper function to fetch an image and convert to base64
+  const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve((reader.result as string).split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    } catch (error) {
+      console.error("Error fetching image:", error);
+      return null;
+    }
+  };
 
   return (
     <div className="mb-8 pb-8 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
       <div className="flex flex-col sm:flex-row gap-6">
         <div className="sm:w-1/3">
+          {/* Image with original/enhanced toggle */}
           <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden">
-            {imageSource ? (
+            {activeImage === "original" && imageSource ? (
               <img
                 src={imageSource}
                 alt={`${formatRoomType(roomType)} photo`}
                 className="object-cover h-full w-full"
               />
+            ) : typeof activeImage === "number" && enhancedImages[activeImage] ? (
+              <img
+                src={enhancedImages[activeImage]}
+                alt={`Enhanced ${formatRoomType(roomType)} with safety product`}
+                className="object-cover h-full w-full"
+              />
             ) : (
               <div className="flex items-center justify-center h-full w-full bg-gray-200">
-                <p className="text-gray-500">No preview available</p>
+                <p className="text-gray-500">
+                  {imageSource ? "AI generating enhanced image..." : "No preview available"}
+                </p>
               </div>
             )}
           </div>
+          
+          {/* Image selector tabs */}
+          {imageSource && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button
+                variant={activeImage === "original" ? "default" : "outline"}
+                size="sm"
+                className="text-xs px-2 py-1 h-auto"
+                onClick={() => setActiveImage("original")}
+              >
+                Original
+              </Button>
+              
+              {/* Only show enhanced image options for hazards with affiliate products */}
+              {hazards
+                .filter(hazard => hazard.affiliate_product)
+                .map((hazard, index) => {
+                  const isLoading = loadingImages[index];
+                  const hasImage = enhancedImages[index] !== undefined;
+                  
+                  // If we haven't tried to generate this image yet, show a "Generate" button
+                  if (!hasImage && !isLoading) {
+                    return (
+                      <Button
+                        key={index}
+                        variant="outline"
+                        size="sm"
+                        className="text-xs px-2 py-1 h-auto"
+                        onClick={() => generateEnhancedImage(index, hazard)}
+                      >
+                        <Eye className="h-3 w-3 mr-1" />
+                        {hazard.affiliate_product && (hazard.affiliate_product.type.charAt(0).toUpperCase() + hazard.affiliate_product.type.slice(1))}
+                      </Button>
+                    );
+                  }
+                  
+                  // If we're loading or failed to generate, show a disabled button
+                  if (isLoading || enhancedImages[index] === null) {
+                    return (
+                      <Button
+                        key={index}
+                        variant="outline"
+                        size="sm"
+                        className="text-xs px-2 py-1 h-auto"
+                        disabled={true}
+                      >
+                        {isLoading ? (
+                          <>
+                            <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                            Generating...
+                          </>
+                        ) : (
+                          <>
+                            <Eye className="h-3 w-3 mr-1" />
+                            Unavailable
+                          </>
+                        )}
+                      </Button>
+                    );
+                  }
+                  
+                  // If we successfully generated an image, show a toggle button
+                  return (
+                    <Button
+                      key={index}
+                      variant={activeImage === index ? "default" : "outline"}
+                      size="sm"
+                      className="text-xs px-2 py-1 h-auto"
+                      onClick={() => setActiveImage(index)}
+                    >
+                      <Eye className="h-3 w-3 mr-1" />
+                      {hazard.affiliate_product && (hazard.affiliate_product.type.charAt(0).toUpperCase() + hazard.affiliate_product.type.slice(1))}
+                    </Button>
+                  );
+                })
+              }
+            </div>
+          )}
+          
           <div className="mt-3">
             <div className="flex justify-between items-center">
               <h3 className="font-medium text-gray-900">

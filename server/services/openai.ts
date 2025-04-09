@@ -25,6 +25,60 @@ export interface ChildInfo {
   homeType?: string | null;
 }
 
+export async function generateEnhancedImage(
+  base64Image: string, 
+  hazard: Hazard, 
+  roomType: string
+): Promise<string | null> {
+  try {
+    if (!hazard.affiliate_product) {
+      return null; // Only generate enhanced images for hazards with product recommendations
+    }
+
+    // Get the product type for the prompt
+    const productType = hazard.affiliate_product.type;
+
+    // Determine the warning icon description based on risk level
+    const warningDescription = hazard.risk_level >= 7 
+      ? "an urgent red warning triangle with exclamation mark" 
+      : hazard.risk_level >= 4 
+        ? "an orange warning triangle with exclamation mark" 
+        : "a yellow caution triangle with exclamation mark";
+
+    const prompt = `
+    Create a photorealistic edited version of this ${roomType} image that shows a safe home environment for a baby.
+    
+    EDITING INSTRUCTIONS:
+    1. Add a ${hazard.affiliate_product.description} in the appropriate location to address this hazard: "${hazard.description}"
+    2. Place ${warningDescription} near the hazard area in a clay/cartoon style that stands out from the photo
+    3. Make the safety product look realistic and properly installed
+    4. Do not add any text, people, or other elements that weren't in the original image
+    5. Maintain the original layout, lighting, and perspective of the room
+    
+    The image should clearly show how the recommended safety product would look when installed in this specific location.
+    `;
+
+    // Using DALL-E-3 for generation
+    const response = await openai.images.generate({
+      model: "dall-e-3",
+      prompt: prompt,
+      n: 1,
+      size: "1024x1024",
+      quality: "standard",
+      response_format: "b64_json",
+    });
+
+    if (response && response.data && response.data[0] && response.data[0].b64_json) {
+      return response.data[0].b64_json;
+    }
+    
+    return null;
+  } catch (error) {
+    console.error("Error generating enhanced image:", error);
+    return null; // Return null on error so the UI can handle it gracefully
+  }
+}
+
 export async function analyzeImage(base64Image: string, childInfo?: ChildInfo): Promise<AnalysisResult> {
   try {
     // Customize prompt based on child information

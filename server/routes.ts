@@ -11,10 +11,11 @@ import {
   insertSessionSchema, 
   insertAnalysisSchema,
   childInfoSchema,
-  User
+  User,
+  Hazard
 } from "@shared/schema";
 import { AffiliateProduct } from "@shared/affiliate-links";
-import { analyzeImage } from "./services/openai";
+import { analyzeImage, generateEnhancedImage } from "./services/openai";
 import { sendSafetyReport } from "./services/sendgrid";
 
 // Set up multer for handling file uploads
@@ -465,6 +466,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // API endpoint to generate enhanced images showing safety solutions
+  app.post('/api/generate-enhanced-image', async (req: Request, res: Response) => {
+    try {
+      const { base64Image, hazard, roomType } = req.body;
+      
+      if (!base64Image) {
+        return res.status(400).json({ message: 'No image data provided' });
+      }
+      
+      if (!hazard || !hazard.affiliate_product) {
+        return res.status(400).json({ message: 'Valid hazard with affiliate product is required' });
+      }
+      
+      // Check if we have a valid API key before attempting to use OpenAI
+      if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === "missing-api-key") {
+        console.error('Missing OpenAI API key - Cannot generate enhanced image');
+        return res.status(400).json({ 
+          message: 'OpenAI API key is missing or invalid. Please provide a valid API key.'
+        });
+      }
+      
+      console.log(`Generating enhanced image for ${roomType} with ${hazard.affiliate_product.type}`);
+      
+      // Call OpenAI to generate the enhanced image
+      const enhancedImage = await generateEnhancedImage(
+        base64Image, 
+        hazard as Hazard, 
+        roomType
+      );
+      
+      if (enhancedImage) {
+        console.log('Successfully generated enhanced image');
+        return res.status(200).json({ enhancedImage });
+      } else {
+        console.log('Failed to generate enhanced image');
+        return res.status(400).json({ 
+          message: 'Failed to generate enhanced image', 
+          enhancedImage: null 
+        });
+      }
+    } catch (error) {
+      console.error('Error generating enhanced image:', error);
+      res.status(500).json({ 
+        message: 'Error generating enhanced image', 
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   app.post('/api/email-report', async (req: Request, res: Response) => {
     try {
       console.log('Email report request received:', req.body);
