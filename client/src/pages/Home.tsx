@@ -222,6 +222,56 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
               </p>
             </div>
           </div>
+          
+          {/* Contact Us Section */}
+          <div className="mt-16">
+            <div className="lg:text-center mb-8">
+              <h2 className="text-base text-primary font-semibold tracking-wide uppercase">
+                Contact Us
+              </h2>
+              <p className="mt-2 text-2xl leading-8 font-bold tracking-tight text-gray-900 sm:text-3xl">
+                Have Questions or Feedback?
+              </p>
+              <p className="mt-4 max-w-2xl text-lg text-gray-500 lg:mx-auto">
+                We're here to help you create a safer environment for your little one.
+              </p>
+            </div>
+            
+            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100 max-w-3xl mx-auto">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div className="flex-1">
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">Get in Touch</h3>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Have questions about our service? Want to provide feedback or suggestions?
+                    Our team is ready to assist you.
+                  </p>
+                  <div className="flex items-center mb-3">
+                    <Mail className="h-5 w-5 text-primary mr-2" />
+                    <a href="mailto:info@babyproofnow.com" className="text-primary hover:text-primary/80 font-medium">
+                      info@babyproofnow.com
+                    </a>
+                  </div>
+                </div>
+                
+                <div className="flex-shrink-0">
+                  <a 
+                    href="mailto:info@babyproofnow.com" 
+                    className="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary hover:bg-primary/90"
+                  >
+                    <Mail className="h-5 w-5 mr-2" />
+                    Contact Us
+                  </a>
+                </div>
+              </div>
+              
+              <div className="mt-6 pt-6 border-t border-gray-200">
+                <p className="text-sm text-gray-500 italic">
+                  We value your feedback and are committed to continually improving our service.
+                  Your suggestions help us enhance the safety recommendations for all families.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
