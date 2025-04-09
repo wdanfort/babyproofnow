@@ -73,7 +73,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
     <div className="bg-gray-50">
       {/* Disclaimer Dialog */}
       <Dialog open={disclaimerOpen} onOpenChange={setDisclaimerOpen}>
-        <DialogContent className="max-w-md mx-auto p-6 overflow-hidden">
+        <DialogContent className="max-w-md mx-auto p-6 pb-0 overflow-hidden">
           <DialogHeader className="flex flex-col items-center">
             <img 
               src={mascotImage} 
@@ -95,8 +95,11 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
             </p>
           </div>
           
-          <div className="flex justify-center sticky bottom-0 mt-0 -mb-6 -mx-6 pt-2 px-6 pb-6 bg-white">
-            <Button onClick={confirmStart} className="btn-primary w-full">
+          <div className="flex justify-center sticky bottom-0 mt-0 -mb-6 -mx-6 px-0 pt-0 pb-0 bg-gradient-to-b from-white/80 to-white">
+            <Button 
+              onClick={confirmStart} 
+              className="w-full rounded-none rounded-b-lg shadow-none bg-warmOrange hover:bg-warmOrange/90 text-white font-medium py-4"
+            >
               I Understand & Accept
             </Button>
           </div>
@@ -110,9 +113,9 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
             <main className="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
               <div className="sm:text-center lg:text-left">
                 <h1 className="text-4xl tracking-tight font-extrabold text-warmBrown sm:text-5xl md:text-6xl">
-                  <span className="block xl:inline">AI-Powered</span>{" "}
-                  <span className="block text-warmOrange xl:inline">
-                    Babyproofing Assistant
+                  <span className="block">Introducing the world's first</span>{" "}
+                  <span className="block text-warmOrange">
+                    AI-powered baby consultant
                   </span>
                 </h1>
                 <p className="mt-3 text-base text-gray-700 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
