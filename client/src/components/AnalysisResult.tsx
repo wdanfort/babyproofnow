@@ -132,6 +132,25 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                             <p className="text-sm text-gray-700">{hazard.recommendation}</p>
                             
                             {(() => {
+                              // Check if hazard description contains keywords that should NOT have product recommendations
+                              const noRecommendationKeywords = [
+                                'crib', 'blanket', 'bumper', 'pillow', 'stuffed animal', 
+                                'toy', 'suffocation', 'cord', 'blind cord', 'window blind',
+                                'pool', 'water', 'bathtub', 'drowning', 'medicine', 'medication',
+                                'chemical', 'cleaning supply', 'detergent', 'poison', 
+                                'supervision', 'supervise', 'monitor', 'allergen', 'temperature'
+                              ];
+                              
+                              // If the hazard contains any of these keywords, don't show a product recommendation
+                              const hazardText = (hazard.description + ' ' + hazard.recommendation).toLowerCase();
+                              const shouldSkipRecommendation = noRecommendationKeywords.some(keyword => 
+                                hazardText.includes(keyword)
+                              );
+                              
+                              if (shouldSkipRecommendation) {
+                                return null;
+                              }
+                                
                               // First try to use the existing affiliate product if available
                               if (hazard.affiliate_product) {
                                 return (
@@ -167,41 +186,8 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                                 );
                               }
                               
-                              // If still no product found, add a fallback based on room type
-                              const roomProductMap: Record<string, string> = {
-                                'kitchen': 'stove_knob_lock',
-                                'bathroom': 'toilet_lock',
-                                'living_room': 'corner_protector',
-                                'bedroom': 'furniture_anchor',
-                                'nursery': 'furniture_anchor',
-                                'hallway': 'baby_gate_pressure',
-                                'stairs': 'baby_gate_stairs',
-                                'yard': 'baby_gate_pressure',
-                                'playroom': 'corner_protector',
-                                'dining_room': 'corner_protector',
-                                'laundry': 'appliance_lock',
-                                'default': 'outlet_cover'
-                              };
-                              
-                              const defaultProductType = roomProductMap[roomType] || roomProductMap['default'];
-                              const defaultProduct = getAffiliateProductByType(defaultProductType);
-                              
-                              if (defaultProduct) {
-                                return (
-                                  <div className="mt-2">
-                                    <a 
-                                      href={defaultProduct.link} 
-                                      target="_blank" 
-                                      rel="noopener noreferrer"
-                                      className="inline-flex items-center text-xs text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded transition-colors duration-200"
-                                    >
-                                      <ShoppingBag className="h-3 w-3 mr-1" />
-                                      Also consider: {defaultProduct.description}
-                                    </a>
-                                  </div>
-                                );
-                              }
-                              
+                              // No fallback recommendations - if we can't find a relevant product, 
+                              // just don't show one rather than suggesting something irrelevant
                               return null;
                             })()}
                           </div>

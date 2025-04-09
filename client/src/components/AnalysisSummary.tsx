@@ -92,30 +92,45 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
   const affiliateProducts = React.useMemo(() => {
     const productMap = new Map<string, { product: AffiliateProduct, count: number }>();
     
+    // Keywords that should NOT have product recommendations
+    const noRecommendationKeywords = [
+      'crib', 'blanket', 'bumper', 'pillow', 'stuffed animal', 
+      'toy', 'suffocation', 'cord', 'blind cord', 'window blind',
+      'pool', 'water', 'bathtub', 'drowning', 'medicine', 'medication',
+      'chemical', 'cleaning supply', 'detergent', 'poison', 
+      'supervision', 'supervise', 'monitor', 'allergen', 'temperature'
+    ];
+    
     // First, collect any products already detected in hazards
     topHazards.forEach(hazard => {
       if (hazard.affiliate_product) {
-        const { type } = hazard.affiliate_product;
-        if (productMap.has(type)) {
-          productMap.get(type)!.count += 1;
-        } else {
-          productMap.set(type, { product: hazard.affiliate_product, count: 1 });
+        // Check if this hazard should have a product recommendation
+        const hazardText = (hazard.description + ' ' + hazard.recommendation).toLowerCase();
+        const shouldSkipRecommendation = noRecommendationKeywords.some(keyword => 
+          hazardText.includes(keyword)
+        );
+        
+        if (!shouldSkipRecommendation) {
+          const { type } = hazard.affiliate_product;
+          if (productMap.has(type)) {
+            productMap.get(type)!.count += 1;
+          } else {
+            productMap.set(type, { product: hazard.affiliate_product, count: 1 });
+          }
         }
       }
     });
     
-    // If we have fewer than 3 products, add fallback recommendations
+    // If we have fewer than 3 products, add relevant general recommendations
     if (productMap.size < 3) {
-      // Import these products directly to ensure we have recommendations
-      const fallbackProducts = [
+      // Only add products that are generally safe to recommend for any household with children
+      const safeGeneralProducts = [
         { type: "outlet_cover", description: "Electrical outlet covers", link: "https://amzn.to/4jqtljj" },
         { type: "magnetic_cabinet_latch", description: "Magnetic latches for cabinet security", link: "https://amzn.to/3Yfykvd" },
-        { type: "corner_protector", description: "Corner protectors for tables and countertops", link: "https://amzn.to/4i9vBdO" },
-        { type: "baby_gate_pressure", description: "Pressure-mounted baby gate (not for top of stairs)", link: "https://amzn.to/42n0IMP" },
-        { type: "furniture_anchor", description: "Furniture anchors", link: "https://amzn.to/42n15XJ" }
+        { type: "corner_protector", description: "Corner protectors for tables and countertops", link: "https://amzn.to/4i9vBdO" }
       ];
       
-      fallbackProducts.forEach(product => {
+      safeGeneralProducts.forEach(product => {
         if (!productMap.has(product.type) && productMap.size < 3) {
           productMap.set(product.type, { product, count: 1 });
         }

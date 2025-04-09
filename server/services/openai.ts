@@ -57,7 +57,14 @@ IMPORTANT: Tailor your recommendations to be appropriate for this specific child
     2. Hazards: Identify up to 5 potential safety hazards in the room. For each hazard include:
        - description: Brief description of the hazard
        - risk_level: Risk level on a scale of 0-10 (0 being safe, 10 being extremely dangerous)
-       - recommendation: Specific recommendation to mitigate the hazard. IMPORTANT: Use specific terminology in your recommendations for safety products such as: "corner protector", "cabinet lock", "outlet cover", "baby gate", "pressure gate", "stair gate", "toilet lock", "stove knob lock", "furniture anchor", or "appliance lock". Be very specific with product recommendations.
+       - recommendation: Specific recommendation to mitigate the hazard. 
+       
+    IMPORTANT NOTE ON RECOMMENDATIONS:
+    - Only recommend physical safety products when they're directly relevant to solving the specific hazard
+    - For hazards involving crib safety, suffocation risks, water/drowning hazards, chemicals/poisons, medication storage, or supervision issues, DO NOT recommend physical products - focus on behavioral changes and safety practices instead
+    - When appropriate, use specific terminology for physical products such as: "corner protector", "cabinet lock", "outlet cover", "baby gate", "pressure gate", "stair gate", "toilet lock", "stove knob lock", "furniture anchor", or "appliance lock"
+    - Never force a product recommendation if it's not directly relevant to the hazard
+    
     3. overall_risk_level: Overall risk level of the room on a scale of 0-10
 
     Response should be formatted as valid JSON.
