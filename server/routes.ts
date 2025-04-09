@@ -324,16 +324,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .map(h => h.affiliate_product)
       );
       
+      // Debug information
+      console.log('Found affiliate products for summary:', allAffiliateProducts.length);
+      allAffiliateProducts
+        .filter(product => product && product.type && product.description)
+        .forEach((product, index) => {
+          console.log(`Product ${index + 1}: ${product.type} - ${product.description}`);
+        });
+      
       res.status(200).json({
         analyzed: {
           roomCount: roomTypes.length,
           photoCount: analyses.length,
-          roomTypes
+          roomTypes,
+          // Move allAffiliateProducts inside analyzed object since that's where we access it
+          allAffiliateProducts
         },
         overallRiskLevel: totalRiskLevel,
         topHazards,
-        // Include all affiliate products found in the analysis
-        allAffiliateProducts,
         topRecommendations,
         childInfo
       });

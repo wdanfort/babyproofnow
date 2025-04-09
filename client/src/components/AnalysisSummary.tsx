@@ -124,11 +124,17 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
     
     // Then add products from all analyses that aren't already included
     if (analyzed.allAffiliateProducts && analyzed.allAffiliateProducts.length > 0) {
-      analyzed.allAffiliateProducts.forEach(product => {
+      console.log("Found allAffiliateProducts in summary:", analyzed.allAffiliateProducts.length);
+      analyzed.allAffiliateProducts.forEach((product, index) => {
+        console.log(`Product ${index+1} from all analyses:`, product.type, product.description);
         if (product && product.type && !productMap.has(product.type)) {
           productMap.set(product.type, { product, count: 1 });
+          console.log(`Added product ${product.type} to recommendations`);
         }
       });
+    } else {
+      console.log("No allAffiliateProducts found in analyzed data");
+      console.log("Analyzed data:", analyzed);
     }
     
     // If we still don't have any products, add some common safety recommendations
