@@ -76,24 +76,52 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   
   // Generate a enhanced version of the image with safety product shown
   const generateEnhancedImage = async () => {
+    console.log("Generate enhanced image button clicked");
+    
     // If no image source or already loading, don't do anything
-    if (!imageSource || isGeneratingImage || enhancedImage) return;
+    if (!imageSource) {
+      console.log("No image source available");
+      return;
+    }
+    
+    if (isGeneratingImage) {
+      console.log("Already generating image, ignoring click");
+      return;
+    }
+    
+    if (enhancedImage) {
+      console.log("Enhanced image already exists, ignoring click");
+      return;
+    }
     
     const highestRiskHazard = getHighestRiskHazardWithAffiliateProduct();
-    if (!highestRiskHazard || !highestRiskHazard.affiliate_product) return;
+    if (!highestRiskHazard) {
+      console.log("No hazard with affiliate product found");
+      return;
+    }
+    
+    console.log("Using hazard for image generation:", highestRiskHazard.description);
+    console.log("Affiliate product:", highestRiskHazard.affiliate_product);
     
     setIsGeneratingImage(true);
     
     try {
       // Extract base64 content if the imageSource starts with data:image
-      const base64Image = imageSource.startsWith('data:image') 
-        ? imageSource.split(',')[1] 
-        : await fetchImageAsBase64(imageSource);
+      let base64Image;
+      if (imageSource.startsWith('data:image')) {
+        base64Image = imageSource.split(',')[1];
+        console.log("Image is already in base64 format");
+      } else {
+        console.log("Fetching image as base64");
+        base64Image = await fetchImageAsBase64(imageSource);
+      }
       
       if (!base64Image) {
+        console.error("Could not get image data");
         throw new Error("Could not get image data");
       }
       
+      console.log("Making API request to generate enhanced image");
       const response = await apiRequest<{ enhancedImage: string | null }>(`/api/generate-enhanced-image`, {
         method: 'POST',
         body: JSON.stringify({
@@ -103,18 +131,35 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
         }),
       });
 
+      console.log("API response received:", response ? "success" : "empty response");
+      
       if (response && response.enhancedImage) {
+        console.log("Setting enhanced image from response");
         setEnhancedImage(`data:image/jpeg;base64,${response.enhancedImage}`);
         setActiveImage("enhanced"); // Auto-switch to the enhanced view
       } else {
-        console.error("Failed to generate enhanced image");
+        console.error("Failed to generate enhanced image - no valid image data in response");
       }
     } catch (error) {
       console.error("Error generating enhanced image:", error);
     } finally {
+      console.log("Image generation process complete");
       setIsGeneratingImage(false);
     }
   };
+  
+  // Automatically generate enhanced image when component loads if conditions are met
+  React.useEffect(() => {
+    const autoGenerateImage = async () => {
+      // Only auto-generate if we have an image source and hazards with product recommendations
+      if (imageSource && !enhancedImage && !isGeneratingImage && hasHazardsWithProducts) {
+        console.log("Auto-generating enhanced image");
+        await generateEnhancedImage();
+      }
+    };
+    
+    autoGenerateImage();
+  }, [imageSource, hazards]); // Only run when imageSource or hazards change
   
   // Helper function to fetch an image and convert to base64
   const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
