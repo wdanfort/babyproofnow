@@ -115,16 +115,16 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
       
       // Format hazards
       const hazardsHtml = sortedHazards.map((hazard: any) => `
-        <div style="margin-bottom: 20px; border-left: 3px solid ${hazard.risk_level >= 7 ? '#ef4444' : (hazard.risk_level >= 4 ? '#f97316' : '#22c55e')}; padding-left: 15px;">
-          <p style="margin: 0; color: #333; font-weight: 600;">⚠️ ${hazard.description}</p>
-          <p style="margin: 5px 0 0 0; color: #666;">
+        <div style="margin-bottom: 14px; border-left: 2px solid ${hazard.risk_level >= 7 ? '#ef4444' : (hazard.risk_level >= 4 ? '#f97316' : '#22c55e')}; padding-left: 12px;">
+          <p style="margin: 0; color: #333; font-weight: 600; font-size: 14px;">⚠️ ${hazard.description}</p>
+          <p style="margin: 3px 0 0 0; color: #666; font-size: 12px;">
             <strong>Risk Level:</strong> <span style="color: ${hazard.risk_level >= 7 ? '#ef4444' : (hazard.risk_level >= 4 ? '#f97316' : '#22c55e')}; font-weight: 600;">${hazard.risk_level}/10</span>
           </p>
-          <p style="margin: 5px 0 0 0; color: #666;">
+          <p style="margin: 3px 0 0 0; color: #666; font-size: 13px;">
             <strong>Recommendation:</strong> ${hazard.recommendation}
           </p>
-          <p style="margin: 10px 0 0 0;">
-            <label class="checklist-item">Add to my safety to-do list</label>
+          <p style="margin: 6px 0 0 0;">
+            <label class="checklist-item" style="font-size: 12px;">Add to my safety to-do list</label>
           </p>
         </div>
       `).join('');
@@ -135,19 +135,19 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
       );
       
       return `
-        <div style="margin-bottom: 40px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
-          <div style="background-color: #38a169; color: white; padding: 12px 20px;">
-            <h2 style="margin: 0; font-size: 20px;">${roomTypeFormatted}</h2>
-            <p style="margin: 5px 0 0 0; font-size: 14px;">Overall Risk Level: <span style="font-weight: bold;">${avgRiskLevel}/10</span></p>
+        <div style="margin-bottom: 30px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
+          <div style="background-color: rgb(189, 227, 250); color: #333; padding: 10px 16px;">
+            <h2 style="margin: 0; font-size: 18px;">${roomTypeFormatted}</h2>
+            <p style="margin: 3px 0 0 0; font-size: 13px;">Overall Risk Level: <span style="font-weight: bold;">${avgRiskLevel}/10</span></p>
           </div>
           
-          <div style="padding: 20px;">
-            <h3 style="margin-top: 0; color: #4b5563;">Identified Hazards & Recommendations</h3>
+          <div style="padding: 16px;">
+            <h3 style="margin-top: 0; color: #4b5563; font-size: 16px;">Identified Hazards & Recommendations</h3>
             ${hazardsHtml}
             
-            <div style="margin-top: 20px; background-color: #f8fafc; padding: 15px; border-radius: 5px;">
-              <h4 style="margin-top: 0; color: #4b5563;">Safety Context for ${roomTypeFormatted}</h4>
-              <p style="margin-bottom: 0; color: #4b5563; font-size: 14px;">
+            <div style="margin-top: 15px; background-color: #f8fafc; padding: 12px; border-radius: 4px;">
+              <h4 style="margin-top: 0; color: #4b5563; font-size: 14px;">Safety Context for ${roomTypeFormatted}</h4>
+              <p style="margin-bottom: 0; color: #4b5563; font-size: 13px;">
                 ${getRoomSafetyContext(roomType)}
               </p>
             </div>
@@ -172,14 +172,14 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
             <style>
               body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; }
               .header { text-align: center; margin-bottom: 30px; }
-              .logo { color: #38a169; font-size: 24px; font-weight: bold; }
-              .title-text { color: #38a169; }
-              .footer { margin-top: 40px; text-align: center; font-size: 12px; color: #666; border-top: 1px solid #eaeaea; padding-top: 20px; }
-              .checklist-item { display: flex; align-items: flex-start; margin-bottom: 10px; }
-              .checklist-item::before { content: ""; display: inline-block; width: 18px; height: 18px; border: 2px solid #38a169; border-radius: 4px; margin-right: 10px; flex-shrink: 0; margin-top: 2px; }
-              .checklist-item.checked::before { background-color: #38a169; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E"); background-position: center; background-repeat: no-repeat; }
-              .category-header { background-color: #38a169; color: white; padding: 10px 15px; border-radius: 5px; font-weight: bold; }
-              .share-button { display: inline-block; background-color: #38a169; color: white; padding: 8px 15px; margin: 0 5px; border-radius: 4px; text-decoration: none; }
+              .logo { color: rgb(189, 227, 250); font-size: 24px; font-weight: bold; }
+              .title-text { color: rgb(189, 227, 250); }
+              .footer { margin-top: 30px; text-align: center; font-size: 12px; color: #666; border-top: 1px solid #eaeaea; padding-top: 15px; }
+              .checklist-item { display: flex; align-items: flex-start; margin-bottom: 8px; }
+              .checklist-item::before { content: ""; display: inline-block; width: 16px; height: 16px; border: 2px solid rgb(189, 227, 250); border-radius: 4px; margin-right: 8px; flex-shrink: 0; margin-top: 2px; }
+              .checklist-item.checked::before { background-color: rgb(189, 227, 250); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E"); background-position: center; background-repeat: no-repeat; }
+              .category-header { background-color: rgb(189, 227, 250); color: #333; padding: 8px 12px; border-radius: 4px; font-weight: bold; }
+              .share-button { display: inline-block; background-color: rgb(189, 227, 250); color: #333; padding: 6px 12px; margin: 0 4px; border-radius: 4px; text-decoration: none; }
             </style>
           </head>
           <body>
@@ -188,11 +188,11 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
               <p>AI-Powered Babyproofing Assistant</p>
             </div>
             
-            <h1 style="text-align: center; margin-bottom: 15px; color: #38a169;">Your Baby Safety Report</h1>
+            <h1 style="text-align: center; margin-bottom: 15px; color: rgb(189, 227, 250);">Your Baby Safety Report</h1>
             
-            <p style="font-size: 16px;">${firstName ? `Hello ${firstName}${lastName ? ' ' + lastName : ''}!` : 'Hello!'} Thank you for using OopsProof! Here is your comprehensive safety analysis with personalized recommendations based on the photos you've shared.</p>
+            <p style="font-size: 16px;">${firstName ? `Hello ${firstName}${lastName ? ' ' + lastName : ''}!` : 'Hello!'} Thank you for using OopsProof. Here is your comprehensive babyproofing safety analysis with personalized recommendations based on the photos you've shared, along with other tips we've found useful.</p>
             
-            <div style="margin: 15px 0 30px; background-color: #f8fafc; padding: 15px; border-radius: 8px; border-left: 4px solid #38a169;">
+            <div style="margin: 15px 0 25px; background-color: #f8fafc; padding: 15px; border-radius: 8px; border-left: 4px solid rgb(189, 227, 250);">
               <h3 style="margin-top: 0; color: #4b5563;">Analysis Summary</h3>
               <p style="margin-bottom: 5px;">
                 • <strong>Rooms Analyzed:</strong> ${roomAnalysesMap.size}
@@ -207,16 +207,16 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
               </p>
             </div>
             
-            <h2 style="color: #38a169; margin-top: 40px; border-bottom: 2px solid #38a169; padding-bottom: 8px;">Room-by-Room Analysis</h2>
+            <h2 style="color: rgb(189, 227, 250); margin-top: 30px; border-bottom: 2px solid rgb(189, 227, 250); padding-bottom: 8px;">Room-by-Room Analysis</h2>
             
-            <div style="margin: 25px 0;">
+            <div style="margin: 20px 0;">
               ${roomsHtml}
             </div>
             
-            <h2 style="color: #38a169; margin-top: 40px; border-bottom: 2px solid #38a169; padding-bottom: 8px;">Your Custom Safety Checklist</h2>
+            <h2 style="color: rgb(189, 227, 250); margin-top: 30px; border-bottom: 2px solid rgb(189, 227, 250); padding-bottom: 8px;">Your Custom Safety Checklist</h2>
             
-            <div style="margin: 25px 0; background-color: #fafafa; padding: 25px; border-radius: 8px;">
-              <p style="margin-top: 0;">Beyond the specific issues identified in your photos, here's a comprehensive checklist to ensure your home is fully childproofed:</p>
+            <div style="margin: 20px 0; background-color: #f8fafc; padding: 20px; border-radius: 8px;">
+              <p style="margin-top: 0; margin-bottom: 15px;">Beyond the specific issues identified in your photos, here's a comprehensive checklist to ensure your home is fully childproofed:</p>
               
               <div style="margin-top: 20px;">
                 <h3 class="category-header">Poison Prevention</h3>
@@ -285,68 +285,68 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
               </p>
             </div>
             
-            <div style="margin: 30px 0; background-color: #f0fdf4; padding: 20px; border-radius: 8px; border-left: 4px solid #38a169;">
-              <h3 style="margin-top: 0; color: #166534;">Did You Know? Baby Safety Facts</h3>
-              <ul style="margin-bottom: 0;">
-                <li style="margin-bottom: 10px;">According to the CDC, unintentional injuries are the leading cause of death in children ages 0-4, with most incidents occurring in the home.</li>
-                <li style="margin-bottom: 10px;">CPSC data shows that about 2,800 children are treated in emergency rooms annually for injuries related to tip-over incidents.</li>
-                <li style="margin-bottom: 10px;">Window cord strangulation claims the lives of about one child per month in the United States, according to the Window Covering Safety Council.</li>
-                <li style="margin-bottom: 0;">The good news: Most childhood injuries are preventable with proper safety measures and supervision.</li>
+            <div style="margin: 25px 0; background-color: #edf6fd; padding: 18px; border-radius: 8px; border-left: 4px solid rgb(189, 227, 250);">
+              <h3 style="margin-top: 0; color: #333; font-size: 16px;">Did You Know? Baby Safety Facts</h3>
+              <ul style="margin-bottom: 0; padding-left: 20px;">
+                <li style="margin-bottom: 8px; font-size: 14px;">According to the CDC, unintentional injuries are the leading cause of death in children ages 0-4, with most incidents occurring in the home.</li>
+                <li style="margin-bottom: 8px; font-size: 14px;">CPSC data shows that about 2,800 children are treated in emergency rooms annually for injuries related to tip-over incidents.</li>
+                <li style="margin-bottom: 8px; font-size: 14px;">Window cord strangulation claims the lives of about one child per month in the United States, according to the Window Covering Safety Council.</li>
+                <li style="margin-bottom: 0; font-size: 14px;">The good news: Most childhood injuries are preventable with proper safety measures and supervision.</li>
               </ul>
             </div>
             
-            <div style="margin: 30px 0; background-color: #f9fafb; padding: 20px; border-radius: 8px; border-left: 4px solid #38a169;">
-              <h3 style="margin-top: 0; color: #38a169;">Recommended Next Steps</h3>
-              <ol style="margin-bottom: 0;">
-                <li style="margin-bottom: 10px;"><strong>Address high-risk hazards first</strong> - Focus on dangers with the highest risk levels in your report.</li>
-                <li style="margin-bottom: 10px;"><strong>Create a safety shopping list</strong> - Use our recommendations to compile a list of safety products you'll need.</li>
-                <li style="margin-bottom: 10px;"><strong>Consider professional installation</strong> - For items like gates and furniture anchors, professional installation ensures proper security.</li>
-                <li style="margin-bottom: 10px;"><strong>Establish a regular safety check routine</strong> - Re-evaluate safety measures monthly as your child develops new abilities.</li>
-                <li style="margin-bottom: 0;"><strong>Share this report</strong> - Make sure all caregivers are aware of the identified hazards and safety protocols.</li>
+            <div style="margin: 25px 0; background-color: #f8fafc; padding: 18px; border-radius: 8px; border-left: 4px solid rgb(189, 227, 250);">
+              <h3 style="margin-top: 0; color: rgb(189, 227, 250); font-size: 16px;">Recommended Next Steps</h3>
+              <ol style="margin-bottom: 0; padding-left: 20px;">
+                <li style="margin-bottom: 8px; font-size: 14px;"><strong>Address high-risk hazards first</strong> - Focus on dangers with the highest risk levels in your report.</li>
+                <li style="margin-bottom: 8px; font-size: 14px;"><strong>Create a safety shopping list</strong> - Use our recommendations to compile a list of safety products you'll need.</li>
+                <li style="margin-bottom: 8px; font-size: 14px;"><strong>Consider professional installation</strong> - For items like gates and furniture anchors, professional installation ensures proper security.</li>
+                <li style="margin-bottom: 8px; font-size: 14px;"><strong>Establish a regular safety check routine</strong> - Re-evaluate safety measures monthly as your child develops new abilities.</li>
+                <li style="margin-bottom: 0; font-size: 14px;"><strong>Share this report</strong> - Make sure all caregivers are aware of the identified hazards and safety protocols.</li>
               </ol>
             </div>
             
             ${notificationPreferences || subscribedToNewsletter ? `
-              <div style="background-color: #f0fdf4; padding: 20px; border-radius: 8px; margin: 30px 0; border-left: 4px solid #38a169;">
+              <div style="background-color: #edf6fd; padding: 16px; border-radius: 8px; margin: 20px 0; border-left: 4px solid rgb(189, 227, 250);">
                 ${notificationPreferences ? `
-                <h3 style="margin-top: 0; color: #166534;">Your Growth-Based Safety Updates</h3>
-                <p style="margin-bottom: ${subscribedToNewsletter ? '20px' : '0'};">
-                  We'll send you personalized safety recommendations as your child reaches key developmental milestones. Each stage of development brings new abilities—and new safety considerations. Our AI will tailor advice based on your child's age and environment.
+                <h3 style="margin-top: 0; color: #333; font-size: 16px;">Your Growth-Based Safety Updates</h3>
+                <p style="margin-bottom: ${subscribedToNewsletter ? '15px' : '0'}; font-size: 14px;">
+                  We'll send you personalized safety recommendations as your child reaches key developmental milestones. Each stage brings new abilities—and new safety considerations. Our AI will tailor advice based on your child's age and environment.
                 </p>
                 ` : ''}
                 ${subscribedToNewsletter ? `
-                <h3 style="margin-top: 0; color: #166534;">Your Safety Newsletter Subscription</h3>
-                <p style="margin-bottom: 0;">
-                  You'll receive our monthly safety newsletter with seasonal safety tips, product recalls, expert advice, and the latest childproofing techniques based on current research and recommendations.
+                <h3 style="margin-top: 0; color: #333; font-size: 16px;">Your Safety Newsletter Subscription</h3>
+                <p style="margin-bottom: 0; font-size: 14px;">
+                  You'll receive our monthly safety newsletter with seasonal safety tips, product recalls, expert advice, and the latest childproofing techniques based on current research.
                 </p>
                 ` : ''}
               </div>
             ` : ''}
             
-            <div style="margin: 30px 0; padding: 20px; border-radius: 8px; border: 1px solid #d1d5db; text-align: center;">
-              <h3 style="margin-top: 0; color: #38a169;">Questions or Feedback?</h3>
-              <p style="margin-bottom: 15px;">We'd love to hear from you! Reach out to us with any questions about your safety report.</p>
-              <p style="margin-bottom: 20px;"><a href="mailto:info@babyproofnow.com" style="color: #38a169; font-weight: bold; text-decoration: none;">info@babyproofnow.com</a></p>
+            <div style="margin: 20px 0; padding: 16px; border-radius: 8px; border: 1px solid #e1e7f0; text-align: center; background-color: #fafcff;">
+              <h3 style="margin-top: 0; color: rgb(189, 227, 250); font-size: 16px;">Questions or Feedback?</h3>
+              <p style="margin-bottom: 12px; font-size: 14px;">We'd love to hear from you! Reach out with any questions about your safety report.</p>
+              <p style="margin-bottom: 15px;"><a href="mailto:info@babyproofnow.com" style="color: rgb(189, 227, 250); font-weight: bold; text-decoration: none;">info@babyproofnow.com</a></p>
               
-              <div style="margin: 20px 0;">
-                <p style="margin-bottom: 10px; font-weight: bold;">Share This Report:</p>
+              <div style="margin: 15px 0;">
+                <p style="margin-bottom: 8px; font-weight: bold; font-size: 14px;">Share This Report:</p>
                 <a href="#" class="share-button">Facebook</a>
                 <a href="#" class="share-button">Twitter</a>
                 <a href="#" class="share-button">Email</a>
               </div>
               
-              <p style="margin-top: 20px;">
-                <a href="https://www.babyproofnow.com" style="color: #38a169; font-weight: bold; text-decoration: none;">Visit our website</a> for more safety resources, products, and professional consultation options.
+              <p style="margin-top: 15px; font-size: 14px;">
+                <a href="https://www.babyproofnow.com" style="color: rgb(189, 227, 250); font-weight: bold; text-decoration: none;">Visit our website</a> for more safety resources, products, and professional consultation options.
               </p>
             </div>
             
             <div class="footer">
-              <p style="margin-bottom: 10px;">This report is provided as a guide and does not substitute for professional safety consultation. Always use your judgment and consult pediatric safety experts for your specific situation.</p>
-              <p style="margin-bottom: 15px;">© ${new Date().getFullYear()} OopsProof. All rights reserved.</p>
+              <p style="margin-bottom: 8px; font-size: 12px;">This report is provided as a guide and does not substitute for professional safety consultation. Always use your judgment and consult pediatric safety experts for your specific situation.</p>
+              <p style="margin-bottom: 10px; font-size: 12px;">© ${new Date().getFullYear()} OopsProof. All rights reserved.</p>
               <p>
-                <a href="#" style="color: #38a169; text-decoration: none; margin: 0 10px;">Terms</a> | 
-                <a href="#" style="color: #38a169; text-decoration: none; margin: 0 10px;">Privacy</a> | 
-                <a href="#" style="color: #38a169; text-decoration: none; margin: 0 10px;">Contact</a>
+                <a href="#" style="color: rgb(189, 227, 250); text-decoration: none; margin: 0 10px; font-size: 12px;">Terms</a> | 
+                <a href="#" style="color: rgb(189, 227, 250); text-decoration: none; margin: 0 10px; font-size: 12px;">Privacy</a> | 
+                <a href="#" style="color: rgb(189, 227, 250); text-decoration: none; margin: 0 10px; font-size: 12px;">Contact</a>
               </p>
             </div>
           </body>
