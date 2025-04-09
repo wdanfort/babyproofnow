@@ -121,8 +121,20 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
       }
     });
     
-    // We'll only use products explicitly found in the analysis and not add fallbacks
-    // This ensures recommendations are tied directly to identified hazards
+    // If we don't have any products, we should add some common safety recommendations
+    if (productMap.size === 0) {
+      // Only add products that are generally safe to recommend for any household with children
+      const safeGeneralProducts = [
+        { type: "outlet_cover", description: "Electrical outlet covers", link: "https://amzn.to/4jqtljj" },
+        { type: "magnetic_cabinet_latch", description: "Magnetic latches for cabinet security", link: "https://amzn.to/3Yfykvd" },
+        { type: "corner_protector", description: "Corner protectors for tables and countertops", link: "https://amzn.to/4i9vBdO" }
+      ];
+      
+      // Add these basic safety products
+      safeGeneralProducts.forEach(product => {
+        productMap.set(product.type, { product, count: 1 });
+      });
+    }
     
     return Array.from(productMap.values());
   }, [topHazards]);

@@ -173,7 +173,7 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
     // The from address must be a verified sender in your SendGrid account
     const msg = {
       to,
-      from: 'info@babyproofnow.com', // Company email contact
+      from: 'wbdanforth@gmail.com', // Verified sender in SendGrid
       subject: 'Your BabyProofNow Safety Report',
       html: `
         <!DOCTYPE html>
@@ -270,8 +270,21 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
                     });
                   });
                   
-                  // We'll only use products explicitly found in the analysis and not add fallbacks
-                  // This ensures recommendations are tied directly to identified hazards
+                  // If we don't have any products, we should add some common safety recommendations
+                  if (productMap.size === 0) {
+                    // Only add products that are generally safe to recommend for any household with children
+                    const safeGeneralProducts = [
+                      "outlet_cover", "magnetic_cabinet_latch", "corner_protector"
+                    ];
+                    
+                    // Add these basic safety products
+                    safeGeneralProducts.forEach(type => {
+                      const product = getAffiliateProductByType(type);
+                      if (product) {
+                        productMap.set(type, { product, count: 1 });
+                      }
+                    });
+                  }
                   
                   return Array.from(productMap.values())
                     .map(({ product, count }) => `

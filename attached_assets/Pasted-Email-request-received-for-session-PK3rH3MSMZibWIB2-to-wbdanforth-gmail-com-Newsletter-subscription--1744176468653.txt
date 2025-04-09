@@ -1,0 +1,34 @@
+Email request received for session PK3rH3MSMZibWIB2 to wbdanforth@gmail.com
+Newsletter subscription: false
+Retrieved session for ID PK3rH3MSMZibWIB2: found
+Sending safety report email to wbdanforth@gmail.com with 3 analyses
+Attempting to update session PK3rH3MSMZibWIB2 with data: { email: 'wbdanforth@gmail.com', completed: true, step: 'success' }
+Updated session PK3rH3MSMZibWIB2 successfully
+Looking up user by email: wbdanforth@gmail.com
+User lookup result: Found (username: )
+Updating existing user: wbdanforth@gmail.com, current username: 
+User 3 created/updated for follow-up emails
+Email flow completed, attempting to send email...
+Preparing to send email report to wbdanforth@gmail.com with 3 analyses
+Sending email via SendGrid...
+5:24:51 AM [express] POST /api/email-report 200 in 1147ms :: {"success":true,"message":"Your safety …
+SendGrid API error:
+Status code: undefined
+Error body: {
+  errors: [
+    {
+      message: 'The from address does not match a verified Sender Identity. Mail cannot be sent until this error is resolved. Visit https://sendgrid.com/docs/for-developers/sending-email/sender-identity/ to see the Sender Identity requirements',
+      field: 'from',
+      help: null
+    }
+  ]
+}
+Specific errors:
+- The from address does not match a verified Sender Identity. Mail cannot be sent until this error is resolved. Visit https://sendgrid.com/docs/for-developers/sending-email/sender-identity/ to see the Sender Identity requirements (from)
+SendGrid email preparation error: Error: Failed to send email via SendGrid: Forbidden
+    at sendSafetyReport (/home/runner/workspace/server/services/sendgrid.ts:496:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+Error sending email via SendGrid: Error: Failed to send email: Failed to send email via SendGrid: Forbidden
+    at sendSafetyReport (/home/runner/workspace/server/services/sendgrid.ts:500:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+Error details: Failed to send email: Failed to send email via SendGrid: Forbidden
