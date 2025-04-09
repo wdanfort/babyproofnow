@@ -173,7 +173,7 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
     // The from address must be a verified sender in your SendGrid account
     const msg = {
       to,
-      from: 'wbdanforth@gmail.com', // Verified sender in SendGrid
+      from: 'info@babyproofnow.com', // Company email contact
       subject: 'Your BabyProofNow Safety Report',
       html: `
         <!DOCTYPE html>
