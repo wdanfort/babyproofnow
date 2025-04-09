@@ -253,14 +253,53 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
                     });
                   });
                   
-                  // If no affiliate products were found in hazards, add some common ones
-                  if (productMap.size === 0) {
-                    ['outlet_covers', 'cabinet_locks', 'corner_guards', 'baby_gates'].forEach(type => {
-                      const product = getAffiliateProductByType(type);
-                      if (product) {
-                        productMap.set(type, { product, count: 1 });
-                      }
+                  // If no affiliate products were found in hazards, add some common ones based on room types
+                  if (productMap.size < 3) {
+                    // Get unique room types from analyses
+                    const roomTypes = new Set(analyses.map(a => a.room_type));
+                    
+                    // Map of common product recommendations by room type
+                    const roomProductMap: Record<string, string[]> = {
+                      'kitchen': ['stove_knob_lock', 'magnetic_cabinet_latch', 'corner_protector'],
+                      'bathroom': ['toilet_lock', 'magnetic_cabinet_latch'],
+                      'living_room': ['corner_protector', 'furniture_anchor', 'outlet_cover'],
+                      'bedroom': ['furniture_anchor', 'outlet_cover', 'corner_protector'],
+                      'nursery': ['furniture_anchor', 'outlet_cover', 'corner_protector', 'baby_gate_pressure'],
+                      'hallway': ['baby_gate_pressure', 'outlet_cover'],
+                      'stairs': ['baby_gate_stairs'],
+                      'yard': ['baby_gate_pressure'],
+                      'playroom': ['corner_protector', 'furniture_anchor', 'outlet_cover'],
+                      'dining_room': ['corner_protector', 'furniture_anchor'],
+                      'laundry': ['appliance_lock', 'magnetic_cabinet_latch', 'outlet_cover']
+                    };
+                    
+                    // Add room-specific recommended products
+                    roomTypes.forEach(roomType => {
+                      const recommendedProducts = roomProductMap[roomType] || 
+                                                 ['outlet_cover', 'magnetic_cabinet_latch', 'corner_protector', 'baby_gate_pressure'];
+                      
+                      recommendedProducts.forEach(type => {
+                        if (!productMap.has(type)) {
+                          const product = getAffiliateProductByType(type);
+                          if (product) {
+                            productMap.set(type, { product, count: 1 });
+                          }
+                        }
+                      });
                     });
+                    
+                    // Always ensure we have at least 3 product recommendations by adding general ones if needed
+                    if (productMap.size < 3) {
+                      ['outlet_cover', 'magnetic_cabinet_latch', 'corner_protector', 'baby_gate_pressure', 'furniture_anchor']
+                        .forEach(type => {
+                          if (!productMap.has(type)) {
+                            const product = getAffiliateProductByType(type);
+                            if (product && productMap.size < 3) {
+                              productMap.set(type, { product, count: 1 });
+                            }
+                          }
+                        });
+                    }
                   }
                   
                   return Array.from(productMap.values())

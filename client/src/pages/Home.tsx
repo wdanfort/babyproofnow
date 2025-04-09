@@ -76,8 +76,11 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
               <p className="mb-4">
                 By using BabyProofNow, you acknowledge and agree that this tool is intended to provide general guidance and suggestions to support your babyproofing efforts. BabyProofNow does not guarantee complete safety or prevent all potential accidents or injuries. You agree not to hold BabyProofNow or its creators liable for any harm, damage, or injury that may result from the use or misuse of this service.
               </p>
-              <p>
+              <p className="mb-4">
                 We strongly recommend using BabyProofNow in conjunction with other trusted resources, such as the U.S. Consumer Product Safety Commission's guide to childproofing your home, as well as consulting with certified child safety experts where appropriate.
+              </p>
+              <p className="mb-4 text-sm text-gray-600 italic border-t border-gray-200 pt-4">
+                To support this service, Babyproofnow.com may occasionally recommend products through affiliate links in addition to standard recommendations. We stand by the quality of these recommendations, but as an Amazon Associate, I earn from qualifying purchases. BabyProofNow may receive a small commission for product recommendations.
               </p>
               <div className="mt-6 flex justify-center">
                 <Button onClick={confirmStart} className="w-full">

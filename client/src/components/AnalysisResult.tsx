@@ -5,6 +5,7 @@ import {
   ShoppingBag
 } from "lucide-react";
 import { Hazard } from "@shared/schema";
+import { getAffiliateProductByType, findAffiliateProductForText, AffiliateProduct } from "@shared/affiliate-links";
 
 interface AnalysisResultProps {
   filename: string;
@@ -130,19 +131,79 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                           <div className="ml-2">
                             <p className="text-sm text-gray-700">{hazard.recommendation}</p>
                             
-                            {hazard.affiliate_product && (
-                              <div className="mt-2">
-                                <a 
-                                  href={hazard.affiliate_product.link} 
-                                  target="_blank" 
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center text-xs text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded transition-colors duration-200"
-                                >
-                                  <ShoppingBag className="h-3 w-3 mr-1" />
-                                  View {hazard.affiliate_product.description}
-                                </a>
-                              </div>
-                            )}
+                            {(() => {
+                              // First try to use the existing affiliate product if available
+                              if (hazard.affiliate_product) {
+                                return (
+                                  <div className="mt-2">
+                                    <a 
+                                      href={hazard.affiliate_product.link} 
+                                      target="_blank" 
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center text-xs text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded transition-colors duration-200"
+                                    >
+                                      <ShoppingBag className="h-3 w-3 mr-1" />
+                                      View {hazard.affiliate_product.description}
+                                    </a>
+                                  </div>
+                                );
+                              }
+                              
+                              // If no affiliate product, try to find one based on recommendation text
+                              const recommendedProduct = findAffiliateProductForText(hazard.recommendation);
+                              if (recommendedProduct) {
+                                return (
+                                  <div className="mt-2">
+                                    <a 
+                                      href={recommendedProduct.link} 
+                                      target="_blank" 
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center text-xs text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded transition-colors duration-200"
+                                    >
+                                      <ShoppingBag className="h-3 w-3 mr-1" />
+                                      View {recommendedProduct.description}
+                                    </a>
+                                  </div>
+                                );
+                              }
+                              
+                              // If still no product found, add a fallback based on room type
+                              const roomProductMap: Record<string, string> = {
+                                'kitchen': 'stove_knob_lock',
+                                'bathroom': 'toilet_lock',
+                                'living_room': 'corner_protector',
+                                'bedroom': 'furniture_anchor',
+                                'nursery': 'furniture_anchor',
+                                'hallway': 'baby_gate_pressure',
+                                'stairs': 'baby_gate_stairs',
+                                'yard': 'baby_gate_pressure',
+                                'playroom': 'corner_protector',
+                                'dining_room': 'corner_protector',
+                                'laundry': 'appliance_lock',
+                                'default': 'outlet_cover'
+                              };
+                              
+                              const defaultProductType = roomProductMap[roomType] || roomProductMap['default'];
+                              const defaultProduct = getAffiliateProductByType(defaultProductType);
+                              
+                              if (defaultProduct) {
+                                return (
+                                  <div className="mt-2">
+                                    <a 
+                                      href={defaultProduct.link} 
+                                      target="_blank" 
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center text-xs text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded transition-colors duration-200"
+                                    >
+                                      <ShoppingBag className="h-3 w-3 mr-1" />
+                                      Also consider: {defaultProduct.description}
+                                    </a>
+                                  </div>
+                                );
+                              }
+                              
+                              return null;
+                            })()}
                           </div>
                         </div>
                       </td>
