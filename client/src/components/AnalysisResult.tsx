@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -34,29 +34,32 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   const [enhancedImage, setEnhancedImage] = useState<string | null>(null);
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [activeImage, setActiveImage] = useState<"original" | "enhanced">("original");
+  const [imageGenerationAttempted, setImageGenerationAttempted] = useState(false);
 
   // Helper function to format room type
   const formatRoomType = (type: string) => {
     return type
-      .replace(/_/g, " ")
-      .replace(/\b\w/g, (char) => char.toUpperCase());
+      .toLowerCase()
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
   };
 
-  // Helper function to get risk level class and text
+  // Get risk level info (color, classes, etc.)
   const getRiskLevelInfo = (level: number) => {
     if (level >= 7) {
       return {
-        className: "bg-red-500 bg-opacity-15 text-red-500",
+        className: "bg-red-100 text-red-800",
         text: "High Risk",
       };
     } else if (level >= 4) {
       return {
-        className: "bg-orange-500 bg-opacity-15 text-orange-500",
+        className: "bg-amber-100 text-amber-800",
         text: "Medium Risk",
       };
     } else {
       return {
-        className: "bg-green-500 bg-opacity-15 text-green-500",
+        className: "bg-green-100 text-green-800",
         text: "Low Risk",
       };
     }
@@ -69,39 +72,50 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   
   // Find the highest risk hazard with an affiliate product
   const getHighestRiskHazardWithAffiliateProduct = () => {
-    return [...hazards]
-      .filter(h => h.affiliate_product)
-      .sort((a, b) => b.risk_level - a.risk_level)[0];
+    // Make sure hazards is an array before processing
+    if (!Array.isArray(hazards)) {
+      console.error("Hazards is not an array:", hazards);
+      return null;
+    }
+    
+    const hazardsWithProducts = hazards.filter(h => h && h.affiliate_product);
+    if (hazardsWithProducts.length === 0) {
+      return null;
+    }
+    
+    // Sort by risk level, highest first
+    return hazardsWithProducts.sort((a, b) => b.risk_level - a.risk_level)[0];
   };
   
-  // Generate a enhanced version of the image with safety product shown
+  // Generate an enhanced version of the image with safety product shown
   const generateEnhancedImage = async () => {
-    console.log("Generate enhanced image button clicked");
+    console.log("Generate enhanced image function called");
+    setImageGenerationAttempted(true);
     
     // If no image source or already loading, don't do anything
     if (!imageSource) {
-      console.log("No image source available");
+      console.error("No image source available");
       return;
     }
     
     if (isGeneratingImage) {
-      console.log("Already generating image, ignoring click");
+      console.log("Already generating image, ignoring call");
       return;
     }
     
     if (enhancedImage) {
-      console.log("Enhanced image already exists, ignoring click");
+      console.log("Enhanced image already exists");
       return;
     }
     
     const highestRiskHazard = getHighestRiskHazardWithAffiliateProduct();
     if (!highestRiskHazard) {
-      console.log("No hazard with affiliate product found");
+      console.error("No hazard with affiliate product found");
       return;
     }
     
     console.log("Using hazard for image generation:", highestRiskHazard.description);
-    console.log("Affiliate product:", highestRiskHazard.affiliate_product);
+    console.log("Affiliate product:", JSON.stringify(highestRiskHazard.affiliate_product));
     
     setIsGeneratingImage(true);
     
@@ -110,18 +124,23 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
       let base64Image;
       if (imageSource.startsWith('data:image')) {
         base64Image = imageSource.split(',')[1];
-        console.log("Image is already in base64 format");
+        console.log("Image is already in base64 format, length:", base64Image.length);
       } else {
-        console.log("Fetching image as base64");
+        console.log("Fetching image as base64 from URL:", imageSource);
         base64Image = await fetchImageAsBase64(imageSource);
+        console.log("Fetched image as base64, success:", !!base64Image);
       }
       
       if (!base64Image) {
         console.error("Could not get image data");
-        throw new Error("Could not get image data");
+        setIsGeneratingImage(false);
+        return;
       }
       
       console.log("Making API request to generate enhanced image");
+      console.log("Request payload with hazard:", highestRiskHazard.description);
+      console.log("Room type:", formatRoomType(roomType));
+      
       const response = await apiRequest<{ enhancedImage: string | null }>(`/api/generate-enhanced-image`, {
         method: 'POST',
         body: JSON.stringify({
@@ -134,7 +153,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
       console.log("API response received:", response ? "success" : "empty response");
       
       if (response && response.enhancedImage) {
-        console.log("Setting enhanced image from response");
+        console.log("Setting enhanced image from response, length:", response.enhancedImage.length);
         setEnhancedImage(`data:image/jpeg;base64,${response.enhancedImage}`);
         setActiveImage("enhanced"); // Auto-switch to the enhanced view
       } else {
@@ -148,28 +167,32 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
     }
   };
   
-  // Automatically generate enhanced image when component loads if conditions are met
-  React.useEffect(() => {
-    const autoGenerateImage = async () => {
-      // Only auto-generate if we have an image source and hazards with product recommendations
-      if (imageSource && !enhancedImage && !isGeneratingImage && hasHazardsWithProducts) {
-        console.log("Auto-generating enhanced image");
-        await generateEnhancedImage();
-      }
-    };
-    
-    autoGenerateImage();
-  }, [imageSource, hazards]); // Only run when imageSource or hazards change
-  
   // Helper function to fetch an image and convert to base64
   const fetchImageAsBase64 = async (url: string): Promise<string | null> => {
     try {
+      console.log(`Fetching image from URL: ${url}`);
       const response = await fetch(url);
+      
+      if (!response.ok) {
+        console.error(`Failed to fetch image: ${response.status} ${response.statusText}`);
+        return null;
+      }
+      
       const blob = await response.blob();
+      console.log(`Image fetched, size: ${blob.size} bytes`);
+      
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onloadend = () => resolve((reader.result as string).split(',')[1]);
-        reader.onerror = reject;
+        reader.onloadend = () => {
+          const result = reader.result as string;
+          const base64Data = result.split(',')[1];
+          console.log(`Image converted to base64, length: ${base64Data.length}`);
+          resolve(base64Data);
+        };
+        reader.onerror = (error) => {
+          console.error("Error reading file:", error);
+          reject(error);
+        };
         reader.readAsDataURL(blob);
       });
     } catch (error) {
@@ -179,36 +202,41 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   };
 
   // Check if we have at least one hazard with an affiliate product
-  const hasHazardsWithProducts = hazards.some(h => h.affiliate_product);
+  const hasHazardsWithProducts = Array.isArray(hazards) && hazards.some(h => h && h.affiliate_product);
+
+  // Trigger enhanced image generation when component mounts
+  useEffect(() => {
+    // Only generate if:
+    // 1. We have an image source
+    // 2. We haven't already generated or attempted to generate an image
+    // 3. We have hazards with products
+    // 4. We're not currently generating an image
+    if (imageSource && !imageGenerationAttempted && hasHazardsWithProducts && !isGeneratingImage) {
+      console.log("Auto-generating enhanced image on component mount");
+      generateEnhancedImage();
+    }
+  }, []);
 
   return (
     <div className="mb-8 pb-8 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
       <div className="flex flex-col sm:flex-row gap-6">
         <div className="sm:w-1/3">
-          {/* Image with original/enhanced toggle */}
+          {/* Main image */}
           <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden relative">
-            {activeImage === "original" && imageSource ? (
+            {imageSource ? (
               <img
                 src={imageSource}
                 alt={`${formatRoomType(roomType)} photo`}
                 className="object-cover h-full w-full"
               />
-            ) : activeImage === "enhanced" && enhancedImage ? (
-              <img
-                src={enhancedImage}
-                alt={`Enhanced ${formatRoomType(roomType)} with safety product`}
-                className="object-cover h-full w-full"
-              />
             ) : (
               <div className="flex items-center justify-center h-full w-full bg-gray-200">
-                <p className="text-gray-500">
-                  {isGeneratingImage ? "AI generating enhanced image..." : "No preview available"}
-                </p>
+                <p className="text-gray-500">No image available</p>
               </div>
             )}
             
-            {/* "Visualize Safety Solutions" button overlay if we haven't generated an image yet */}
-            {imageSource && hasHazardsWithProducts && !enhancedImage && !isGeneratingImage && (
+            {/* "Visualize Safety Solutions" button overlay */}
+            {imageSource && hasHazardsWithProducts && !enhancedImage && !isGeneratingImage && !imageGenerationAttempted && (
               <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-40">
                 <Button 
                   onClick={generateEnhancedImage}
@@ -221,27 +249,53 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
             )}
           </div>
           
-          {/* Image selector tabs */}
-          {imageSource && enhancedImage && (
-            <div className="mt-3 flex gap-2">
+          {/* Enhanced image display - ALWAYS as a separate element below the main image */}
+          <div className="mt-4">
+            {isGeneratingImage ? (
+              <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden flex items-center justify-center">
+                <div className="text-center">
+                  <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-600" />
+                  <p className="mt-2 text-sm text-gray-600">Generating enhanced image with safety product...</p>
+                </div>
+              </div>
+            ) : enhancedImage ? (
+              <div className="space-y-2">
+                <h4 className="text-sm font-medium text-gray-700">Safety Solution Visualization</h4>
+                <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden">
+                  <img
+                    src={enhancedImage}
+                    alt={`Enhanced ${formatRoomType(roomType)} with safety product`}
+                    className="object-cover h-full w-full"
+                  />
+                </div>
+                <p className="text-xs text-gray-500 italic">AI-generated visualization showing recommended safety product placement</p>
+              </div>
+            ) : imageGenerationAttempted && hasHazardsWithProducts ? (
+              <div className="p-3 bg-amber-50 rounded-lg border border-amber-200 text-amber-800 text-sm">
+                <p className="font-medium">Safety solution visualization unavailable</p>
+                <p className="text-xs mt-1">We couldn't generate an enhanced image for this room. Please try again later.</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={generateEnhancedImage}
+                  className="mt-2 text-xs h-8"
+                >
+                  <Wand className="h-3 w-3 mr-1" />
+                  Try Again
+                </Button>
+              </div>
+            ) : hasHazardsWithProducts ? (
               <Button
-                variant={activeImage === "original" ? "default" : "outline"}
-                size="sm"
-                className="text-xs px-3 py-1 h-auto flex-1"
-                onClick={() => setActiveImage("original")}
+                variant="outline"
+                onClick={generateEnhancedImage}
+                className="w-full mt-2"
+                disabled={isGeneratingImage}
               >
-                Original Photo
+                <Wand className="h-4 w-4 mr-2" />
+                Generate Safety Visualization
               </Button>
-              <Button
-                variant={activeImage === "enhanced" ? "default" : "outline"}
-                size="sm"
-                className="text-xs px-3 py-1 h-auto flex-1"
-                onClick={() => setActiveImage("enhanced")}
-              >
-                With Safety Solution
-              </Button>
-            </div>
-          )}
+            ) : null}
+          </div>
           
           <div className="mt-3">
             <div className="flex justify-between items-center">
@@ -279,7 +333,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {/* Sort hazards by risk level, highest first */}
-                {[...hazards].sort((a, b) => b.risk_level - a.risk_level).map((hazard, index) => {
+                {Array.isArray(hazards) && [...hazards].sort((a, b) => b.risk_level - a.risk_level).map((hazard, index) => {
                   const hazardRiskInfo = getRiskLevelInfo(hazard.risk_level);
                   
                   return (
