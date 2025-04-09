@@ -317,6 +317,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         homeType: session.home_type
       } : null;
       
+      // Extract all affiliate products for the summary page
+      const allAffiliateProducts = analyses.flatMap(a => 
+        a.hazards
+          .filter(h => h.affiliate_product)
+          .map(h => h.affiliate_product)
+      );
+      
       res.status(200).json({
         analyzed: {
           roomCount: roomTypes.length,
@@ -325,6 +332,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
         overallRiskLevel: totalRiskLevel,
         topHazards,
+        // Include all affiliate products found in the analysis
+        allAffiliateProducts,
         topRecommendations,
         childInfo
       });

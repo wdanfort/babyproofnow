@@ -8,6 +8,7 @@ interface AnalyzedData {
   roomCount: number;
   photoCount: number;
   roomTypes: string[];
+  allAffiliateProducts?: AffiliateProduct[]; // Added to carry all affiliate products from all analyses
 }
 
 interface TopHazard {
@@ -88,7 +89,7 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
     );
   }
 
-  // Extract unique affiliate products from top hazards
+  // Extract unique affiliate products from both top hazards and all analyses
   const affiliateProducts = React.useMemo(() => {
     const productMap = new Map<string, { product: AffiliateProduct, count: number }>();
     
@@ -101,7 +102,7 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
       'supervision', 'supervise', 'monitor', 'allergen', 'temperature'
     ];
     
-    // First, collect any products already detected in hazards
+    // First, collect any products already detected in top hazards
     topHazards.forEach(hazard => {
       if (hazard.affiliate_product) {
         // Check if this hazard should have a product recommendation
@@ -121,7 +122,16 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
       }
     });
     
-    // If we don't have any products, we should add some common safety recommendations
+    // Then add products from all analyses that aren't already included
+    if (analyzed.allAffiliateProducts && analyzed.allAffiliateProducts.length > 0) {
+      analyzed.allAffiliateProducts.forEach(product => {
+        if (product && product.type && !productMap.has(product.type)) {
+          productMap.set(product.type, { product, count: 1 });
+        }
+      });
+    }
+    
+    // If we still don't have any products, add some common safety recommendations
     if (productMap.size === 0) {
       // Only add products that are generally safe to recommend for any household with children
       const safeGeneralProducts = [
@@ -136,8 +146,9 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
       });
     }
     
-    return Array.from(productMap.values());
-  }, [topHazards]);
+    // Get up to 6 products to display (to avoid overcrowding)
+    return Array.from(productMap.values()).slice(0, 6);
+  }, [topHazards, analyzed]);
 
   return (
     <Card className="mb-6">
