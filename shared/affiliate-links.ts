@@ -10,7 +10,7 @@ export interface AffiliateProduct {
 export const affiliateProducts: AffiliateProduct[] = [
   {
     type: "baby_gate_pressure",
-    description: "Pressure-mounted baby gate (not for top of stairs)",
+    description: "Pressure-mounted baby gate",
     link: "https://amzn.to/42n0IMP"
   },
   {

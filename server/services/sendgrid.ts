@@ -270,23 +270,8 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
                     });
                   });
                   
-                  // If we don't have at least 2 product recommendations, add some general safety products
-                  if (productMap.size < 2) {
-                    // Only add products that are generally safe to recommend for any household with children
-                    const safeGeneralProducts = [
-                      "outlet_cover", "magnetic_cabinet_latch", "corner_protector"
-                    ];
-                    
-                    // Add these basic safety products
-                    safeGeneralProducts.forEach(type => {
-                      if (!productMap.has(type)) {
-                        const product = getAffiliateProductByType(type);
-                        if (product) {
-                          productMap.set(type, { product, count: 1 });
-                        }
-                      }
-                    });
-                  }
+                  // We'll only use products explicitly found in the analysis and not add fallbacks
+                  // This ensures recommendations are tied directly to identified hazards
                   
                   return Array.from(productMap.values())
                     .map(({ product, count }) => `

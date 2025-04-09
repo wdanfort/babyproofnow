@@ -121,21 +121,8 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
       }
     });
     
-    // If we have fewer than 3 products, add relevant general recommendations
-    if (productMap.size < 3) {
-      // Only add products that are generally safe to recommend for any household with children
-      const safeGeneralProducts = [
-        { type: "outlet_cover", description: "Electrical outlet covers", link: "https://amzn.to/4jqtljj" },
-        { type: "magnetic_cabinet_latch", description: "Magnetic latches for cabinet security", link: "https://amzn.to/3Yfykvd" },
-        { type: "corner_protector", description: "Corner protectors for tables and countertops", link: "https://amzn.to/4i9vBdO" }
-      ];
-      
-      safeGeneralProducts.forEach(product => {
-        if (!productMap.has(product.type) && productMap.size < 3) {
-          productMap.set(product.type, { product, count: 1 });
-        }
-      });
-    }
+    // We'll only use products explicitly found in the analysis and not add fallbacks
+    // This ensures recommendations are tied directly to identified hazards
     
     return Array.from(productMap.values());
   }, [topHazards]);
