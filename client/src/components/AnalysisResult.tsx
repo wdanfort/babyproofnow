@@ -204,17 +204,11 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   // Check if we have at least one hazard with an affiliate product
   const hasHazardsWithProducts = Array.isArray(hazards) && hazards.some(h => h && h.affiliate_product);
 
-  // Trigger enhanced image generation when component mounts
+  // Disable auto-generation of enhanced images as it's not working reliably
+  // We'll let users manually trigger it if they want, but won't auto-attempt it
   useEffect(() => {
-    // Only generate if:
-    // 1. We have an image source
-    // 2. We haven't already generated or attempted to generate an image
-    // 3. We have hazards with products
-    // 4. We're not currently generating an image
-    if (imageSource && !imageGenerationAttempted && hasHazardsWithProducts && !isGeneratingImage) {
-      console.log("Auto-generating enhanced image on component mount");
-      generateEnhancedImage();
-    }
+    // Mark as attempted to prevent auto-generation
+    setImageGenerationAttempted(true);
   }, []);
 
   return (
@@ -249,7 +243,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
             )}
           </div>
           
-          {/* Enhanced image display - ALWAYS as a separate element below the main image */}
+          {/* Enhanced image display - only shown when successfully generated */}
           <div className="mt-4">
             {isGeneratingImage ? (
               <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden flex items-center justify-center">
@@ -270,30 +264,6 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                 </div>
                 <p className="text-xs text-gray-500 italic">AI-generated visualization showing recommended safety product placement</p>
               </div>
-            ) : imageGenerationAttempted && hasHazardsWithProducts ? (
-              <div className="p-3 bg-amber-50 rounded-lg border border-amber-200 text-amber-800 text-sm">
-                <p className="font-medium">Safety solution visualization unavailable</p>
-                <p className="text-xs mt-1">We couldn't generate an enhanced image for this room. Please try again later.</p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={generateEnhancedImage}
-                  className="mt-2 text-xs h-8"
-                >
-                  <Wand className="h-3 w-3 mr-1" />
-                  Try Again
-                </Button>
-              </div>
-            ) : hasHazardsWithProducts ? (
-              <Button
-                variant="outline"
-                onClick={generateEnhancedImage}
-                className="w-full mt-2"
-                disabled={isGeneratingImage}
-              >
-                <Wand className="h-4 w-4 mr-2" />
-                Generate Safety Visualization
-              </Button>
             ) : null}
           </div>
           

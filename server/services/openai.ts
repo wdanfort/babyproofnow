@@ -25,113 +25,16 @@ export interface ChildInfo {
   homeType?: string | null;
 }
 
+// NOTE: Enhanced image generation has been temporarily disabled
+// due to inconsistent responses from the OpenAI API.
+// This function will always return null.
 export async function generateEnhancedImage(
   base64Image: string, 
   hazard: Hazard, 
   roomType: string
 ): Promise<string | null> {
-  try {
-    console.log("generateEnhancedImage called with roomType:", roomType);
-    console.log("Hazard:", hazard.description, "Risk level:", hazard.risk_level);
-    
-    if (!hazard.affiliate_product) {
-      console.error("No affiliate product available for this hazard");
-      return null; // Only generate enhanced images for hazards with product recommendations
-    }
-
-    // Get the product type for the prompt
-    const productType = hazard.affiliate_product.type;
-    console.log("Product type:", productType, "Description:", hazard.affiliate_product.description);
-
-    // Determine the warning icon description based on risk level
-    const warningDescription = hazard.risk_level >= 7 
-      ? "an urgent red warning triangle with exclamation mark" 
-      : hazard.risk_level >= 4 
-        ? "an orange warning triangle with exclamation mark" 
-        : "a yellow caution triangle with exclamation mark";
-
-    const prompt = `
-    You are an image editing AI. I need you to edit this image to add safety products.
-    
-    Specifically:
-    1. Add a realistic-looking ${hazard.affiliate_product.description} in the appropriate location to address this hazard: "${hazard.description}"
-    2. Place ${warningDescription} near the hazard area in a cartoon style that stands out
-    3. Make the safety product look realistic and properly installed
-    4. Do not add any text or other elements that weren't in the original image
-    
-    Your response should ONLY contain a base64-encoded image. Do not include any explanations, markdown, or code blocks.
-    Return ONLY the edited image as base64, prefixed with "data:image/png;base64,".
-    `;
-
-    console.log("Using OpenAI model:", DEFAULT_MODEL);
-    console.log("Starting vision API call for image generation...");
-    
-    // Using GPT-4o vision instead of DALL-E for image generation
-    // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-    const visionResponse = await openai.chat.completions.create({
-      model: DEFAULT_MODEL,
-      messages: [
-        {
-          role: "system",
-          content: "You are an image editing AI that generates enhanced visuals. You respond ONLY with base64-encoded images."
-        },
-        {
-          role: "user",
-          content: [
-            {
-              type: "text",
-              text: prompt
-            },
-            {
-              type: "image_url",
-              image_url: {
-                url: `data:image/jpeg;base64,${base64Image}`
-              }
-            }
-          ],
-        },
-      ],
-      max_tokens: 4096, // Allow enough tokens for the base64 image
-    });
-
-    console.log("OpenAI vision API call completed");
-    const responseContent = visionResponse.choices[0].message.content;
-    
-    if (!responseContent) {
-      console.error("Empty response from GPT-4o");
-      return null;
-    }
-
-    console.log("Response content length:", responseContent.length);
-    console.log("Response content starts with:", responseContent.substring(0, 50) + "...");
-
-    // Extract the base64 image from the response
-    // Look for a base64 pattern in the response
-    const base64Pattern = /data:image\/[^;]+;base64,([^"]+)/;
-    const base64Match = responseContent.match(base64Pattern);
-    
-    if (base64Match && base64Match[1]) {
-      console.log("Found base64 image with prefix pattern, extracting base64 part");
-      return base64Match[1]; // Return just the base64 part without the data:image prefix
-    }
-    
-    // If response contains only base64 content without the prefix
-    if (responseContent.match(/^[A-Za-z0-9+/=]+$/)) {
-      console.log("Found raw base64 content without prefix");
-      return responseContent;
-    }
-    
-    console.error("Could not extract base64 image from response");
-    console.log("Response format doesn't seem to be a base64 image");
-    return null;
-  } catch (error) {
-    console.error("Error generating enhanced image:", error);
-    if (error instanceof Error) {
-      console.error("Error details:", error.message);
-      console.error("Error stack:", error.stack);
-    }
-    return null; // Return null on error so the UI can handle it gracefully
-  }
+  console.log("Enhanced image generation has been temporarily disabled");
+  return null;
 }
 
 export async function analyzeImage(base64Image: string, childInfo?: ChildInfo): Promise<AnalysisResult> {
