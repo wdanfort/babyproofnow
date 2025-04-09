@@ -1,9 +1,12 @@
 import sgMail from '@sendgrid/mail';
 import { Analysis } from '@shared/schema';
 import { AffiliateProduct, getAffiliateProductByType } from '@shared/affiliate-links';
+import { generateSafetyReportPdf } from './pdfGenerator';
+import path from 'path';
+import fs from 'fs';
 
 // Function to provide safety context based on room type
-function getRoomSafetyContext(roomType: string): string {
+export function getRoomSafetyContext(roomType: string): string {
   switch(roomType) {
     case 'kitchen':
       return 'Kitchens present multiple hazards for young children including burns, poisoning, and sharp objects. According to the CDC, approximately 300 children ages 0-19 are treated in emergency rooms daily for burn-related injuries, with many occurring in the kitchen. Safety measures like cabinet locks, stove knob covers, and keeping chemicals out of reach are essential.';
@@ -61,6 +64,17 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
   
   try {
     console.log(`Preparing to send email report to ${to} with ${analyses.length} analyses`);
+    
+    // Generate PDF report
+    console.log('Generating PDF report...');
+    let pdfPath: string | null = null;
+    try {
+      pdfPath = await generateSafetyReportPdf(analyses, firstName, lastName);
+      console.log(`PDF report generated successfully at: ${pdfPath}`);
+    } catch (pdfError) {
+      console.error('Failed to generate PDF report:', pdfError);
+      // Continue anyway - we'll send the email without the PDF
+    }
     
     // Format the analyses into a readable HTML format
     const analysesHtml = analyses.map((analysis) => {
@@ -145,12 +159,9 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
             <span style="font-size: 15px; font-weight: bold; color: ${hazard.risk_level >= 7 ? '#ef4444' : (hazard.risk_level >= 4 ? '#f97316' : '#22c55e')};">${hazard.risk_level}/10</span>
           </div>
           <div style="padding: 12px;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 5px; flex-wrap: wrap;">
-              <div style="font-size: 13px; background-color: ${hazard.risk_level >= 7 ? '#fef2f2' : (hazard.risk_level >= 4 ? '#fff7ed' : '#f0fdf4')}; padding: 4px 8px; border-radius: 4px; color: ${hazard.risk_level >= 7 ? '#b91c1c' : (hazard.risk_level >= 4 ? '#c2410c' : '#15803d')}; font-weight: 500; margin-bottom: 8px;">
+            <div style="display: block; margin-bottom: 10px;">
+              <div style="font-size: 13px; display: inline-block; background-color: ${hazard.risk_level >= 7 ? '#fef2f2' : (hazard.risk_level >= 4 ? '#fff7ed' : '#f0fdf4')}; padding: 4px 10px; border-radius: 4px; color: ${hazard.risk_level >= 7 ? '#b91c1c' : (hazard.risk_level >= 4 ? '#c2410c' : '#15803d')}; font-weight: 500; margin-bottom: 8px;">
                 ${fixTimeEstimate}
-              </div>
-              <div style="font-size: 12px;">
-                <label class="checklist-item" style="font-size: 12px;">Add to my safety to-do list</label>
               </div>
             </div>
             <p style="margin: 8px 0 10px 0; color: #4b5563; font-size: 13px; line-height: 1.5;">
@@ -187,6 +198,16 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
           </div>
           
           <div style="padding: 16px;">
+            <div style="margin-bottom: 18px; background-color: #f8fafc; padding: 12px; border-radius: 6px; border: 1px solid #e5e7eb;">
+              <h4 style="margin-top: 0; margin-bottom: 6px; color: #4b5563; font-size: 14px; display: flex; align-items: center;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                Why ${roomTypeFormatted} Safety Matters
+              </h4>
+              <p style="margin-bottom: 0; color: #4b5563; font-size: 13px; line-height: 1.5;">
+                ${getRoomSafetyContext(roomType)}
+              </p>
+            </div>
+            
             ${sortedHazards.length > 0 ? `
               <h3 style="margin-top: 0; margin-bottom: 12px; color: #4b5563; font-size: 16px; display: flex; align-items: center;">
                 <span style="display: inline-block; width: 18px; height: 18px; background-color: ${avgRiskLevel >= 7 ? '#ef4444' : (avgRiskLevel >= 4 ? '#f97316' : '#22c55e')}; 
@@ -199,16 +220,6 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
                 No significant hazards detected in this room. Great job keeping this area safe!
               </p>
             `}
-            
-            <div style="margin-top: 15px; background-color: #f8fafc; padding: 12px; border-radius: 6px; border: 1px solid #e5e7eb;">
-              <h4 style="margin-top: 0; color: #4b5563; font-size: 14px; display: flex; align-items: center;">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                Why ${roomTypeFormatted} Safety Matters
-              </h4>
-              <p style="margin-bottom: 0; color: #4b5563; font-size: 13px; line-height: 1.5;">
-                ${getRoomSafetyContext(roomType)}
-              </p>
-            </div>
           </div>
         </div>
       `;
@@ -216,7 +227,7 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
 
     // Create the email - use a valid sender email address
     // The from address must be a verified sender in your SendGrid account
-    const msg = {
+    const msg: any = {
       to,
       from: 'info@babyproofnow.com', // Company email contact
       subject: 'Your BabyProofNow Safety Report',
@@ -346,7 +357,7 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
                     We recommend addressing these issues first.
                   </p>
                   <div style="text-align: center;">
-                    <a href="#${highestRiskRoom.roomType}" class="action-button">View ${roomTypeFormatted} Issues</a>
+                    <a href="#${highestRiskRoom.roomType}" class="action-button" style="color: #ffffff;">View ${roomTypeFormatted} Issues</a>
                   </div>
                 </div>`;
               }
@@ -587,9 +598,9 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
               <div style="margin: 15px 0; border-top: 1px dashed #fed7aa; padding-top: 15px;">
                 <p style="margin-bottom: 10px; font-weight: 500; font-size: 14px;">Share This Report:</p>
                 <div style="display: flex; justify-content: center; gap: 8px;">
-                  <a href="#" class="share-button">Facebook</a>
-                  <a href="#" class="share-button">Twitter</a>
-                  <a href="#" class="share-button">Email</a>
+                  <a href="https://www.facebook.com/sharer/sharer.php?u=https://babyproofnow.com&quote=I%20just%20completed%20my%20BabyProofNow%20assessment%20-%20get%20yours%20here!" target="_blank" class="share-button">Facebook</a>
+                  <a href="https://twitter.com/intent/tweet?text=I%20just%20completed%20my%20BabyProofNow%20assessment%20-%20get%20yours%20here!%20https://babyproofnow.com" target="_blank" class="share-button">Twitter</a>
+                  <a href="mailto:?subject=BabyProofNow%20Safety%20Report&body=I%20just%20completed%20my%20BabyProofNow%20assessment%20and%20thought%20you%20might%20find%20it%20useful.%20Get%20yours%20here:%20https://babyproofnow.com" target="_blank" class="share-button">Email</a>
                 </div>
               </div>
               
@@ -614,9 +625,41 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
 
     console.log('Sending email via SendGrid...');
     try {
+      // Add PDF attachment if generated successfully
+      if (pdfPath) {
+        try {
+          const pdfContent = fs.readFileSync(pdfPath);
+          const base64PDF = pdfContent.toString('base64');
+          
+          // Add attachment to the email
+          msg.attachments = [{
+            content: base64PDF,
+            filename: 'BabyProofNow_Safety_Report.pdf',
+            type: 'application/pdf',
+            disposition: 'attachment'
+          }];
+          
+          console.log('PDF attachment added to email');
+        } catch (attachmentError) {
+          console.error('Error attaching PDF to email:', attachmentError);
+          // Continue sending email without attachment
+        }
+      }
+      
       const response = await sgMail.send(msg);
       console.log(`Email sent successfully! Status code: ${response[0]?.statusCode}`);
       console.log(`Message ID: ${response[0]?.headers['x-message-id'] || 'Unknown'}`);
+      
+      // Clean up the temporary PDF file
+      if (pdfPath && fs.existsSync(pdfPath)) {
+        try {
+          fs.unlinkSync(pdfPath);
+          console.log('Temporary PDF file deleted');
+        } catch (cleanupError) {
+          console.error('Error cleaning up PDF file:', cleanupError);
+        }
+      }
+      
       return true;
     } catch (sendError: any) {
       // Log detailed SendGrid API error information
