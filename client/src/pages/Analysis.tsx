@@ -146,14 +146,19 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                   </div>
                 )}
 
-                <div className="flex justify-between mt-8">
-                  <Button variant="outline" onClick={handleBackToUpload}>
+                <div className="flex flex-wrap justify-between gap-4 mt-8">
+                  <Button 
+                    variant="outline" 
+                    onClick={handleBackToUpload}
+                    className="flex-shrink-0"
+                  >
                     <ArrowLeft className="h-4 w-4 mr-1" />
                     Back to Upload
                   </Button>
                   <Button
                     onClick={handleContinueToEmail}
                     disabled={!analyses || analyses.length === 0}
+                    className="flex-shrink-0 min-w-fit"
                   >
                     Continue to Email Report
                     <ArrowRight className="h-4 w-4 ml-1" />

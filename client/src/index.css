@@ -28,13 +28,17 @@
   }
   
   .btn-primary {
-    @apply bg-softTeal hover:bg-softTeal/90 text-white font-medium py-2 px-4 rounded-full 
+    @apply bg-warmOrange hover:bg-warmOrange/90 text-white font-medium py-2 px-4 rounded-full 
            transition-all duration-200 ease-in-out transform hover:scale-105 focus:ring-2 
-           focus:ring-offset-2 focus:ring-softTeal focus:outline-none;
+           focus:ring-offset-2 focus:ring-warmOrange focus:outline-none;
   }
   
   .hero-section {
     @apply rounded-xl bg-gradient-to-r from-warmBeige to-warmBeige/40 
            overflow-hidden shadow-lg border border-warmBeige/80 relative;
+  }
+  
+  .disclaimer-content {
+    @apply max-h-[85vh] overflow-y-auto pb-4;
   }
 }

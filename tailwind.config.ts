@@ -13,11 +13,12 @@ export default {
       colors: {
         // Custom BabyProofNow theme colors from the images
         warmBeige: "#f5e8d6",
-        clayOrange: "#e67e22",
-        softTeal: "#5dada8",
+        clayOrange: "#e67e22", 
+        softTeal: "#7aaba6", // Toned down version of the original teal
+        warmOrange: "#d3855a", // New warm color from hero image
         babyYellow: "#f9d56e",
-        nurserySage: "#7d9b76",
-        warmBrown: "#8b5d33",
+        nurserySage: "#7d9b76", 
+        warmBrown: "#c17f54", // Lightened warm brown from hero image
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {

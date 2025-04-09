@@ -73,31 +73,33 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
     <div className="bg-gray-50">
       {/* Disclaimer Dialog */}
       <Dialog open={disclaimerOpen} onOpenChange={setDisclaimerOpen}>
-        <DialogContent className="max-w-md mx-auto">
+        <DialogContent className="max-w-md mx-auto p-6 overflow-hidden">
           <DialogHeader className="flex flex-col items-center">
             <img 
               src={mascotImage} 
               alt="BabyProofNow mascot" 
-              className="h-16 w-16 mb-4" 
+              className="h-16 w-16 mb-2" 
             />
             <DialogTitle className="text-xl font-semibold text-center text-warmBrown">Disclaimer</DialogTitle>
-            <DialogDescription className="text-base text-gray-700 mt-2">
-              <p className="mb-4">
-                By using BabyProofNow, you acknowledge and agree that this tool is intended to provide general guidance and suggestions to support your babyproofing efforts. BabyProofNow does not guarantee complete safety or prevent all potential accidents or injuries. You agree not to hold BabyProofNow or its creators liable for any harm, damage, or injury that may result from the use or misuse of this service.
-              </p>
-              <p className="mb-4">
-                We strongly recommend using BabyProofNow in conjunction with other trusted resources, such as the U.S. Consumer Product Safety Commission's guide to childproofing your home, as well as consulting with certified child safety experts where appropriate.
-              </p>
-              <p className="mb-4 text-sm text-gray-600 italic border-t border-gray-200 pt-4">
-                To support this service, Babyproofnow.com may occasionally recommend products through affiliate links in addition to standard recommendations. We stand by the quality of these recommendations, but as an Amazon Associate, I earn from qualifying purchases. BabyProofNow may receive a small commission for product recommendations.
-              </p>
-              <div className="mt-6 flex justify-center">
-                <Button onClick={confirmStart} className="btn-primary w-full">
-                  I Understand & Accept
-                </Button>
-              </div>
-            </DialogDescription>
           </DialogHeader>
+          
+          <div className="disclaimer-content max-h-60 overflow-y-auto pr-2 my-2">
+            <p className="mb-4 text-gray-700">
+              By using BabyProofNow, you acknowledge and agree that this tool is intended to provide general guidance and suggestions to support your babyproofing efforts. BabyProofNow does not guarantee complete safety or prevent all potential accidents or injuries.
+            </p>
+            <p className="mb-4 text-gray-700">
+              We strongly recommend using BabyProofNow in conjunction with other trusted resources, such as the U.S. Consumer Product Safety Commission's guide to childproofing your home, as well as consulting with certified child safety experts where appropriate.
+            </p>
+            <p className="mb-4 text-sm text-gray-600 italic border-t border-gray-200 pt-4">
+              To support this service, Babyproofnow.com may occasionally recommend products through affiliate links in addition to standard recommendations. We stand by the quality of these recommendations, but as an Amazon Associate, I earn from qualifying purchases.
+            </p>
+          </div>
+          
+          <div className="flex justify-center sticky bottom-0 mt-0 -mb-6 -mx-6 pt-2 px-6 pb-6 bg-white">
+            <Button onClick={confirmStart} className="btn-primary w-full">
+              I Understand & Accept
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
 
@@ -109,7 +111,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
               <div className="sm:text-center lg:text-left">
                 <h1 className="text-4xl tracking-tight font-extrabold text-warmBrown sm:text-5xl md:text-6xl">
                   <span className="block xl:inline">AI-Powered</span>{" "}
-                  <span className="block text-softTeal xl:inline">
+                  <span className="block text-warmOrange xl:inline">
                     Babyproofing Assistant
                   </span>
                 </h1>
@@ -128,7 +130,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                   <div className="mt-3 sm:mt-0 sm:ml-3">
                     <Button
                       variant="outline"
-                      className="w-full px-8 py-6 text-base bg-white hover:bg-gray-50 border-softTeal text-softTeal"
+                      className="w-full px-8 py-6 text-base bg-white hover:bg-gray-50 border-warmOrange text-warmOrange"
                       onClick={scrollToLearnMore}
                     >
                       Learn More
@@ -152,7 +154,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
       <div id="how-it-works" className="py-12 bg-warmBeige/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="lg:text-center">
-            <h2 className="text-base text-softTeal font-semibold tracking-wide uppercase">
+            <h2 className="text-base text-warmOrange font-semibold tracking-wide uppercase">
               How It Works
             </h2>
             <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-warmBrown sm:text-4xl">
@@ -169,7 +171,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
               <div className="card bg-white overflow-hidden">
                 <div className="p-6">
                   <div className="flex items-center">
-                    <div className="flex-shrink-0 h-12 w-12 rounded-full bg-softTeal flex items-center justify-center">
+                    <div className="flex-shrink-0 h-12 w-12 rounded-full bg-warmOrange flex items-center justify-center">
                       <Camera className="h-6 w-6 text-white" />
                     </div>
                     <div className="ml-4">
@@ -195,7 +197,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
               <div className="card bg-white overflow-hidden">
                 <div className="p-6">
                   <div className="flex items-center">
-                    <div className="flex-shrink-0 h-12 w-12 rounded-full bg-softTeal flex items-center justify-center">
+                    <div className="flex-shrink-0 h-12 w-12 rounded-full bg-warmOrange flex items-center justify-center">
                       <Brain className="h-6 w-6 text-white" />
                     </div>
                     <div className="ml-4">
@@ -222,7 +224,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                 <div className="p-6 lg:flex lg:items-center">
                   <div className="lg:flex-1">
                     <div className="flex items-center">
-                      <div className="flex-shrink-0 h-12 w-12 rounded-full bg-softTeal flex items-center justify-center">
+                      <div className="flex-shrink-0 h-12 w-12 rounded-full bg-warmOrange flex items-center justify-center">
                         <Mail className="h-6 w-6 text-white" />
                       </div>
                       <div className="ml-4">
@@ -238,22 +240,22 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                     </p>
                   </div>
                   <div className="mt-6 lg:mt-0 lg:ml-6 lg:flex-1">
-                    <div className="bg-gradient-to-br from-softTeal/10 to-babyYellow/20 p-4 rounded-lg">
+                    <div className="bg-gradient-to-br from-warmOrange/10 to-babyYellow/20 p-4 rounded-lg">
                       <ul className="space-y-2">
                         <li className="flex items-start">
-                          <span className="flex-shrink-0 h-5 w-5 text-softTeal">✓</span>
+                          <span className="flex-shrink-0 h-5 w-5 text-warmOrange">✓</span>
                           <span className="ml-2 text-gray-700">Detailed risk assessment</span>
                         </li>
                         <li className="flex items-start">
-                          <span className="flex-shrink-0 h-5 w-5 text-softTeal">✓</span>
+                          <span className="flex-shrink-0 h-5 w-5 text-warmOrange">✓</span>
                           <span className="ml-2 text-gray-700">Room-by-room safety recommendations</span>
                         </li>
                         <li className="flex items-start">
-                          <span className="flex-shrink-0 h-5 w-5 text-softTeal">✓</span>
+                          <span className="flex-shrink-0 h-5 w-5 text-warmOrange">✓</span>
                           <span className="ml-2 text-gray-700">Age-appropriate safety products</span>
                         </li>
                         <li className="flex items-start">
-                          <span className="flex-shrink-0 h-5 w-5 text-softTeal">✓</span>
+                          <span className="flex-shrink-0 h-5 w-5 text-warmOrange">✓</span>
                           <span className="ml-2 text-gray-700">Follow-up guidance as your child grows</span>
                         </li>
                       </ul>
@@ -287,7 +289,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
           {/* Contact Us Section */}
           <div className="mt-16">
             <div className="lg:text-center mb-8">
-              <h2 className="text-base text-softTeal font-semibold tracking-wide uppercase">
+              <h2 className="text-base text-warmOrange font-semibold tracking-wide uppercase">
                 Contact Us
               </h2>
               <p className="mt-2 text-2xl leading-8 font-bold tracking-tight text-warmBrown sm:text-3xl">
@@ -314,8 +316,8 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                     Our team is ready to assist you.
                   </p>
                   <div className="flex items-center mb-3">
-                    <Mail className="h-5 w-5 text-softTeal mr-2" />
-                    <a href="mailto:info@babyproofnow.com" className="text-softTeal hover:text-softTeal/80 font-medium">
+                    <Mail className="h-5 w-5 text-warmOrange mr-2" />
+                    <a href="mailto:info@babyproofnow.com" className="text-warmOrange hover:text-warmOrange/80 font-medium">
                       info@babyproofnow.com
                     </a>
                   </div>
@@ -344,7 +346,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
       </div>
 
       {/* CTA Section */}
-      <div className="bg-gradient-to-br from-softTeal to-softTeal/90 mt-10">
+      <div className="bg-gradient-to-br from-warmOrange to-warmOrange/80 mt-10">
         <div className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:py-20 lg:px-8 lg:flex lg:items-center lg:justify-between">
           <div className="flex items-start">
             <div className="hidden md:block mr-6">
@@ -369,7 +371,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
           <div className="mt-8 flex lg:mt-0 lg:flex-shrink-0">
             <div className="inline-flex rounded-md shadow">
               <Button
-                className="w-full px-8 py-4 text-lg bg-white text-softTeal hover:bg-gray-50 font-bold"
+                className="w-full px-8 py-4 text-lg bg-white text-warmBrown hover:bg-gray-50 font-bold"
                 onClick={handleGetStarted}
               >
                 Get Started Now

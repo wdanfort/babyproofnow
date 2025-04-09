@@ -92,17 +92,17 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
             Hazards & Recommendations
           </h4>
           
-          <div className="overflow-hidden rounded-md border border-gray-200">
-            <table className="min-w-full divide-y divide-gray-200">
+          <div className="overflow-x-auto rounded-md border border-gray-200">
+            <table className="w-full divide-y divide-gray-200 table-fixed">
               <thead className="bg-gray-50">
                 <tr>
-                  <th scope="col" className="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="py-3 px-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">
                     Hazard
                   </th>
-                  <th scope="col" className="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="py-3 px-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-[90px]">
                     Risk Level
                   </th>
-                  <th scope="col" className="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="py-3 px-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Recommendation
                   </th>
                 </tr>
@@ -114,22 +114,22 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                   
                   return (
                     <tr key={index}>
-                      <td className="py-4 px-4">
+                      <td className="py-4 px-3">
                         <div className="flex items-start">
                           <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
-                          <p className="ml-2 text-sm text-gray-700">{hazard.description}</p>
+                          <p className="ml-2 text-sm text-gray-700 break-words">{hazard.description}</p>
                         </div>
                       </td>
-                      <td className="py-4 px-4">
+                      <td className="py-4 px-2 text-center">
                         <span className={`px-2 py-1 ${hazardRiskInfo.className} rounded text-xs font-medium`}>
                           {hazard.risk_level}/10
                         </span>
                       </td>
-                      <td className="py-4 px-4">
+                      <td className="py-4 px-3">
                         <div className="flex items-start">
                           <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
                           <div className="ml-2">
-                            <p className="text-sm text-gray-700">{hazard.recommendation}</p>
+                            <p className="text-sm text-gray-700 break-words">{hazard.recommendation}</p>
                             
                             {(() => {
                               // Check if hazard description contains keywords that should NOT have product recommendations
