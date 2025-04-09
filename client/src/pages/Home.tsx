@@ -115,21 +115,18 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                 <h1 className="text-4xl tracking-tight font-extrabold text-warmBrown sm:text-5xl md:text-6xl">
                   <span className="block">Introducing the world's first</span>{" "}
                   <span className="block text-warmOrange">
-                    AI-powered baby consultant
+                    AI-powered babyproofing consultant
                   </span>
                 </h1>
                 <h2 className="mt-3 text-lg font-medium text-warmOrange sm:mt-4 sm:text-xl max-w-xl sm:mx-auto md:mt-4 lg:mx-0">
-                  Snap photos of your rooms. Get AI-powered safety tips in minutes.
+                  Save hundreds on in-home consultants—just upload photos and get personalized safety tips as your baby grows.
                 </h2>
-                <p className="mt-3 text-base text-gray-700 sm:mt-4 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-4 md:text-xl lg:mx-0">
-                  Save hundreds of dollars on babyproofing consultants with our guided home assessment to identify hazards and prevent injuries. BabyProofNow is fast, free, and always on your schedule.
-                </p>
                 <p className="mt-2 text-sm font-medium text-gray-700 sm:text-base max-w-xl sm:mx-auto md:text-base lg:mx-0 italic">
                   Your baby's mobility changes fast—get safety recommendations before they crawl into danger.
                 </p>
                 <div className="mt-3 flex items-center text-xs text-gray-600 sm:text-sm sm:mt-4 max-w-xl sm:mx-auto lg:mx-0">
                   <ShieldCheck className="h-4 w-4 text-warmOrange mr-1 flex-shrink-0" />
-                  <span>Your photos are never saved or shared—only used for on-the-spot analysis.</span>
+                  <span><strong>Your photos are never saved or shared</strong>—only used for instant analysis.</span>
                 </div>
                 <div className="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
                   <div className="rounded-md shadow">
@@ -137,7 +134,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                       className="w-full px-8 py-6 text-base bg-babyYellow text-warmBrown hover:bg-babyYellow/90 font-medium shadow-lg shadow-warmOrange/20 border border-warmOrange/10 transition-all duration-300 hover:scale-105"
                       onClick={handleGetStarted}
                     >
-                      Get Started
+                      Get Started Now
                     </Button>
                   </div>
                   <div className="mt-3 sm:mt-0 sm:ml-3">
@@ -180,9 +177,6 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
             <p className="mt-2 max-w-2xl text-base text-warmBrown font-medium lg:mx-auto">
               Built on trusted guidelines. Reviewed by parents. Powered by AI.
             </p>
-            <p className="mt-1 text-sm text-center max-w-2xl mx-auto text-gray-600 italic">
-              We worry about hazards so you don't have to.
-            </p>
           </div>
 
           <div className="mt-10">
@@ -200,8 +194,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                     </div>
                   </div>
                   <p className="mt-4 text-gray-600">
-                    Take photos of each room in your home and upload them to our
-                    secure platform. Your images stay private and are only used for analysis.
+                    Take photos of each room in your home. We'll analyze them instantly—no storage, ever.
                   </p>
                   <div className="mt-6 rounded-lg overflow-hidden">
                     <img 
@@ -226,8 +219,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                     </div>
                   </div>
                   <p className="mt-4 text-gray-600">
-                    Our trained large language model (LLM) analyzes each image to identify 
-                    potential hazards based on your child's age and development stage.
+                    Our AI flags potential dangers using trusted child safety guidelines and your child's development stage.
                   </p>
                   <div className="mt-6 rounded-lg overflow-hidden">
                     <img 
@@ -253,9 +245,10 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                       </div>
                     </div>
                     <p className="mt-4 text-gray-600">
-                      Receive a comprehensive email report with personalized
-                      recommendations tailored to your child's needs. Get product suggestions, safety 
-                      tips, and a complete room-by-room analysis of potential hazards in your home.
+                      Get a detailed email with risk ratings, room-by-room tips, and curated product recommendations.
+                    </p>
+                    <p className="mt-1 text-xs text-gray-500 italic">
+                      Delivered to your inbox in minutes—always free.
                     </p>
                   </div>
                   <div className="mt-6 lg:mt-0 lg:ml-6 lg:flex-1">
@@ -314,6 +307,49 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                   not replace, your own careful assessment and professional advice.
                 </p>
               </div>
+            </div>
+          </div>
+          
+          {/* What You'll Get Section */}
+          <div className="mt-16">
+            <div className="lg:text-center mb-8">
+              <h2 className="text-base text-warmOrange font-semibold tracking-wide uppercase">
+                What You'll Get
+              </h2>
+              <p className="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-warmBrown sm:text-4xl">
+                Comprehensive Safety Analysis
+              </p>
+              <p className="mt-4 max-w-2xl text-xl text-gray-600 lg:mx-auto">
+                Everything you need to create a safer home environment
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+              <div className="card bg-white p-6 border-l-4 border-warmOrange shadow-md">
+                <h3 className="text-lg font-bold text-warmBrown mb-3">A clear risk rating for each room</h3>
+                <p className="text-gray-600">Know exactly which areas need the most attention and prioritize your safety efforts.</p>
+              </div>
+              
+              <div className="card bg-white p-6 border-l-4 border-warmOrange shadow-md">
+                <h3 className="text-lg font-bold text-warmBrown mb-3">Tailored safety tips based on your child's age</h3>
+                <p className="text-gray-600">Safety recommendations that evolve as your baby grows and reaches new developmental milestones.</p>
+              </div>
+              
+              <div className="card bg-white p-6 border-l-4 border-warmOrange shadow-md">
+                <h3 className="text-lg font-bold text-warmBrown mb-3">Curated product picks from vetted brands</h3>
+                <p className="text-gray-600">Recommended safety products specifically chosen to address the hazards in your home.</p>
+              </div>
+              
+              <div className="card bg-white p-6 border-l-4 border-warmOrange shadow-md">
+                <h3 className="text-lg font-bold text-warmBrown mb-3">Follow-up guidance as your child grows</h3>
+                <p className="text-gray-600">Ongoing support with updated safety recommendations as your baby becomes more mobile.</p>
+              </div>
+            </div>
+            
+            <div className="text-center mt-6">
+              <p className="text-sm text-gray-500 italic">
+                Delivered to your inbox in minutes—always free.
+              </p>
             </div>
           </div>
           
@@ -412,6 +448,12 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
         </div>
         
         <div className="max-w-7xl mx-auto pb-6 px-4 sm:px-6">
+          <div className="flex justify-center items-center mb-4">
+            <ShieldCheck className="h-5 w-5 text-babyYellow mr-2" />
+            <p className="text-sm text-white font-medium">
+              We worry about hazards so you don't have to.
+            </p>
+          </div>
           <p className="text-xs text-white/70 text-center italic">
             To support this service, Babyproofnow.com may occasionally recommend products through affiliate links.
             As an Amazon Associate, I earn from qualifying purchases.
