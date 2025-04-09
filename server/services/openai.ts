@@ -46,32 +46,62 @@ export async function generateEnhancedImage(
         : "a yellow caution triangle with exclamation mark";
 
     const prompt = `
-    Create a photorealistic edited version of this ${roomType} image that shows a safe home environment for a baby.
+    Modify this image to create a new version that visualizes a safety solution. 
+    I need you to edit the image to:
     
-    EDITING INSTRUCTIONS:
-    1. Add a ${hazard.affiliate_product.description} in the appropriate location to address this hazard: "${hazard.description}"
-    2. Place ${warningDescription} near the hazard area in a clay/cartoon style that stands out from the photo
+    1. Add a realistic-looking ${hazard.affiliate_product.description} in the appropriate location to address this hazard: "${hazard.description}"
+    2. Place ${warningDescription} near the hazard area in a cartoon style that stands out
     3. Make the safety product look realistic and properly installed
-    4. Do not add any text, people, or other elements that weren't in the original image
-    5. Maintain the original layout, lighting, and perspective of the room
+    4. Do not add any text or other elements that weren't in the original image
     
-    The image should clearly show how the recommended safety product would look when installed in this specific location.
+    IMPORTANT: Format your response as base64-encoded PNG image ONLY. No additional text or explanations in your response.
     `;
 
-    // Using DALL-E-3 for generation
-    const response = await openai.images.generate({
-      model: "dall-e-3",
-      prompt: prompt,
-      n: 1,
-      size: "1024x1024",
-      quality: "standard",
-      response_format: "b64_json",
+    // Using GPT-4o vision instead of DALL-E for image generation
+    const visionResponse = await openai.chat.completions.create({
+      model: DEFAULT_MODEL,
+      messages: [
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: prompt
+            },
+            {
+              type: "image_url",
+              image_url: {
+                url: `data:image/jpeg;base64,${base64Image}`
+              }
+            }
+          ],
+        },
+      ],
+      max_tokens: 4096, // Allow enough tokens for the base64 image
     });
 
-    if (response && response.data && response.data[0] && response.data[0].b64_json) {
-      return response.data[0].b64_json;
+    const responseContent = visionResponse.choices[0].message.content;
+    
+    if (!responseContent) {
+      console.error("Empty response from GPT-4o");
+      return null;
+    }
+
+    // Extract the base64 image from the response
+    // Look for a base64 pattern in the response
+    const base64Pattern = /data:image\/[^;]+;base64,([^"]+)/;
+    const base64Match = responseContent.match(base64Pattern);
+    
+    if (base64Match && base64Match[1]) {
+      return base64Match[1]; // Return just the base64 part without the data:image prefix
     }
     
+    // If response contains only base64 content without the prefix
+    if (responseContent.match(/^[A-Za-z0-9+/=]+$/)) {
+      return responseContent;
+    }
+    
+    console.error("Could not extract base64 image from response");
     return null;
   } catch (error) {
     console.error("Error generating enhanced image:", error);

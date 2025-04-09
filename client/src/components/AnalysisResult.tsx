@@ -4,7 +4,8 @@ import {
   CheckCircle2,
   ShoppingBag,
   Loader2,
-  Eye
+  Eye,
+  Wand
 } from "lucide-react";
 import { Hazard } from "@shared/schema";
 import { getAffiliateProductByType, findAffiliateProductForText, AffiliateProduct } from "@shared/affiliate-links";
@@ -30,9 +31,9 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   image_data,
   sessionId
 }) => {
-  const [enhancedImages, setEnhancedImages] = useState<Record<number, string | null>>({});
-  const [loadingImages, setLoadingImages] = useState<Record<number, boolean>>({});
-  const [activeImage, setActiveImage] = useState<"original" | number>("original");
+  const [enhancedImage, setEnhancedImage] = useState<string | null>(null);
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+  const [activeImage, setActiveImage] = useState<"original" | "enhanced">("original");
 
   // Helper function to format room type
   const formatRoomType = (type: string) => {
@@ -66,13 +67,22 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   // Use imageUrl or image_data from database
   const imageSource = imageUrl || image_data;
   
-  const generateEnhancedImage = async (hazardIndex: number, hazard: Hazard) => {
-    if (!hazard.affiliate_product || !imageSource) return;
+  // Find the highest risk hazard with an affiliate product
+  const getHighestRiskHazardWithAffiliateProduct = () => {
+    return [...hazards]
+      .filter(h => h.affiliate_product)
+      .sort((a, b) => b.risk_level - a.risk_level)[0];
+  };
+  
+  // Generate a enhanced version of the image with safety product shown
+  const generateEnhancedImage = async () => {
+    // If no image source or already loading, don't do anything
+    if (!imageSource || isGeneratingImage || enhancedImage) return;
     
-    // If already loading or we already have this image, don't request again
-    if (loadingImages[hazardIndex] || enhancedImages[hazardIndex] !== undefined) return;
+    const highestRiskHazard = getHighestRiskHazardWithAffiliateProduct();
+    if (!highestRiskHazard || !highestRiskHazard.affiliate_product) return;
     
-    setLoadingImages(prev => ({ ...prev, [hazardIndex]: true }));
+    setIsGeneratingImage(true);
     
     try {
       // Extract base64 content if the imageSource starts with data:image
@@ -88,24 +98,21 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
         method: 'POST',
         body: JSON.stringify({
           base64Image,
-          hazard,
+          hazard: highestRiskHazard,
           roomType: formatRoomType(roomType)
         }),
       });
 
       if (response && response.enhancedImage) {
-        setEnhancedImages(prev => ({ 
-          ...prev, 
-          [hazardIndex]: `data:image/jpeg;base64,${response.enhancedImage}`
-        }));
+        setEnhancedImage(`data:image/jpeg;base64,${response.enhancedImage}`);
+        setActiveImage("enhanced"); // Auto-switch to the enhanced view
       } else {
-        setEnhancedImages(prev => ({ ...prev, [hazardIndex]: null }));
+        console.error("Failed to generate enhanced image");
       }
     } catch (error) {
       console.error("Error generating enhanced image:", error);
-      setEnhancedImages(prev => ({ ...prev, [hazardIndex]: null }));
     } finally {
-      setLoadingImages(prev => ({ ...prev, [hazardIndex]: false }));
+      setIsGeneratingImage(false);
     }
   };
   
@@ -126,108 +133,68 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
     }
   };
 
+  // Check if we have at least one hazard with an affiliate product
+  const hasHazardsWithProducts = hazards.some(h => h.affiliate_product);
+
   return (
     <div className="mb-8 pb-8 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
       <div className="flex flex-col sm:flex-row gap-6">
         <div className="sm:w-1/3">
           {/* Image with original/enhanced toggle */}
-          <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden">
+          <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden relative">
             {activeImage === "original" && imageSource ? (
               <img
                 src={imageSource}
                 alt={`${formatRoomType(roomType)} photo`}
                 className="object-cover h-full w-full"
               />
-            ) : typeof activeImage === "number" && enhancedImages[activeImage] ? (
+            ) : activeImage === "enhanced" && enhancedImage ? (
               <img
-                src={enhancedImages[activeImage]}
+                src={enhancedImage}
                 alt={`Enhanced ${formatRoomType(roomType)} with safety product`}
                 className="object-cover h-full w-full"
               />
             ) : (
               <div className="flex items-center justify-center h-full w-full bg-gray-200">
                 <p className="text-gray-500">
-                  {imageSource ? "AI generating enhanced image..." : "No preview available"}
+                  {isGeneratingImage ? "AI generating enhanced image..." : "No preview available"}
                 </p>
+              </div>
+            )}
+            
+            {/* "Visualize Safety Solutions" button overlay if we haven't generated an image yet */}
+            {imageSource && hasHazardsWithProducts && !enhancedImage && !isGeneratingImage && (
+              <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-40">
+                <Button 
+                  onClick={generateEnhancedImage}
+                  className="bg-white text-blue-600 hover:bg-blue-50"
+                >
+                  <Wand className="h-4 w-4 mr-2" />
+                  Visualize Safety Solution
+                </Button>
               </div>
             )}
           </div>
           
           {/* Image selector tabs */}
-          {imageSource && (
-            <div className="mt-3 flex flex-wrap gap-2">
+          {imageSource && enhancedImage && (
+            <div className="mt-3 flex gap-2">
               <Button
                 variant={activeImage === "original" ? "default" : "outline"}
                 size="sm"
-                className="text-xs px-2 py-1 h-auto"
+                className="text-xs px-3 py-1 h-auto flex-1"
                 onClick={() => setActiveImage("original")}
               >
-                Original
+                Original Photo
               </Button>
-              
-              {/* Only show enhanced image options for hazards with affiliate products */}
-              {hazards
-                .filter(hazard => hazard.affiliate_product)
-                .map((hazard, index) => {
-                  const isLoading = loadingImages[index];
-                  const hasImage = enhancedImages[index] !== undefined;
-                  
-                  // If we haven't tried to generate this image yet, show a "Generate" button
-                  if (!hasImage && !isLoading) {
-                    return (
-                      <Button
-                        key={index}
-                        variant="outline"
-                        size="sm"
-                        className="text-xs px-2 py-1 h-auto"
-                        onClick={() => generateEnhancedImage(index, hazard)}
-                      >
-                        <Eye className="h-3 w-3 mr-1" />
-                        {hazard.affiliate_product && (hazard.affiliate_product.type.charAt(0).toUpperCase() + hazard.affiliate_product.type.slice(1))}
-                      </Button>
-                    );
-                  }
-                  
-                  // If we're loading or failed to generate, show a disabled button
-                  if (isLoading || enhancedImages[index] === null) {
-                    return (
-                      <Button
-                        key={index}
-                        variant="outline"
-                        size="sm"
-                        className="text-xs px-2 py-1 h-auto"
-                        disabled={true}
-                      >
-                        {isLoading ? (
-                          <>
-                            <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                            Generating...
-                          </>
-                        ) : (
-                          <>
-                            <Eye className="h-3 w-3 mr-1" />
-                            Unavailable
-                          </>
-                        )}
-                      </Button>
-                    );
-                  }
-                  
-                  // If we successfully generated an image, show a toggle button
-                  return (
-                    <Button
-                      key={index}
-                      variant={activeImage === index ? "default" : "outline"}
-                      size="sm"
-                      className="text-xs px-2 py-1 h-auto"
-                      onClick={() => setActiveImage(index)}
-                    >
-                      <Eye className="h-3 w-3 mr-1" />
-                      {hazard.affiliate_product && (hazard.affiliate_product.type.charAt(0).toUpperCase() + hazard.affiliate_product.type.slice(1))}
-                    </Button>
-                  );
-                })
-              }
+              <Button
+                variant={activeImage === "enhanced" ? "default" : "outline"}
+                size="sm"
+                className="text-xs px-3 py-1 h-auto flex-1"
+                onClick={() => setActiveImage("enhanced")}
+              >
+                With Safety Solution
+              </Button>
             </div>
           )}
           
