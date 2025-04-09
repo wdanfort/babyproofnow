@@ -118,13 +118,23 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                     AI-powered baby consultant
                   </span>
                 </h1>
-                <p className="mt-3 text-base text-gray-700 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
+                <h2 className="mt-3 text-lg font-medium text-warmOrange sm:mt-4 sm:text-xl max-w-xl sm:mx-auto md:mt-4 lg:mx-0">
+                  Snap photos of your rooms. Get AI-powered safety tips in minutes.
+                </h2>
+                <p className="mt-3 text-base text-gray-700 sm:mt-4 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-4 md:text-xl lg:mx-0">
                   Save hundreds of dollars on babyproofing consultants with our guided home assessment to identify hazards and prevent injuries. BabyProofNow is fast, free, and always on your schedule.
                 </p>
+                <p className="mt-2 text-sm font-medium text-gray-700 sm:text-base max-w-xl sm:mx-auto md:text-base lg:mx-0 italic">
+                  Your baby's mobility changes fast—get safety recommendations before they crawl into danger.
+                </p>
+                <div className="mt-3 flex items-center text-xs text-gray-600 sm:text-sm sm:mt-4 max-w-xl sm:mx-auto lg:mx-0">
+                  <ShieldCheck className="h-4 w-4 text-warmOrange mr-1 flex-shrink-0" />
+                  <span>Your photos are never saved or shared—only used for on-the-spot analysis.</span>
+                </div>
                 <div className="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
                   <div className="rounded-md shadow">
                     <Button
-                      className="btn-primary w-full px-8 py-6 text-base"
+                      className="w-full px-8 py-6 text-base bg-babyYellow text-warmBrown hover:bg-babyYellow/90 font-medium shadow-lg shadow-warmOrange/20 border border-warmOrange/10 transition-all duration-300 hover:scale-105"
                       onClick={handleGetStarted}
                     >
                       Get Started
@@ -166,6 +176,12 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
             <p className="mt-4 max-w-2xl text-xl text-gray-600 lg:mx-auto">
               Our AI-powered system helps you identify and address potential
               safety hazards in your home.
+            </p>
+            <p className="mt-2 max-w-2xl text-base text-warmBrown font-medium lg:mx-auto">
+              Built on trusted guidelines. Reviewed by parents. Powered by AI.
+            </p>
+            <p className="mt-1 text-sm text-center max-w-2xl mx-auto text-gray-600 italic">
+              We worry about hazards so you don't have to.
             </p>
           </div>
 
@@ -244,22 +260,34 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                   </div>
                   <div className="mt-6 lg:mt-0 lg:ml-6 lg:flex-1">
                     <div className="bg-gradient-to-br from-warmOrange/10 to-babyYellow/20 p-4 rounded-lg">
-                      <ul className="space-y-2">
+                      <ul className="space-y-3">
                         <li className="flex items-start">
-                          <span className="flex-shrink-0 h-5 w-5 text-warmOrange">✓</span>
-                          <span className="ml-2 text-gray-700">Detailed risk assessment</span>
+                          <span className="flex-shrink-0 h-5 w-5 text-warmOrange font-bold">✓</span>
+                          <div className="ml-2">
+                            <span className="font-medium text-warmBrown">Detailed risk assessment</span>
+                            <p className="text-xs text-gray-600 mt-0.5">Prioritized hazards with risk level ratings</p>
+                          </div>
                         </li>
                         <li className="flex items-start">
-                          <span className="flex-shrink-0 h-5 w-5 text-warmOrange">✓</span>
-                          <span className="ml-2 text-gray-700">Room-by-room safety recommendations</span>
+                          <span className="flex-shrink-0 h-5 w-5 text-warmOrange font-bold">✓</span>
+                          <div className="ml-2">
+                            <span className="font-medium text-warmBrown">Room-by-room safety plan</span>
+                            <p className="text-xs text-gray-600 mt-0.5">Organized by location for easy implementation</p>
+                          </div>
                         </li>
                         <li className="flex items-start">
-                          <span className="flex-shrink-0 h-5 w-5 text-warmOrange">✓</span>
-                          <span className="ml-2 text-gray-700">Age-appropriate safety products</span>
+                          <span className="flex-shrink-0 h-5 w-5 text-warmOrange font-bold">✓</span>
+                          <div className="ml-2">
+                            <span className="font-medium text-warmBrown">Recommended safety products</span>
+                            <p className="text-xs text-gray-600 mt-0.5">Curated for your child's specific needs</p>
+                          </div>
                         </li>
                         <li className="flex items-start">
-                          <span className="flex-shrink-0 h-5 w-5 text-warmOrange">✓</span>
-                          <span className="ml-2 text-gray-700">Follow-up guidance as your child grows</span>
+                          <span className="flex-shrink-0 h-5 w-5 text-warmOrange font-bold">✓</span>
+                          <div className="ml-2">
+                            <span className="font-medium text-warmBrown">Growth-stage follow-ups</span>
+                            <p className="text-xs text-gray-600 mt-0.5">Updates as your baby's mobility changes</p>
+                          </div>
                         </li>
                       </ul>
                     </div>
@@ -329,7 +357,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                 <div className="flex-shrink-0">
                   <a 
                     href="mailto:info@babyproofnow.com" 
-                    className="btn-primary inline-flex items-center justify-center px-5 py-3"
+                    className="inline-flex items-center justify-center px-5 py-3 bg-warmOrange text-white hover:bg-warmOrange/90 font-medium rounded-md shadow-md transition-all duration-200 hover:shadow-lg"
                   >
                     <Mail className="h-5 w-5 mr-2" />
                     Contact Us
@@ -367,14 +395,14 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                 </span>
               </h2>
               <p className="mt-4 text-lg text-white/90">
-                It's fast, free, and gives you peace of mind as a parent.
+                It's fast, free, and gives you <span className="font-bold text-babyYellow">peace of mind</span> as a parent.
               </p>
             </div>
           </div>
           <div className="mt-8 flex lg:mt-0 lg:flex-shrink-0">
             <div className="inline-flex rounded-md shadow">
               <Button
-                className="w-full px-8 py-4 text-lg bg-white text-warmBrown hover:bg-gray-50 font-bold"
+                className="w-full px-8 py-4 text-lg bg-babyYellow text-warmBrown hover:bg-babyYellow/90 font-bold shadow-lg shadow-warmOrange/20 border border-white/20 transition-all duration-300 hover:scale-105"
                 onClick={handleGetStarted}
               >
                 Get Started Now
