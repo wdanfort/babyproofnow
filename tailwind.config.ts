@@ -11,6 +11,13 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       colors: {
+        // Custom BabyProofNow theme colors from the images
+        warmBeige: "#f5e8d6",
+        clayOrange: "#e67e22",
+        softTeal: "#5dada8",
+        babyYellow: "#f9d56e",
+        nurserySage: "#7d9b76",
+        warmBrown: "#8b5d33",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {

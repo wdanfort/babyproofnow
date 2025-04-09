@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&family=Nunito:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,6 +10,31 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased bg-warmBeige/30 text-foreground;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-['Quicksand'] font-bold;
+  }
+
+  p, span, div, li, a, button {
+    @apply font-['Nunito'];
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl shadow-md border border-warmBeige/80 overflow-hidden;
+  }
+  
+  .btn-primary {
+    @apply bg-softTeal hover:bg-softTeal/90 text-white font-medium py-2 px-4 rounded-full 
+           transition-all duration-200 ease-in-out transform hover:scale-105 focus:ring-2 
+           focus:ring-offset-2 focus:ring-softTeal focus:outline-none;
+  }
+  
+  .hero-section {
+    @apply rounded-xl bg-gradient-to-r from-warmBeige to-warmBeige/40 
+           overflow-hidden shadow-lg border border-warmBeige/80 relative;
   }
 }

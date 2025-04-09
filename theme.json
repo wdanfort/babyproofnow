@@ -1,6 +1,6 @@
 {
-  "variant": "tint",
-  "primary": "hsl(200, 85%, 65%)",
+  "variant": "vibrant",
+  "primary": "hsl(174, 42%, 65%)",
   "appearance": "light",
-  "radius": 0.8
+  "radius": 1.5
 }
