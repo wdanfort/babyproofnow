@@ -74,10 +74,10 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
             <DialogTitle className="text-xl font-semibold text-center">Disclaimer</DialogTitle>
             <DialogDescription className="text-base text-gray-700 mt-2">
               <p className="mb-4">
-                By using OopsProof, you acknowledge and agree that this tool is intended to provide general guidance and suggestions to support your babyproofing efforts. OopsProof does not guarantee complete safety or prevent all potential accidents or injuries. You agree not to hold OopsProof or its creators liable for any harm, damage, or injury that may result from the use or misuse of this service.
+                By using BabyProofNow, you acknowledge and agree that this tool is intended to provide general guidance and suggestions to support your babyproofing efforts. BabyProofNow does not guarantee complete safety or prevent all potential accidents or injuries. You agree not to hold BabyProofNow or its creators liable for any harm, damage, or injury that may result from the use or misuse of this service.
               </p>
               <p>
-                We strongly recommend using OopsProof in conjunction with other trusted resources, such as the U.S. Consumer Product Safety Commission's guide to childproofing your home, as well as consulting with certified child safety experts where appropriate.
+                We strongly recommend using BabyProofNow in conjunction with other trusted resources, such as the U.S. Consumer Product Safety Commission's guide to childproofing your home, as well as consulting with certified child safety experts where appropriate.
               </p>
               <div className="mt-6 flex justify-center">
                 <Button onClick={confirmStart} className="w-full">
@@ -102,7 +102,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                   </span>
                 </h1>
                 <p className="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
-                  Save hundreds of dollars on babyproofing consultants with our guided home assessment to identify hazards and prevent injuries. OopsProof is fast, free, and always on your schedule.
+                  Save hundreds of dollars on babyproofing consultants with our guided home assessment to identify hazards and prevent injuries. BabyProofNow is fast, free, and always on your schedule.
                 </p>
                 <div className="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
                   <div className="rounded-md shadow">
@@ -211,7 +211,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
               <Info className="h-6 w-6 text-primary mt-1 mr-2 flex-shrink-0" />
               <p className="text-sm text-gray-600">
                 <span className="font-medium">How our technology works: </span> 
-                OopsProof relies on advanced image recognition powered by a trained large language model (LLM) to 
+                BabyProofNow relies on advanced image recognition powered by a trained large language model (LLM) to 
                 analyze your home environment and identify potential safety hazards. The AI has been trained to 
                 recognize common household dangers and provides recommendations based on established 
                 child safety guidelines. While our technology is sophisticated, it's designed to supplement, 

@@ -161,14 +161,14 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
     const msg = {
       to,
       from: 'wbdanforth@gmail.com', // This is a verified sender in SendGrid
-      subject: 'Your OopsProof Baby Safety Report',
+      subject: 'Your BabyProofNow Safety Report',
       html: `
         <!DOCTYPE html>
         <html>
           <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Your OopsProof Baby Safety Report</title>
+            <title>Your BabyProofNow Safety Report</title>
             <style>
               body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; }
               .header { text-align: center; margin-bottom: 30px; }
@@ -184,13 +184,13 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
           </head>
           <body>
             <div class="header">
-              <div class="logo">OopsProof</div>
+              <div class="logo">BabyProofNow</div>
               <p>AI-Powered Babyproofing Assistant</p>
             </div>
             
             <h1 style="text-align: center; margin-bottom: 15px; color: rgb(189, 227, 250);">Your Baby Safety Report</h1>
             
-            <p style="font-size: 16px;">${firstName ? `Hello ${firstName}${lastName ? ' ' + lastName : ''}!` : 'Hello!'} Thank you for using OopsProof. Here is your comprehensive babyproofing safety analysis with personalized recommendations based on the photos you've shared, along with other tips we've found useful.</p>
+            <p style="font-size: 16px;">${firstName ? `Hello ${firstName}${lastName ? ' ' + lastName : ''}!` : 'Hello!'} Thank you for using BabyProofNow. Here is your comprehensive babyproofing safety analysis with personalized recommendations based on the photos you've shared, along with other tips we've found useful.</p>
             
             <div style="margin: 15px 0 25px; background-color: #f8fafc; padding: 15px; border-radius: 8px; border-left: 4px solid rgb(189, 227, 250);">
               <h3 style="margin-top: 0; color: #4b5563;">Analysis Summary</h3>
@@ -342,7 +342,7 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
             
             <div class="footer">
               <p style="margin-bottom: 8px; font-size: 12px;">This report is provided as a guide and does not substitute for professional safety consultation. Always use your judgment and consult pediatric safety experts for your specific situation.</p>
-              <p style="margin-bottom: 10px; font-size: 12px;">© ${new Date().getFullYear()} OopsProof. All rights reserved.</p>
+              <p style="margin-bottom: 10px; font-size: 12px;">© ${new Date().getFullYear()} BabyProofNow. All rights reserved.</p>
               <p>
                 <a href="#" style="color: rgb(189, 227, 250); text-decoration: none; margin: 0 10px; font-size: 12px;">Terms</a> | 
                 <a href="#" style="color: rgb(189, 227, 250); text-decoration: none; margin: 0 10px; font-size: 12px;">Privacy</a> | 

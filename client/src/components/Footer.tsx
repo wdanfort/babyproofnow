@@ -6,7 +6,7 @@ const Footer: React.FC = () => {
       <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <div className="md:flex md:items-center md:justify-between">
           <div className="flex justify-center md:justify-start">
-            <h2 className="text-base font-semibold text-gray-900">OopsProof</h2>
+            <h2 className="text-base font-semibold text-gray-900">BabyProofNow</h2>
             <p className="ml-2 text-sm text-gray-500">
               AI-Powered Babyproofing Assistant
             </p>
@@ -24,7 +24,7 @@ const Footer: React.FC = () => {
               </a>
             </div>
             <p className="mt-2 text-center md:text-right text-xs text-gray-500">
-              © 2023 OopsProof. All rights reserved.
+              © {new Date().getFullYear()} BabyProofNow. All rights reserved.
             </p>
           </div>
         </div>

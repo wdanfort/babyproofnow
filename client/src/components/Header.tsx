@@ -16,7 +16,7 @@ const Header: React.FC<HeaderProps> = ({ resetSession }) => {
       resetSession();
     } else {
       // Fallback to just clearing localStorage if resetSession is not available
-      localStorage.removeItem("oopsProofSession");
+      localStorage.removeItem("babyProofNowSession");
     }
     
     // Redirect to home page
@@ -34,7 +34,7 @@ const Header: React.FC<HeaderProps> = ({ resetSession }) => {
               onClick={handleHomeClick}
             >
               <Info className="h-8 w-8 text-primary" />
-              <h1 className="ml-2 text-xl font-bold text-primary">OopsProof</h1>
+              <h1 className="ml-2 text-xl font-bold text-primary">BabyProofNow</h1>
             </Button>
           </div>
           <nav className="flex space-x-4 items-center">
