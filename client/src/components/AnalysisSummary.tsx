@@ -1,7 +1,8 @@
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { AlertTriangle, Check, Dumbbell, Home } from "lucide-react";
+import { AlertTriangle, Check, Dumbbell, Home, ShoppingBag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { AffiliateProduct } from "@shared/affiliate-links";
 
 interface AnalyzedData {
   roomCount: number;
@@ -15,6 +16,7 @@ interface TopHazard {
   recommendation: string;
   roomType?: string; // Added to associate hazard with room type
   roomId?: number;   // Added to uniquely identify the room analysis
+  affiliate_product?: AffiliateProduct; // Added for affiliate product links
 }
 
 interface ChildInformation {
@@ -85,6 +87,24 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
       </Card>
     );
   }
+
+  // Extract unique affiliate products from top hazards
+  const affiliateProducts = React.useMemo(() => {
+    const productMap = new Map<string, { product: AffiliateProduct, count: number }>();
+    
+    topHazards.forEach(hazard => {
+      if (hazard.affiliate_product) {
+        const { type } = hazard.affiliate_product;
+        if (productMap.has(type)) {
+          productMap.get(type)!.count += 1;
+        } else {
+          productMap.set(type, { product: hazard.affiliate_product, count: 1 });
+        }
+      }
+    });
+    
+    return Array.from(productMap.values());
+  }, [topHazards]);
 
   return (
     <Card className="mb-6">
@@ -182,6 +202,37 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
             ))}
           </ul>
         </div>
+        
+        {affiliateProducts.length > 0 && (
+          <div className="mt-4 bg-blue-50 p-4 rounded-lg border border-blue-100">
+            <h4 className="font-bold text-gray-800 flex items-center mb-2">
+              <ShoppingBag className="h-5 w-5 mr-2 text-blue-500" />
+              Recommended Safety Products
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+              {affiliateProducts.map(({ product, count }, index) => (
+                <a 
+                  key={index}
+                  href={product.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center p-2 bg-white rounded border border-blue-200 hover:border-blue-400 transition-colors duration-200"
+                >
+                  <ShoppingBag className="h-4 w-4 text-blue-500 mr-2" />
+                  <div>
+                    <div className="text-sm font-medium text-blue-700">{product.description}</div>
+                    {count > 1 && (
+                      <div className="text-xs text-gray-500">Recommended {count} times</div>
+                    )}
+                  </div>
+                </a>
+              ))}
+            </div>
+            <div className="mt-2 text-xs text-gray-500 italic">
+              As an Amazon Associate I earn from qualifying purchases
+            </div>
+          </div>
+        )}
 
         <div className="mt-4 text-center border-t border-gray-200 pt-4">
           <p className="text-sm text-gray-600 italic">

@@ -32,6 +32,11 @@ export const hazardSchema = z.object({
   description: z.string(),
   risk_level: z.number().min(0).max(10),
   recommendation: z.string(),
+  affiliate_product: z.object({
+    type: z.string(),
+    description: z.string(),
+    link: z.string(),
+  }).optional(),
 });
 
 export type Hazard = z.infer<typeof hazardSchema>;

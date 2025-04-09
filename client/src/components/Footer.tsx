@@ -26,6 +26,9 @@ const Footer: React.FC = () => {
             <p className="mt-2 text-center md:text-right text-xs text-gray-500">
               © {new Date().getFullYear()} BabyProofNow. All rights reserved.
             </p>
+            <p className="mt-1 text-center md:text-right text-xs text-gray-500">
+              As an Amazon Associate I earn from qualifying purchases. BabyProofNow may receive a small commission for product recommendations.
+            </p>
           </div>
         </div>
       </div>

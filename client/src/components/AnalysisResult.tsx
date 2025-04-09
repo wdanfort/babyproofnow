@@ -2,6 +2,7 @@ import React from "react";
 import {
   AlertCircle,
   CheckCircle2,
+  ShoppingBag
 } from "lucide-react";
 import { Hazard } from "@shared/schema";
 
@@ -126,7 +127,23 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                       <td className="py-4 px-4">
                         <div className="flex items-start">
                           <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
-                          <p className="ml-2 text-sm text-gray-700">{hazard.recommendation}</p>
+                          <div className="ml-2">
+                            <p className="text-sm text-gray-700">{hazard.recommendation}</p>
+                            
+                            {hazard.affiliate_product && (
+                              <div className="mt-2">
+                                <a 
+                                  href={hazard.affiliate_product.link} 
+                                  target="_blank" 
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center text-xs text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded transition-colors duration-200"
+                                >
+                                  <ShoppingBag className="h-3 w-3 mr-1" />
+                                  View {hazard.affiliate_product.description}
+                                </a>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </td>
                     </tr>

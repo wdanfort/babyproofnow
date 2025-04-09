@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { RoomType, ROOM_TYPES, Hazard } from "@shared/schema";
+import { findAffiliateProductForText } from "@shared/affiliate-links";
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const DEFAULT_MODEL = "gpt-4o";
@@ -98,13 +99,23 @@ IMPORTANT: Tailor your recommendations to be appropriate for this specific child
       ? parsedResult.room_type 
       : "unknown";
       
-    // Validate and format hazards
+    // Validate and format hazards, adding affiliate product links where applicable
     const hazards = Array.isArray(parsedResult.hazards) 
-      ? parsedResult.hazards.map((hazard: any) => ({
-          description: String(hazard.description || "Unknown hazard"),
-          risk_level: Number(hazard.risk_level || 0),
-          recommendation: String(hazard.recommendation || "No recommendation provided")
-        }))
+      ? parsedResult.hazards.map((hazard: any) => {
+          const description = String(hazard.description || "Unknown hazard");
+          const recommendation = String(hazard.recommendation || "No recommendation provided");
+          
+          // Look for matching affiliate products based on the hazard description and recommendation
+          const affiliateProduct = findAffiliateProductForText(description) || 
+                                  findAffiliateProductForText(recommendation);
+          
+          return {
+            description,
+            risk_level: Number(hazard.risk_level || 0),
+            recommendation,
+            ...(affiliateProduct ? { affiliate_product: affiliateProduct } : {})
+          };
+        })
       : [];
     
     // Validate overall risk level

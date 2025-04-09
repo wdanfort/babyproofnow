@@ -1,5 +1,6 @@
 import sgMail from '@sendgrid/mail';
 import { Analysis } from '@shared/schema';
+import { AffiliateProduct, getAffiliateProductByType } from '@shared/affiliate-links';
 
 // Function to provide safety context based on room type
 function getRoomSafetyContext(roomType: string): string {
@@ -114,7 +115,17 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
       const sortedHazards = [...allHazards].sort((a: any, b: any) => b.risk_level - a.risk_level);
       
       // Format hazards
-      const hazardsHtml = sortedHazards.map((hazard: any) => `
+      const hazardsHtml = sortedHazards.map((hazard: any) => {
+        // Check if there's an affiliate product link
+        const affiliateLink = hazard.affiliate_product ? `
+          <p style="margin: 6px 0 0 0;">
+            <a href="${hazard.affiliate_product.link}" target="_blank" style="display: inline-block; background-color: #3b82f6; color: white; text-decoration: none; padding: 5px 10px; border-radius: 4px; font-size: 12px;">
+              View ${hazard.affiliate_product.description} on Amazon
+            </a>
+          </p>
+        ` : '';
+        
+        return `
         <div style="margin-bottom: 14px; border-left: 2px solid ${hazard.risk_level >= 7 ? '#ef4444' : (hazard.risk_level >= 4 ? '#f97316' : '#22c55e')}; padding-left: 12px;">
           <p style="margin: 0; color: #333; font-weight: 600; font-size: 14px;">⚠️ ${hazard.description}</p>
           <p style="margin: 3px 0 0 0; color: #666; font-size: 12px;">
@@ -123,11 +134,13 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
           <p style="margin: 3px 0 0 0; color: #666; font-size: 13px;">
             <strong>Recommendation:</strong> ${hazard.recommendation}
           </p>
+          ${affiliateLink}
           <p style="margin: 6px 0 0 0;">
             <label class="checklist-item" style="font-size: 12px;">Add to my safety to-do list</label>
           </p>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       // Calculate average risk level for this room
       const avgRiskLevel = Math.round(
@@ -211,6 +224,64 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
             
             <div style="margin: 20px 0;">
               ${roomsHtml}
+            </div>
+            
+            <h2 style="color: rgb(189, 227, 250); margin-top: 30px; border-bottom: 2px solid rgb(189, 227, 250); padding-bottom: 8px;">Recommended Safety Products</h2>
+            
+            <div style="margin: 20px 0; background-color: #f0f9ff; padding: 20px; border-radius: 8px; border: 1px solid #bae6fd;">
+              <p style="margin-top: 0; margin-bottom: 15px;">Based on our analysis, here are some safety products we recommend to address the hazards we identified:</p>
+              
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
+                ${(() => {
+                  // Extract unique affiliate products across all hazards
+                  const productMap = new Map();
+                  
+                  analyses.forEach(analysis => {
+                    const hazards = analysis.hazards || [];
+                    hazards.forEach((hazard: any) => {
+                      if (hazard.affiliate_product) {
+                        const { type } = hazard.affiliate_product;
+                        if (productMap.has(type)) {
+                          productMap.get(type).count += 1;
+                        } else {
+                          productMap.set(type, { 
+                            product: hazard.affiliate_product, 
+                            count: 1 
+                          });
+                        }
+                      }
+                    });
+                  });
+                  
+                  // If no affiliate products were found in hazards, add some common ones
+                  if (productMap.size === 0) {
+                    ['outlet_covers', 'cabinet_locks', 'corner_guards', 'baby_gates'].forEach(type => {
+                      const product = getAffiliateProductByType(type);
+                      if (product) {
+                        productMap.set(type, { product, count: 1 });
+                      }
+                    });
+                  }
+                  
+                  return Array.from(productMap.values())
+                    .map(({ product, count }) => `
+                      <div style="border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden; background-color: white;">
+                        <div style="background-color: rgb(189, 227, 250); padding: 8px 12px;">
+                          <h3 style="margin: 0; font-size: 16px;">${product.description}</h3>
+                        </div>
+                        <div style="padding: 12px;">
+                          ${count > 1 ? `<p style="margin-top: 0; margin-bottom: 8px; font-size: 13px;">Recommended in ${count} locations</p>` : ''}
+                          <a href="${product.link}" target="_blank" style="display: inline-block; background-color: #3b82f6; color: white; text-decoration: none; padding: 8px 12px; border-radius: 4px; font-size: 14px;">View on Amazon</a>
+                        </div>
+                      </div>
+                    `)
+                    .join('');
+                })()}
+              </div>
+              
+              <p style="margin-top: 15px; font-size: 12px; color: #666; font-style: italic; text-align: center;">
+                As an Amazon Associate I earn from qualifying purchases
+              </p>
             </div>
             
             <h2 style="color: rgb(189, 227, 250); margin-top: 30px; border-bottom: 2px solid rgb(189, 227, 250); padding-bottom: 8px;">Your Custom Safety Checklist</h2>
