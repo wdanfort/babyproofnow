@@ -292,18 +292,81 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
 
   // Prepare consolidated recommendations
   const consolidatedRecommendations = useMemo(() => {
-    // Create a set to store unique recommendations
-    const uniqueRecommendations = new Set<string>();
+    if (!topRecommendations || topRecommendations.length === 0) {
+      return [];
+    }
     
-    // Add recommendations, trimming parenthetical room info
+    // Create categories for common recommendation types
+    const categories = {
+      "bathtub": ["bathtub", "drowning", "water", "tub", "bath"],
+      "toilet": ["toilet"],
+      "cabinet": ["cabinet", "storage", "chemical", "cleaning"],
+      "outlet": ["outlet", "electrical"],
+      "corner": ["corner", "sharp", "edge"],
+      "furniture": ["furniture", "tip", "table", "anchor"],
+      "gate": ["gate", "stair", "stairs"],
+      "supervision": ["supervise", "supervision", "unattended", "leave"]
+    };
+    
+    // Group similar recommendations
+    const recommendationGroups: {[key: string]: string[]} = {};
+    
+    // Process each recommendation
     topRecommendations.forEach(rec => {
       // Extract just the recommendation part (before any parentheses with room info)
-      const mainRec = rec.split(/\s*\(/).shift() || rec;
-      uniqueRecommendations.add(mainRec.trim());
+      const mainRec = rec.split(/\s*\(/).shift()?.trim() || rec;
+      const recLower = mainRec.toLowerCase();
+      
+      let assigned = false;
+      
+      // Try to assign to a category
+      for (const [category, keywords] of Object.entries(categories)) {
+        if (keywords.some(keyword => recLower.includes(keyword))) {
+          if (!recommendationGroups[category]) {
+            recommendationGroups[category] = [];
+          }
+          recommendationGroups[category].push(mainRec);
+          assigned = true;
+          break;
+        }
+      }
+      
+      // If not assigned to a category, create a unique key
+      if (!assigned) {
+        // Create a key from first few significant words
+        const key = recLower
+          .replace(/[.,;]/g, '')
+          .split(/\s+/)
+          .filter(word => word.length > 3)
+          .slice(0, 3)
+          .join('_');
+          
+        if (!recommendationGroups[key]) {
+          recommendationGroups[key] = [];
+        }
+        recommendationGroups[key].push(mainRec);
+      }
     });
     
-    // Convert to array and return
-    return Array.from(uniqueRecommendations);
+    // Consolidate recommendations from groups
+    const consolidated: string[] = [];
+    
+    for (const group of Object.values(recommendationGroups)) {
+      if (group.length === 0) continue;
+      
+      if (group.length === 1) {
+        // Just add the one recommendation
+        consolidated.push(group[0]);
+      } else {
+        // For groups with multiple similar recommendations,
+        // take the most comprehensive one (usually the longest)
+        const best = group.sort((a, b) => b.length - a.length)[0];
+        consolidated.push(best);
+      }
+    }
+    
+    // Return sorted by length (longest first usually means more comprehensive)
+    return consolidated.sort((a, b) => b.length - a.length);
   }, [topRecommendations]);
 
   return (
