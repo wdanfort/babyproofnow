@@ -1,0 +1,112 @@
+Broader feedback:  So the links do not work on chrome on desktop, but they do work on safari mobile. Why is that? Any recommendations to address or change the link? (This is the message I get on chrome desktop: Your connection is not private
+Attackers might be trying to steal your information from url1476.babyproofnow.com (for example, passwords, messages, or credit cards). Learn more about this warning
+NET::ERR_CERT_COMMON_NAME_INVALID
+Subject: *.sendgrid.net
+Issuer: Go Daddy Secure Certificate Authority - G2
+Expires on: Feb 10, 2026
+Current date: Apr 9, 2025
+PEM encoded chain:
+-----BEGIN CERTIFICATE-----
+MIIGkTCCBXmgAwIBAgIIbga40iL1sj8wDQYJKoZIhvcNAQELBQAwgbQxCzAJBgNV
+BAYTAlVTMRAwDgYDVQQIEwdBcml6b25hMRMwEQYDVQQHEwpTY290dHNkYWxlMRow
+GAYDVQQKExFHb0RhZGR5LmNvbSwgSW5jLjEtMCsGA1UECxMkaHR0cDovL2NlcnRz
+LmdvZGFkZHkuY29tL3JlcG9zaXRvcnkvMTMwMQYDVQQDEypHbyBEYWRkeSBTZWN1
+cmUgQ2VydGlmaWNhdGUgQXV0aG9yaXR5IC0gRzIwHhcNMjUwMTA5MjEwOTU3WhcN
+MjYwMjEwMjEwOTU3WjAZMRcwFQYDVQQDDA4qLnNlbmRncmlkLm5ldDCCASIwDQYJ
+KoZIhvcNAQEBBQADggEPADCCAQoCggEBANOSWumlGnFEeUY+nZd9+tuSkkekWLjq
+RWAVXwIT+63L3gWlPa+AlgICQsZc6Kr/lyylmcRUEttjMsaydSlb5xpNPejVRTaF
+5Q7HFndybymjfQ88p+e01dYyNkoHZEdEge6fJKR61RH1QZNkt7w7YsQdc9+29y8T
+SmhK7JNKzcn9i0puOI3eSBGu7W8w69VWWNSLKE7fWeCpcLX77+kQXoeehDZQKS/C
+BkHHvBK0IqqrtFdb3oDYepF3aDz8YXCYiKFGJC7v+1tzl9kP38R+wV+EathJBvcP
+O+/gQsoVvt4huJkrKs5qCblVqMt0xpj8895DMUonVEWPE2r9McmNlTMCAwEAAaOC
+Az8wggM7MAwGA1UdEwEB/wQCMAAwHQYDVR0lBBYwFAYIKwYBBQUHAwEGCCsGAQUF
+BwMCMA4GA1UdDwEB/wQEAwIFoDA5BgNVHR8EMjAwMC6gLKAqhihodHRwOi8vY3Js
+LmdvZGFkZHkuY29tL2dkaWcyczEtMzY4NzkuY3JsMF0GA1UdIARWMFQwSAYLYIZI
+AYb9bQEHFwEwOTA3BggrBgEFBQcCARYraHR0cDovL2NlcnRpZmljYXRlcy5nb2Rh
+ZGR5LmNvbS9yZXBvc2l0b3J5LzAIBgZngQwBAgEwdgYIKwYBBQUHAQEEajBoMCQG
+CCsGAQUFBzABhhhodHRwOi8vb2NzcC5nb2RhZGR5LmNvbS8wQAYIKwYBBQUHMAKG
+NGh0dHA6Ly9jZXJ0aWZpY2F0ZXMuZ29kYWRkeS5jb20vcmVwb3NpdG9yeS9nZGln
+Mi5jcnQwHwYDVR0jBBgwFoAUQMK9J47MNIMwojPX+2yz8LQsgM4wJwYDVR0RBCAw
+HoIOKi5zZW5kZ3JpZC5uZXSCDHNlbmRncmlkLm5ldDAdBgNVHQ4EFgQUVwu3iuLv
+n1U6URj01k8vFcy47bYwggF/BgorBgEEAdZ5AgQCBIIBbwSCAWsBaQB2AA5XlLzz
+rqk+MxssmQez95Dfm8I9cTIl3SGpJaxhxU4hAAABlEznDIYAAAQDAEcwRQIgDxOI
+WUBFIB/O6qVY2SjrfxSUurge4zU2hr2+jxnB06MCIQDtd2GSx0R5RGi8cd3G0F+U
+EiRYtYUnThZ4/+davcaqYgB2AGQRxGykEuyniRyiAi4AvKtPKAfUHjUnq+r+1QPJ
+fc3wAAABlEznDaMAAAQDAEcwRQIgbJuaO2KJHg/BAAR9LlHZm+o3tf6sw3pWWUxb
+KkJMxm8CIQD77XhRMXBm5ewq2ZX7WcoI+wGwJuiyLfWT1C0F0Jl8QgB3AMs49xWJ
+fIShRF9bwd37yW7ymlnNRwppBYWwyxTDFFjnAAABlEznDiUAAAQDAEgwRgIhALNZ
+8AS9rvWi7LwDI/eeSIFDy6/qNTozzF1r67jY33JwAiEAlb/i4KPAps2GLrOQM8/h
+NdeNGbJe0ouXItQ2u6NsfZgwDQYJKoZIhvcNAQELBQADggEBAKWOFCp9GLPfBbZv
+yYN7jsAIAMrDFxMkUk99932gb2iXjDaKEOPj3YFrKtIjnirggSogzVxx5BN4Nd7N
+5J+ji08VGXRVt3m/siHfdfEIt4kfle2qnE1nPtuQYkPakr7+y24BTpaVd6oBKN5h
+R4GJsglaZIAZhBWeTY8kf8uZdsZ0yTcymz1rHVYJO1DMteIzTB4nZ4yliN0/oJzm
+a5im87S5RioBOYuNT9Q9PTvarLE0jb0FN2jICu/Fk3QEpToZNtAzgApne2ikc/UO
+C8i8QjmQ+m6Rkuma62ejfWkWFoWI9D5/5BDAtJU20OhdqaGius0iAvHHHfAqZu2A
+y0eXUKQ=
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+MIIE0DCCA7igAwIBAgIBBzANBgkqhkiG9w0BAQsFADCBgzELMAkGA1UEBhMCVVMx
+EDAOBgNVBAgTB0FyaXpvbmExEzARBgNVBAcTClNjb3R0c2RhbGUxGjAYBgNVBAoT
+EUdvRGFkZHkuY29tLCBJbmMuMTEwLwYDVQQDEyhHbyBEYWRkeSBSb290IENlcnRp
+ZmljYXRlIEF1dGhvcml0eSAtIEcyMB4XDTExMDUwMzA3MDAwMFoXDTMxMDUwMzA3
+MDAwMFowgbQxCzAJBgNVBAYTAlVTMRAwDgYDVQQIEwdBcml6b25hMRMwEQYDVQQH
+EwpTY290dHNkYWxlMRowGAYDVQQKExFHb0RhZGR5LmNvbSwgSW5jLjEtMCsGA1UE
+CxMkaHR0cDovL2NlcnRzLmdvZGFkZHkuY29tL3JlcG9zaXRvcnkvMTMwMQYDVQQD
+EypHbyBEYWRkeSBTZWN1cmUgQ2VydGlmaWNhdGUgQXV0aG9yaXR5IC0gRzIwggEi
+MA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQC54MsQ1K92vdSTYuswZLiBCGzD
+BNliF44v/z5lz4/OYuY8UhzaFkVLVat4a2ODYpDOD2lsmcgaFItMzEUz6ojcnqOv
+K/6AYZ15V8TPLvQ/MDxdR/yaFrzDN5ZBUY4RS1T4KL7QjL7wMDge87Am+GZHY23e
+cSZHjzhHU9FGHbTj3ADqRay9vHHZqm8A29vNMDp5T19MR/gd71vCxJ1gO7GyQ5HY
+pDNO6rPWJ0+tJYqlxvTV0KaudAVkV4i1RFXULSo6Pvi4vekyCgKUZMQWOlDxSq7n
+eTOvDCAHf+jfBDnCaQJsY1L6d8EbyHSHyLmTGFBUNUtpTrw700kuH9zB0lL7AgMB
+AAGjggEaMIIBFjAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIBBjAdBgNV
+HQ4EFgQUQMK9J47MNIMwojPX+2yz8LQsgM4wHwYDVR0jBBgwFoAUOpqFBxBnKLbv
+9r0FQW4gwZTaD94wNAYIKwYBBQUHAQEEKDAmMCQGCCsGAQUFBzABhhhodHRwOi8v
+b2NzcC5nb2RhZGR5LmNvbS8wNQYDVR0fBC4wLDAqoCigJoYkaHR0cDovL2NybC5n
+b2RhZGR5LmNvbS9nZHJvb3QtZzIuY3JsMEYGA1UdIAQ/MD0wOwYEVR0gADAzMDEG
+CCsGAQUFBwIBFiVodHRwczovL2NlcnRzLmdvZGFkZHkuY29tL3JlcG9zaXRvcnkv
+MA0GCSqGSIb3DQEBCwUAA4IBAQAIfmyTEMg4uJapkEv/oV9PBO9sPpyIBslQj6Zz
+91cxG7685C/b+LrTW+C05+Z5Yg4MotdqY3MxtfWoSKQ7CC2iXZDXtHwlTxFWMMS2
+RJ17LJ3lXubvDGGqv+QqG+6EnriDfcFDzkSnE3ANkR/0yBOtg2DZ2HKocyQetawi
+DsoXiWJYRBuriSUBAA/NxBti21G00w9RKpv0vHP8ds42pM3Z2Czqrpv1KrKQ0U11
+GIo/ikGQI31bS/6kA1ibRrLDYGCD+H1QQc7CoZDDu+8CL9IVVO5EFdkKrqeKM+2x
+LXY2JtwE65/3YR8V3Idv7kaWKK2hJn0KCacuBKONvPi8BDAB
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+MIIDxTCCAq2gAwIBAgIBADANBgkqhkiG9w0BAQsFADCBgzELMAkGA1UEBhMCVVMx
+EDAOBgNVBAgTB0FyaXpvbmExEzARBgNVBAcTClNjb3R0c2RhbGUxGjAYBgNVBAoT
+EUdvRGFkZHkuY29tLCBJbmMuMTEwLwYDVQQDEyhHbyBEYWRkeSBSb290IENlcnRp
+ZmljYXRlIEF1dGhvcml0eSAtIEcyMB4XDTA5MDkwMTAwMDAwMFoXDTM3MTIzMTIz
+NTk1OVowgYMxCzAJBgNVBAYTAlVTMRAwDgYDVQQIEwdBcml6b25hMRMwEQYDVQQH
+EwpTY290dHNkYWxlMRowGAYDVQQKExFHb0RhZGR5LmNvbSwgSW5jLjExMC8GA1UE
+AxMoR28gRGFkZHkgUm9vdCBDZXJ0aWZpY2F0ZSBBdXRob3JpdHkgLSBHMjCCASIw
+DQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAL9xYgjx+lk09xvJGKP3gElY6SKD
+E6bFIEMBO4Tx5oVJnyfq9oQbTqC023CYxzIBsQU+B07u9PpPL1kwIuerGVZr4oAH
+/PMWdYA5UXvl+TW2dE6pjYIT5LY/qQOD+qK+ihVqf94Lw7YZFAXK6sOoBJQ7Rnwy
+DfMAZiLIjWltNowRGLfTshxgtDj6AozO091GB94KPutdfMh8+7ArU6SSYmlRJQVh
+GkSBjCypQ5Yj36w6gZoOKcUcqeldHraenjAKOc7xiID7S13MMuyFYkMlNAJWJwGR
+tDtwKj9useiciAF9n9T521NtYJ2/LOdYq7hfRvzOxBsDPAnrSTFcaUaz4EcCAwEA
+AaNCMEAwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwHQYDVR0OBBYE
+FDqahQcQZyi27/a9BUFuIMGU2g/eMA0GCSqGSIb3DQEBCwUAA4IBAQCZ21151fmX
+WWcDYfF+OwYxdS2hII5PZYe096acvNjpL9DbWu7PdIxztDhC2gV7+AJ1uP2lsdeu
+9tfeE8tTEH6KRtGX+rcuKxGrkLAngPnon1rpN5+r5N9ss4UXnT3ZJE95kTXWXwTr
+gIOrmgIttRD02JDHBHNA7XIloKmf7J6raBKZV8aPEjoJpL1E/QYVN8Gb5DKj7Tjo
+2GTzLH4U/ALqn83/B2gX2yKQOC16jdFU8WnjXzPKej17CuPKf1855eJ1usV2GDPO
+LPAvTK33sefOT6jEm0pUBsV/fdUID+Ic/n4XuKxe9tQWskMJDE32p2u0mYRlynqI
+4uJEvlz36hz1
+-----END CERTIFICATE-----
+Certificate Transparency:  SCT Google 'Argon2026h1' log (Embedded in certificate, Verified)  SCT DigiCert 'Wyvern2026h1' (Embedded in certificate, Verified)  SCT Cloudflare 'Nimbus2026' (Embedded in certificate, Verified)
+
+Turn on enhanced protection to get Chrome's highest level of security
+) 
+
+Other feedback: 
+
+Many of the scores (9/10) etc run over multiple lines, they should just be one line
+Remove View Bathroom Issues link  at the top, only works on mobile. 
+Add a repopulated link to share on Bluesky 
+Facebook link doesn’t work, says required a valid HREF. Either fix or remove. 
+Remove Visit Our Website link and section too. 
+
+Can you actually go ahead and use AI Analysis on the results prior to sending to the user so that semantically repetitive suggestions and action needed mitigations are consolidated? In the example you sent me, the same thing is just said in slightly different ways, but in reality it should be more succinct so the user is more likely to take action. These consolidations should be implemented in PDF attachment + email body itself. 
+Remove the hazard emoticons / emojis too, as they might be rendered weird on some browsers (and actually did not do so correctly for my iPhone)

@@ -5,6 +5,74 @@ import path from 'path';
 import { getAffiliateProductByType } from '@shared/affiliate-links';
 import { getRoomSafetyContext } from './sendgrid';
 
+// Function to consolidate similar hazards
+function consolidateHazards(hazards: any[]): any[] {
+  // Group hazards by similarity
+  const hazardGroups = new Map<string, any[]>();
+  
+  hazards.forEach(hazard => {
+    // Create a normalized lowercase version of the description for comparison
+    const normalizedDesc = hazard.description.toLowerCase().trim();
+    
+    // Check if we have a similar hazard already
+    let found = false;
+    for (const entry of Array.from(hazardGroups.entries())) {
+      const [key, group] = entry;
+      // Simple similarity check - if descriptions are 70% similar
+      if (isSimilarText(normalizedDesc, key)) {
+        group.push(hazard);
+        found = true;
+        break;
+      }
+    }
+    
+    if (!found) {
+      hazardGroups.set(normalizedDesc, [hazard]);
+    }
+  });
+  
+  // Create consolidated hazards from groups
+  return Array.from(hazardGroups.values()).map(group => {
+    // Use the first hazard as the base
+    const baseHazard = { ...group[0] };
+    
+    // If there's more than one hazard in the group, consolidate them
+    if (group.length > 1) {
+      // Average risk level
+      baseHazard.risk_level = Math.round(
+        group.reduce((sum: number, h: any) => sum + h.risk_level, 0) / group.length
+      );
+      
+      // Add a note about multiple occurrences if there's more than one
+      baseHazard.recommendation = `${baseHazard.recommendation} (Found in ${group.length} locations)`;
+    }
+    
+    return baseHazard;
+  });
+}
+
+// Function to check text similarity
+function isSimilarText(text1: string, text2: string): boolean {
+  // For simplicity, check if one contains the other or if they're very similar
+  if (text1.includes(text2) || text2.includes(text1)) {
+    return true;
+  }
+  
+  // Or check for significant word overlap
+  const words1 = text1.split(/\s+/);
+  const words2 = text2.split(/\s+/);
+  
+  // Count shared words
+  const sharedWords = words1.filter(word => 
+    words2.includes(word) && word.length > 3 // Only count significant words
+  ).length;
+  
+  // Calculate similarity ratio
+  const similarityRatio = sharedWords / Math.max(words1.length, words2.length);
+  
+  return similarityRatio > 0.5; // 50% similarity threshold
+}
+
 /**
  * Generates a PDF safety report based on the analyses
  * @param analyses The analyses to include in the report
@@ -45,7 +113,7 @@ export async function generateSafetyReportPdf(
       const stream = fs.createWriteStream(outputPath);
       doc.pipe(stream);
       
-      // Group the analyses by room type
+      // Group the analyses by room type and consolidate repetitive hazards
       const roomAnalysesMap = new Map<string, Analysis[]>();
       
       analyses.forEach(analysis => {
@@ -140,7 +208,7 @@ export async function generateSafetyReportPdf(
         doc.font('Helvetica-Bold')
            .fontSize(14)
            .fillColor('#ef4444')
-           .text(`⚠️ Top Priority: ${roomTypeFormatted}`, { underline: true });
+           .text(`Top Priority: ${roomTypeFormatted}`, { underline: true });
         
         doc.font('Helvetica')
            .fontSize(12)
@@ -156,8 +224,11 @@ export async function generateSafetyReportPdf(
         // Extract all hazards from all analyses for this room
         const allHazards = roomAnalyses.flatMap(analysis => analysis.hazards);
         
+        // Consolidate similar hazards
+        const consolidatedHazards = consolidateHazards(allHazards);
+        
         // Sort hazards by risk level (highest to lowest)
-        const sortedHazards = [...allHazards].sort((a, b) => b.risk_level - a.risk_level);
+        const sortedHazards = [...consolidatedHazards].sort((a, b) => b.risk_level - a.risk_level);
         
         // Calculate average risk level for this room
         const avgRiskLevel = Math.round(

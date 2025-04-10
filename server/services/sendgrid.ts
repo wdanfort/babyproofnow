@@ -84,9 +84,9 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
       // Format hazards
       const hazardsHtml = (analysis.hazards as any[]).map((hazard) => `
         <div style="margin-bottom: 15px;">
-          <p style="margin: 0; color: #333; font-weight: 500;">⚠️ ${hazard.description}</p>
+          <p style="margin: 0; color: #333; font-weight: 500;">${hazard.description}</p>
           <p style="margin: 5px 0 0 20px; color: #666;">
-            <strong>Risk Level:</strong> <span style="color: ${hazard.risk_level >= 7 ? 'red' : (hazard.risk_level >= 4 ? 'orange' : 'green')};">${hazard.risk_level}/10</span>
+            <strong>Risk Level:</strong> <span style="color: ${hazard.risk_level >= 7 ? 'red' : (hazard.risk_level >= 4 ? 'orange' : 'green')}; white-space: nowrap;">${hazard.risk_level}/10</span>
           </p>
           <p style="margin: 5px 0 0 20px; color: #666;">
             <strong>Recommendation:</strong> ${hazard.recommendation}
@@ -155,8 +155,8 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
         return `
         <div style="margin-bottom: 18px; border: 1px solid ${hazard.risk_level >= 7 ? '#fecaca' : (hazard.risk_level >= 4 ? '#fed7aa' : '#bbf7d0')}; border-radius: 6px; overflow: hidden; background-color: white;">
           <div style="background-color: ${hazard.risk_level >= 7 ? '#fee2e2' : (hazard.risk_level >= 4 ? '#ffedd5' : '#dcfce7')}; padding: 10px 12px; border-bottom: 1px solid ${hazard.risk_level >= 7 ? '#fecaca' : (hazard.risk_level >= 4 ? '#fed7aa' : '#bbf7d0')}; display: flex; justify-content: space-between; align-items: center;">
-            <p style="margin: 0; color: #333; font-weight: 600; font-size: 14px;">⚠️ ${hazard.description}</p>
-            <span style="font-size: 15px; font-weight: bold; color: ${hazard.risk_level >= 7 ? '#ef4444' : (hazard.risk_level >= 4 ? '#f97316' : '#22c55e')};">${hazard.risk_level}/10</span>
+            <p style="margin: 0; color: #333; font-weight: 600; font-size: 14px;">${hazard.description}</p>
+            <span style="font-size: 15px; font-weight: bold; color: ${hazard.risk_level >= 7 ? '#ef4444' : (hazard.risk_level >= 4 ? '#f97316' : '#22c55e')}; white-space: nowrap;">${hazard.risk_level}/10</span>
           </div>
           <div style="padding: 12px;">
             <div style="display: block; margin-bottom: 10px;">
@@ -351,14 +351,11 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
                 
                 return `
                 <div class="top-fix" style="background-color: #fef2f2; margin: 20px 0 25px;">
-                  <h3 style="margin-top: 0; font-size: 16px; color: #ef4444;">⚠️ Top Priority: ${roomTypeFormatted}</h3>
+                  <h3 style="margin-top: 0; font-size: 16px; color: #ef4444;">Top Priority: ${roomTypeFormatted}</h3>
                   <p style="font-size: 14px; margin-bottom: 15px;">
                     This room has our highest safety concerns with a risk level of <strong>${highestRiskRoom.avgRiskLevel}/10</strong>. 
-                    We recommend addressing these issues first.
+                    We recommend addressing these issues first. Check the ${roomTypeFormatted} section below.
                   </p>
-                  <div style="text-align: center;">
-                    <a href="#${highestRiskRoom.roomType}" class="action-button" style="color: #ffffff;">View ${roomTypeFormatted} Issues</a>
-                  </div>
                 </div>`;
               }
               
@@ -598,15 +595,10 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
               <div style="margin: 15px 0; border-top: 1px dashed #fed7aa; padding-top: 15px;">
                 <p style="margin-bottom: 10px; font-weight: 500; font-size: 14px;">Share This Report:</p>
                 <div style="display: flex; justify-content: center; gap: 8px;">
-                  <a href="https://www.facebook.com/sharer/sharer.php?u=https://babyproofnow.com&quote=I%20just%20completed%20my%20BabyProofNow%20assessment%20-%20get%20yours%20here!" target="_blank" class="share-button">Facebook</a>
-                  <a href="https://twitter.com/intent/tweet?text=I%20just%20completed%20my%20BabyProofNow%20assessment%20-%20get%20yours%20here!%20https://babyproofnow.com" target="_blank" class="share-button">Twitter</a>
-                  <a href="mailto:?subject=BabyProofNow%20Safety%20Report&body=I%20just%20completed%20my%20BabyProofNow%20assessment%20and%20thought%20you%20might%20find%20it%20useful.%20Get%20yours%20here:%20https://babyproofnow.com" target="_blank" class="share-button">Email</a>
+                  <a href="mailto:?subject=BabyProofNow%20Safety%20Report&body=I%20just%20completed%20my%20BabyProofNow%20assessment%20and%20thought%20you%20might%20find%20it%20useful.%20Get%20yours%20here:" target="_blank" class="share-button">Email to a Friend</a>
+                  <a href="https://bsky.app/intent/compose?text=I%20just%20completed%20my%20BabyProofNow%20assessment%20and%20identified%20key%20safety%20hazards%20in%20my%20home.%20Highly%20recommended%20for%20parents!" target="_blank" class="share-button">Bluesky</a>
                 </div>
               </div>
-              
-              <p style="margin-top: 15px; font-size: 14px;">
-                <a href="https://www.babyproofnow.com" style="color: #f97316; font-weight: bold; text-decoration: none;">Visit our website</a> for more safety resources, products, and professional consultation options.
-              </p>
             </div>
             
             <div class="footer" style="margin-top: 25px; text-align: center; font-size: 12px; color: #666; border-top: 1px solid #fed7aa; padding-top: 15px;">
