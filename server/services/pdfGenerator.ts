@@ -131,17 +131,17 @@ export async function generateSafetyReportPdf(
            .fillColor('#333');
            
         if (childInfo.childAge) {
-          doc.text(`Child's Age: ${childInfo.childAge}`, leftColumnX, doc.y);
+          doc.text(`Child's Age: ${childInfo.childAge}`, { continued: false });
           doc.moveDown(0.3);
         }
         
         if (childInfo.developmentStage) {
-          doc.text(`Development Stage: ${childInfo.developmentStage}`, leftColumnX, doc.y);
+          doc.text(`Development Stage: ${childInfo.developmentStage}`, { continued: false });
           doc.moveDown(0.3);
         }
         
         if (childInfo.homeType) {
-          doc.text(`Home Type: ${childInfo.homeType}`, leftColumnX, doc.y);
+          doc.text(`Home Type: ${childInfo.homeType}`, { continued: false });
           doc.moveDown(0.3);
         }
         
@@ -226,9 +226,12 @@ export async function generateSafetyReportPdf(
            .fontSize(16)
            .fillColor('#333')
            .text(roomTypeFormatted)
-           .fontSize(11)
+           .moveDown(0.2);
+           
+        // Room risk level on its own line
+        doc.fontSize(12)
            .fillColor('#666')
-           .text(`Risk Level: ${avgRiskLevel}/10`, { align: 'right' })
+           .text(`Risk Level: ${avgRiskLevel}/10`)
            .moveDown(0.3);
         
         // Why Safety Matters
