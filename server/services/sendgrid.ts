@@ -75,7 +75,7 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
     console.log('Generating PDF report...');
     let pdfPath: string | null = null;
     try {
-      pdfPath = await generateSafetyReportPdf(analyses, firstName, lastName);
+      pdfPath = await generateSafetyReportPdf(analyses, firstName, lastName, childInfo);
       console.log(`PDF report generated successfully at: ${pdfPath}`);
     } catch (pdfError) {
       console.error('Failed to generate PDF report:', pdfError);
@@ -334,6 +334,22 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
                     <p style="margin: 0 0 8px 0; font-size: 14px;">
                       <strong>Photos Processed:</strong> ${analyses.length}
                     </p>
+                    
+                    ${childInfo && (childInfo.childAge || childInfo.developmentStage || childInfo.homeType) ? `
+                    <div style="margin-top: 12px; border-top: 1px solid #e5e7eb; padding-top: 12px;">
+                      <p style="margin: 0 0 5px 0; font-weight: bold; font-size: 14px;">Child Information:</p>
+                      ${childInfo.childAge ? `<p style="margin: 0 0 5px 0; font-size: 14px;"><strong>Child's Age:</strong> ${childInfo.childAge}</p>` : ''}
+                      ${childInfo.developmentStage ? `<p style="margin: 0 0 5px 0; font-size: 14px;"><strong>Development Stage:</strong> ${childInfo.developmentStage}</p>` : ''}
+                      ${childInfo.homeType ? `<p style="margin: 0 0 5px 0; font-size: 14px;"><strong>Home Type:</strong> ${childInfo.homeType}</p>` : ''}
+                    </div>
+                    ` : ''}
+                    
+                    <div style="margin-top: 12px; border-top: 1px solid #e5e7eb; padding-top: 12px;">
+                      <p style="margin: 0 0 5px 0; font-weight: bold; font-size: 14px;">Next Steps:</p>
+                      <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                        As your child grows and develops new abilities, their safety needs will change. We recommend re-running this analysis in 3-6 months to get updated safety recommendations tailored to your child's development stage.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>`;
