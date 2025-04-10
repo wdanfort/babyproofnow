@@ -117,7 +117,7 @@ const Upload: React.FC<UploadProps> = ({
             
             <div className="border border-blue-200 rounded-lg p-4 mb-6">
               <h3 className="font-medium text-gray-900 mb-3">Child Information <span className="text-sm font-normal text-gray-500">(optional)</span></h3>
-              <p className="text-sm text-gray-600 mb-3">This helps us provide more personalized recommendations for your child's specific needs.</p>
+              <p className="text-sm text-gray-600 mb-3">Filling this out helps tailor recommendations to your baby's age and stage, creating a more personalized safety plan for your home.</p>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
@@ -148,11 +148,9 @@ const Upload: React.FC<UploadProps> = ({
                     className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
                   >
                     <option value="">Select stage</option>
-                    <option value="rolling">Rolling</option>
+                    <option value="pre-crawling">Pre-Crawling</option>
                     <option value="crawling">Crawling</option>
                     <option value="walking">Walking</option>
-                    <option value="climbing">Climbing</option>
-                    <option value="running">Running</option>
                   </select>
                 </div>
                 

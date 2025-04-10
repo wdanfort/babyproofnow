@@ -155,6 +155,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
 
   return (
     <div>
+      <div className="mb-2">
+        <p className="text-sm font-medium text-blue-600 mb-1">Recommendation: Upload 3-5 photos for a comprehensive safety analysis</p>
+        <p className="text-xs text-gray-600 mb-2">Parents typically uncover 5+ hidden hazards in their first report!</p>
+      </div>
+      
       <div
         {...getRootProps()}
         className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors cursor-pointer hover:border-primary ${
@@ -172,7 +177,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
       </div>
       
       {/* Analyze button moved up, appears right after the upload section */}
-      <div className="flex justify-center mt-5">
+      <div className="flex flex-col items-center mt-5">
         <Button 
           onClick={uploadImages} 
           disabled={isUploading || images.length === 0} 
@@ -186,18 +191,27 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
             </>
           ) : (
             <>
-              Analyze Photos
+              Scan My Photos for Safety Risks
               <Upload className="ml-2 h-4 w-4" />
             </>
           )}
         </Button>
+        <p className="text-xs text-gray-600 mt-2 text-center max-w-md">
+          We'll identify hazards and recommend solutions personalized to your space.
+        </p>
       </div>
 
       {images.length > 0 && (
-        <div className="mt-8">
-          <h3 className="text-lg font-medium text-gray-900 mb-3">
-            Uploaded Photos
+        <div className="mt-8 border-t pt-6">
+          <h3 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
+            <span className="bg-blue-100 text-blue-800 text-sm py-1 px-2 rounded mr-2">Step 2</span>
+            Spaces Queued for Safety Review
           </h3>
+          {images.length === 1 && (
+            <p className="text-sm text-blue-600 mb-4 p-2 bg-blue-50 rounded-md">
+              Want a more complete report? Add more photos of the rest of your space!
+            </p>
+          )}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             {images.map((image) => (
               <div

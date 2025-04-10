@@ -1,0 +1,44 @@
+🔄 Flow & Usability
+Add helper text near the upload section to clarify that users should upload multiple photos (3–5) at once for a more complete analysis.
+
+Consider adding a photo progress checklist (e.g. “✅ Kitchen • ⬜ Nursery • ⬜ Bathroom”) to encourage full-home uploads.
+
+Add a prompt after the first image is uploaded: “Want a more complete report? Add photos of your nursery, kitchen, or stairs too.”
+
+Visually elevate the uploaded photos section so it doesn’t feel hidden or secondary. Consider a more prominent header like “Photos Queued for Safety Review.”
+
+Allow users to tag rooms or select room type per photo (optional dropdown), especially if image classification confidence is low.
+
+🧭 Navigation & Clarity
+Change the CTA from “Analyze Photos” to something more actionable and emotionally engaging, such as:
+
+“Scan My Photos for Safety Risks”
+
+“Generate My Babyproofing Report”
+
+Add a microcopy line under the CTA like: “We’ll identify hazards and recommend solutions personalized to your space.”
+
+Add a step indicator like: “Step 1 of 3 – Upload photos” to show this is just the start of a short, guided flow.
+
+📱 UI & Microcopy
+Update section title: “Upload Photos to Begin” → “Step 1: Upload Your Room Photos.”
+
+Clarify benefit of optional child info by adding a line like: “Filling this out helps tailor recommendations to your baby’s age and stage.”
+
+Add contextual examples under the child info section, e.g., “Age 6–12 months (Crawling)” or “Stage: Rolling (risk of falls, tipping hazards).”
+
+Use icons or emoji to make age/stage selection feel more human and welcoming (👶➡️🚶).
+
+📊 Motivation & Conversion
+Add social proof near the upload area: “Parents typically uncover 5+ hidden hazards in their first report.”
+
+Add a preview button or modal for “See a sample report” to reduce friction for first-time users.
+
+Include an optional upsell or CTA like: “Want help fixing these hazards? We’ll send a shoppable checklist.”
+
+🧪 Stretch Features (Optional)
+Support re-uploading updated photos after hazards are addressed to show progress (e.g. “Check if you fixed it!” loop).
+
+Enable reminders to analyze additional rooms later if only one or two are uploaded at first.
+
+Consider adding a light gamification element, e.g., “You’ve made your living room 80% safer!”
