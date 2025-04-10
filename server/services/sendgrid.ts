@@ -280,7 +280,7 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
           <body>
             <div class="header">
               <div class="logo">BabyProofNow</div>
-              <p>AI-Powered Babyproofing Assistant</p>
+              <p>AI-Powered Babyproofing Consultant</p>
             </div>
             
             <h1 style="text-align: center; margin-bottom: 15px; color: #f97316;">Your Baby Safety Report</h1>
@@ -630,10 +630,10 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
               
               <div style="margin: 15px 0; border-top: 1px dashed #fed7aa; padding-top: 15px;">
                 <p style="margin-bottom: 10px; font-weight: 500; font-size: 14px;">Share This Report:</p>
-                <div style="display: flex; justify-content: center; gap: 8px;">
-                  <a href="mailto:?subject=BabyProofNow%20Safety%20Report&body=I%20just%20completed%20my%20BabyProofNow%20assessment%20and%20thought%20you%20might%20find%20it%20useful.%20Get%20yours%20at%20https://babyproofnow.com" target="_blank" class="share-button">Email to a Friend</a>
-                  <a href="https://bsky.app/intent/compose?text=I%20just%20completed%20my%20BabyProofNow%20assessment%20and%20identified%20key%20safety%20hazards%20in%20my%20home.%20Get%20yours%20at%20https://babyproofnow.com%20Highly%20recommended%20for%20parents!" target="_blank" class="share-button">Bluesky</a>
-                  <a href="https://twitter.com/intent/tweet?text=I%20just%20completed%20my%20BabyProofNow%20safety%20assessment%20and%20identified%20key%20hazards%20in%20my%20home.%20Get%20yours%20at%20https://babyproofnow.com%20Highly%20recommended%20for%20parents!" target="_blank" class="share-button">X (Twitter)</a>
+                <div style="text-align: center; margin: 0 auto;">
+                  <a href="mailto:?subject=BabyProofNow%20Safety%20Report&body=I%20just%20completed%20my%20BabyProofNow%20assessment%20and%20thought%20you%20might%20find%20it%20useful.%20Get%20yours%20at%20https://babyproofnow.com" target="_blank" class="share-button" style="display: inline-block; margin: 5px; width: 120px; text-align: center;">Email to a Friend</a>
+                  <a href="https://bsky.app/intent/compose?text=I%20just%20completed%20my%20BabyProofNow%20assessment%20and%20identified%20key%20safety%20hazards%20in%20my%20home.%20Get%20yours%20at%20https://babyproofnow.com%20Highly%20recommended%20for%20parents!" target="_blank" class="share-button" style="display: inline-block; margin: 5px; width: 120px; text-align: center;">Bluesky</a>
+                  <a href="https://twitter.com/intent/tweet?text=I%20just%20completed%20my%20BabyProofNow%20safety%20assessment%20and%20identified%20key%20hazards%20in%20my%20home.%20Get%20yours%20at%20https://babyproofnow.com%20Highly%20recommended%20for%20parents!" target="_blank" class="share-button" style="display: inline-block; margin: 5px; width: 120px; text-align: center;">X (Twitter)</a>
                 </div>
               </div>
             </div>
