@@ -610,8 +610,9 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
               <div style="margin: 15px 0; border-top: 1px dashed #fed7aa; padding-top: 15px;">
                 <p style="margin-bottom: 10px; font-weight: 500; font-size: 14px;">Share This Report:</p>
                 <div style="display: flex; justify-content: center; gap: 8px;">
-                  <a href="mailto:?subject=BabyProofNow%20Safety%20Report&body=I%20just%20completed%20my%20BabyProofNow%20assessment%20and%20thought%20you%20might%20find%20it%20useful.%20Get%20yours%20here:" target="_blank" class="share-button">Email to a Friend</a>
-                  <a href="https://bsky.app/intent/compose?text=I%20just%20completed%20my%20BabyProofNow%20assessment%20and%20identified%20key%20safety%20hazards%20in%20my%20home.%20Highly%20recommended%20for%20parents!" target="_blank" class="share-button">Bluesky</a>
+                  <a href="mailto:?subject=BabyProofNow%20Safety%20Report&body=I%20just%20completed%20my%20BabyProofNow%20assessment%20and%20thought%20you%20might%20find%20it%20useful.%20Get%20yours%20at%20https://babyproofnow.com" target="_blank" class="share-button">Email to a Friend</a>
+                  <a href="https://bsky.app/intent/compose?text=I%20just%20completed%20my%20BabyProofNow%20assessment%20and%20identified%20key%20safety%20hazards%20in%20my%20home.%20Get%20yours%20at%20https://babyproofnow.com%20Highly%20recommended%20for%20parents!" target="_blank" class="share-button">Bluesky</a>
+                  <a href="https://twitter.com/intent/tweet?text=I%20just%20completed%20my%20BabyProofNow%20safety%20assessment%20and%20identified%20key%20hazards%20in%20my%20home.%20Get%20yours%20at%20https://babyproofnow.com%20Highly%20recommended%20for%20parents!" target="_blank" class="share-button">X (Twitter)</a>
                 </div>
               </div>
             </div>
@@ -619,6 +620,7 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
             <div class="footer" style="margin-top: 25px; text-align: center; font-size: 12px; color: #666; border-top: 1px solid #fed7aa; padding-top: 15px;">
               <p style="margin-bottom: 10px; font-size: 12px; line-height: 1.5;">This report is provided as a guide and does not substitute for professional safety consultation. Always use your judgment and consult pediatric safety experts for your specific situation.</p>
               <p style="margin-bottom: 12px; font-size: 12px;">© ${new Date().getFullYear()} BabyProofNow. All rights reserved.</p>
+              <p style="margin-bottom: 12px; font-size: 12px;"><a href="https://babyproofnow.com" style="color: #f97316; text-decoration: underline; font-weight: 500;" rel="notrack">Visit us at babyproofnow.com</a></p>
               <p>
                 <a href="#" style="color: #f97316; text-decoration: none; margin: 0 10px; font-size: 12px; font-weight: 500;">Terms</a> | 
                 <a href="#" style="color: #f97316; text-decoration: none; margin: 0 10px; font-size: 12px; font-weight: 500;">Privacy</a> | 

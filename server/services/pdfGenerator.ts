@@ -18,7 +18,12 @@ import { consolidateHazards } from './hazardUtils';
 export async function generateSafetyReportPdf(
   analyses: Analysis[],
   firstName?: string,
-  lastName?: string
+  lastName?: string,
+  childInfo?: {
+    childAge?: string | null;
+    developmentStage?: string | null;
+    homeType?: string | null;
+  }
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     try {
@@ -100,14 +105,63 @@ export async function generateSafetyReportPdf(
          .text('Your Safety Snapshot')
          .moveDown(0.5);
       
+      // Create a table-like layout with consistent alignment
+      const leftColumnX = doc.x;
+      const rightColumnX = doc.page.width - doc.page.margins.right - 150;
+      
       doc.font('Helvetica')
          .fontSize(12)
+         .fillColor('#333');
+      
+      // First row: Safety Status and Risk Level
+      doc.text(`Safety Status: ${safetyStatus}`, leftColumnX, doc.y, { width: 200 });
+      doc.text(`Risk Level: ${overallScore}/10`, rightColumnX, doc.y - doc.currentLineHeight());
+      doc.moveDown(0.5);
+      
+      // Second row: Rooms and Photos
+      doc.text(`Rooms Analyzed: ${roomAnalysesMap.size}`, leftColumnX, doc.y, { width: 200 });
+      doc.text(`Photos Processed: ${analyses.length}`, rightColumnX, doc.y - doc.currentLineHeight());
+      doc.moveDown(1);
+      
+      // Add child information if available
+      if (childInfo && (childInfo.childAge || childInfo.developmentStage || childInfo.homeType)) {
+        doc.font('Helvetica-Bold')
+           .fillColor('#f97316')
+           .text('Child Information:')
+           .moveDown(0.3);
+           
+        doc.font('Helvetica')
+           .fillColor('#333');
+           
+        if (childInfo.childAge) {
+          doc.text(`Child's Age: ${childInfo.childAge}`, leftColumnX, doc.y);
+          doc.moveDown(0.3);
+        }
+        
+        if (childInfo.developmentStage) {
+          doc.text(`Development Stage: ${childInfo.developmentStage}`, leftColumnX, doc.y);
+          doc.moveDown(0.3);
+        }
+        
+        if (childInfo.homeType) {
+          doc.text(`Home Type: ${childInfo.homeType}`, leftColumnX, doc.y);
+          doc.moveDown(0.3);
+        }
+        
+        doc.moveDown(0.7);
+      }
+      
+      // Add follow-up reminder
+      doc.font('Helvetica-Bold')
+         .fillColor('#f97316')
+         .text('Next Steps:')
+         .moveDown(0.3);
+         
+      doc.font('Helvetica')
          .fillColor('#333')
-         .text(`Safety Status: ${safetyStatus}`, { continued: true })
-         .text(`Risk Level: ${overallScore}/10`, { align: 'right' })
-         .text(`Rooms Analyzed: ${roomAnalysesMap.size}`, { continued: true })
-         .text(`Photos Processed: ${analyses.length}`, { align: 'right' })
-         .moveDown(1.5);
+         .text('As your child grows and develops new abilities, their safety needs will change. We recommend re-running this analysis in 3-6 months to get updated safety recommendations tailored to your child\'s development stage.', { width: 500 });
+         
+      doc.moveDown(1.5);
       
       // Add room-by-room action plan header
       doc.font('Helvetica-Bold')
@@ -335,7 +389,17 @@ export async function generateSafetyReportPdf(
          .moveDown(0.5);
       
       doc.fontSize(10)
-         .text(`© ${new Date().getFullYear()} BabyProofNow. All rights reserved.`, { align: 'center' });
+         .text(`© ${new Date().getFullYear()} BabyProofNow. All rights reserved.`, { align: 'center' })
+         .moveDown(0.5);
+         
+      // Add website link
+      doc.fontSize(10)
+         .fillColor('#0000FF')
+         .text('Visit us at: babyproofnow.com', { 
+           align: 'center',
+           underline: true,
+           link: 'https://babyproofnow.com'
+         });
       
       // Finalize the PDF
       doc.end();
