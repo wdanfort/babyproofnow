@@ -313,17 +313,17 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
                   <h3 style="margin: 0; color: #4b5563;">Your Safety Snapshot</h3>
                 </div>
                 <div class="card-body" style="padding: 15px; background-color: white;">
-                  <div style="display: flex; justify-content: space-between; margin-bottom: 15px; align-items: center;">
-                    <div>
+                  <div style="margin-bottom: 15px;">
+                    <div style="margin-bottom: 12px;">
                       <p style="margin: 0 0 3px 0; font-weight: bold;">Safety Status:</p>
                       <p style="margin: 0; font-size: 18px; color: ${safetyColor};">${safetyStatus}</p>
                       <p style="margin: 5px 0 0 0; font-size: 14px;">${safetyMessage}</p>
                     </div>
-                    <div style="text-align: center;">
-                      <div style="font-size: 36px; font-weight: bold; line-height: 1; color: ${safetyColor};">
+                    <div style="border-top: 1px solid #e5e7eb; padding-top: 10px;">
+                      <p style="margin: 0; font-weight: bold;">Risk Level:</p>
+                      <p style="margin: 0; font-size: 24px; font-weight: bold; color: ${safetyColor}; line-height: 1.2;">
                         ${overallScore}/10
-                      </div>
-                      <div style="font-size: 12px; color: #666;">risk level</div>
+                      </p>
                     </div>
                   </div>
                   
@@ -354,50 +354,6 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
                 </div>
               </div>`;
             })()}
-            
-            <h2 style="color: #f97316; margin-top: 30px; border-bottom: 2px solid #f97316; padding-bottom: 8px;">Room-by-Room Action Plan</h2>
-            
-            ${(() => {
-              // Find the highest risk room
-              let highestRiskRoom = { roomType: '', avgRiskLevel: 0 };
-              
-              // Go through analyses grouped by room type to find the highest risk
-              Array.from(roomAnalysesMap.entries()).forEach(([roomType, roomAnalyses]) => {
-                const allHazards = roomAnalyses.flatMap(analysis => analysis.hazards);
-                if (allHazards.length > 0) {
-                  const avgRiskLevel = Math.round(
-                    allHazards.reduce((sum: any, h: any) => sum + h.risk_level, 0) / allHazards.length
-                  );
-                  
-                  if (avgRiskLevel > highestRiskRoom.avgRiskLevel) {
-                    highestRiskRoom = {
-                      roomType, 
-                      avgRiskLevel
-                    };
-                  }
-                }
-              });
-              
-              // Only show top hazards section if we have a highest risk room
-              if (highestRiskRoom.roomType) {
-                const roomTypeFormatted = highestRiskRoom.roomType.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
-                
-                return `
-                <div class="top-fix" style="background-color: #fef2f2; margin: 20px 0 25px;">
-                  <h3 style="margin-top: 0; font-size: 16px; color: #ef4444;">Top Priority: ${roomTypeFormatted}</h3>
-                  <p style="font-size: 14px; margin-bottom: 15px;">
-                    This room has our highest safety concerns with a risk level of <strong>${highestRiskRoom.avgRiskLevel}/10</strong>. 
-                    We recommend addressing these issues first. Check the ${roomTypeFormatted} section below.
-                  </p>
-                </div>`;
-              }
-              
-              return '';
-            })()}
-            
-            <div style="margin: 20px 0;">
-              ${roomsHtml}
-            </div>
             
             <h2 style="color: #f97316; margin-top: 30px; border-bottom: 2px solid #f97316; padding-bottom: 8px;">Recommended Safety Products</h2>
             
@@ -481,6 +437,50 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
               <p style="margin-top: 15px; font-size: 12px; color: #666; font-style: italic; text-align: center;">
                 As an Amazon Associate I earn from qualifying purchases
               </p>
+            </div>
+
+            <h2 style="color: #f97316; margin-top: 30px; border-bottom: 2px solid #f97316; padding-bottom: 8px;">Room-by-Room Action Plan</h2>
+            
+            ${(() => {
+              // Find the highest risk room
+              let highestRiskRoom = { roomType: '', avgRiskLevel: 0 };
+              
+              // Go through analyses grouped by room type to find the highest risk
+              Array.from(roomAnalysesMap.entries()).forEach(([roomType, roomAnalyses]) => {
+                const allHazards = roomAnalyses.flatMap(analysis => analysis.hazards);
+                if (allHazards.length > 0) {
+                  const avgRiskLevel = Math.round(
+                    allHazards.reduce((sum: any, h: any) => sum + h.risk_level, 0) / allHazards.length
+                  );
+                  
+                  if (avgRiskLevel > highestRiskRoom.avgRiskLevel) {
+                    highestRiskRoom = {
+                      roomType, 
+                      avgRiskLevel
+                    };
+                  }
+                }
+              });
+              
+              // Only show top hazards section if we have a highest risk room
+              if (highestRiskRoom.roomType) {
+                const roomTypeFormatted = highestRiskRoom.roomType.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+                
+                return `
+                <div class="top-fix" style="background-color: #fef2f2; margin: 20px 0 25px;">
+                  <h3 style="margin-top: 0; font-size: 16px; color: #ef4444;">Top Priority: ${roomTypeFormatted}</h3>
+                  <p style="font-size: 14px; margin-bottom: 15px;">
+                    This room has our highest safety concerns with a risk level of <strong>${highestRiskRoom.avgRiskLevel}/10</strong>. 
+                    We recommend addressing these issues first. Check the ${roomTypeFormatted} section below.
+                  </p>
+                </div>`;
+              }
+              
+              return '';
+            })()}
+            
+            <div style="margin: 20px 0;">
+              ${roomsHtml}
             </div>
             
             <h2 style="color: #f97316; margin-top: 30px; border-bottom: 2px solid #f97316; padding-bottom: 8px;">Your Custom Safety Checklist</h2>
