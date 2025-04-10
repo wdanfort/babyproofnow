@@ -160,7 +160,83 @@ export async function generateSafetyReportPdf(
          
       doc.moveDown(1.5);
       
-      // Add room-by-room action plan header
+      // Add recommended safety products section first
+      doc.font('Helvetica-Bold')
+         .fontSize(16)
+         .fillColor('#f97316')
+         .text('Recommended Safety Products')
+         .moveDown(0.5);
+      
+      // Extract unique affiliate products
+      const productMap = new Map();
+      
+      analyses.forEach(analysis => {
+        const hazards = analysis.hazards || [];
+        hazards.forEach(hazard => {
+          if (hazard.affiliate_product) {
+            const { type } = hazard.affiliate_product;
+            if (productMap.has(type)) {
+              productMap.get(type).count += 1;
+            } else {
+              productMap.set(type, { 
+                product: hazard.affiliate_product, 
+                count: 1 
+              });
+            }
+          }
+        });
+      });
+      
+      // If no products were recommended, add some basic ones
+      if (productMap.size === 0) {
+        const safeGeneralProducts = [
+          "outlet_cover", "magnetic_cabinet_latch", "corner_protector"
+        ];
+        
+        safeGeneralProducts.forEach(type => {
+          const product = getAffiliateProductByType(type);
+          if (product) {
+            productMap.set(type, { product, count: 1 });
+          }
+        });
+      }
+      
+      // Add products to PDF
+      Array.from(productMap.values()).forEach(({ product, count }) => {
+        // Draw checkbox
+        doc.rect(doc.x, doc.y, 12, 12)
+           .stroke();
+        
+        // Move text to the right of the checkbox
+        doc.font('Helvetica-Bold')
+           .fillColor('#f97316')
+           .text(product.description, { indent: 18 });
+        
+        if (count > 1) {
+          doc.font('Helvetica')
+             .fillColor('#666')
+             .text(`Recommended in ${count} locations`, { indent: 18 });
+        }
+        
+        // Add clickable link to Amazon
+        doc.font('Helvetica')
+           .fillColor('#0000FF')
+           .text(`Buy on Amazon: ${product.link}`, { 
+             indent: 18, 
+             underline: true,
+             link: product.link
+           })
+           .moveDown(0.8);
+      });
+      
+      doc.fontSize(9)
+         .fillColor('#666')
+         .font('Helvetica-Oblique')
+         .text('As an Amazon Associate I earn from qualifying purchases', { align: 'center' })
+         .moveDown(1.5);
+      
+      // Add room-by-room action plan header (now after the products section)
+      doc.addPage();
       doc.font('Helvetica-Bold')
          .fontSize(16)
          .fillColor('#f97316')
@@ -304,17 +380,6 @@ export async function generateSafetyReportPdf(
         
         doc.moveDown(1);
       });
-      
-      // Add recommended safety products section
-      doc.addPage();
-      doc.font('Helvetica-Bold')
-         .fontSize(16)
-         .fillColor('#f97316')
-         .text('Recommended Safety Products')
-         .moveDown(0.5);
-      
-      // Extract unique affiliate products
-      const productMap = new Map();
       
       analyses.forEach(analysis => {
         const hazards = analysis.hazards || [];
