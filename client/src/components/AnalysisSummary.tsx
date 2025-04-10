@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertTriangle, Check, Dumbbell, Home, ShoppingBag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +18,7 @@ interface TopHazard {
   roomType?: string; // Added to associate hazard with room type
   roomId?: number;   // Added to uniquely identify the room analysis
   affiliate_product?: AffiliateProduct; // Added for affiliate product links
+  count?: number;    // Used for consolidated hazards to show occurrence count
 }
 
 interface ChildInformation {
@@ -33,6 +34,124 @@ interface AnalysisSummaryProps {
   topRecommendations: string[];
   childInfo: ChildInformation | null;
   isLoading: boolean;
+}
+
+// Function to consolidate similar hazards, inspired by server/services/hazardUtils.ts
+const consolidateHazards = (hazards: TopHazard[]): TopHazard[] => {
+  // Major categories for common household hazards
+  const categories = {
+    "bathtub": ["bathtub", "drowning", "water"],
+    "toilet": ["toilet"],
+    "cabinet": ["cabinet", "storage", "chemical", "cleaning"],
+    "outlet": ["outlet", "electrical"],
+    "corner": ["corner", "sharp", "edge"],
+    "furniture": ["furniture", "tip", "table", "anchor"],
+    "gate": ["gate", "stair", "stairs"]
+  };
+
+  // Group hazards by category
+  const categoryGroups: {[key: string]: TopHazard[]} = {};
+
+  // First pass - assign hazards to categories
+  hazards.forEach(hazard => {
+    let assigned = false;
+    const desc = hazard.description.toLowerCase();
+    
+    for (const [category, keywords] of Object.entries(categories)) {
+      if (keywords.some(keyword => desc.includes(keyword))) {
+        if (!categoryGroups[category]) {
+          categoryGroups[category] = [];
+        }
+        categoryGroups[category].push(hazard);
+        assigned = true;
+        break;
+      }
+    }
+    
+    // If it doesn't fit into a predefined category, create a unique category based on words
+    if (!assigned) {
+      // Create a simplified key from the description
+      const key = desc.split(' ').slice(0, 3).join('_');
+      if (!categoryGroups[key]) {
+        categoryGroups[key] = [];
+      }
+      categoryGroups[key].push(hazard);
+    }
+  });
+
+  // Create consolidated hazards from groups
+  const consolidated: TopHazard[] = [];
+
+  for (const [category, group] of Object.entries(categoryGroups)) {
+    if (group.length === 0) continue;
+    
+    // Sort the group by risk level (highest first)
+    const sortedGroup = [...group].sort((a, b) => b.risk_level - a.risk_level);
+    
+    // Use the highest risk hazard as the base
+    const baseHazard = { ...sortedGroup[0] };
+    
+    // If there's more than one hazard in the group, consolidate them
+    if (group.length > 1) {
+      // Set the description to a more generic one if it's a common category
+      if (category === "bathtub") {
+        baseHazard.description = "Bathtub and water safety hazards";
+      } else if (category === "toilet") {
+        baseHazard.description = "Toilet access and safety concerns";
+      } else if (category === "cabinet") {
+        baseHazard.description = "Unsecured cabinets with potential hazardous contents";
+      } else if (category === "outlet") {
+        baseHazard.description = "Exposed electrical outlets";
+      } else if (category === "corner") {
+        baseHazard.description = "Sharp corners and edges";
+      } else if (category === "furniture") {
+        baseHazard.description = "Unsecured furniture that could tip over";
+      } else if (category === "gate") {
+        baseHazard.description = "Staircase without proper safety gate";
+      }
+      
+      // Use the highest risk level from the group
+      baseHazard.risk_level = sortedGroup[0].risk_level;
+      
+      // Store the count for display
+      baseHazard.count = group.length;
+      
+      // Collect room types
+      const roomTypes = group
+        .map(h => h.roomType)
+        .filter((value, index, self) => 
+          value !== undefined && self.indexOf(value) === index
+        ) as string[];
+      
+      // Save room type as a comma-separated list if multiple, or the original if just one
+      if (roomTypes.length > 1) {
+        baseHazard.roomType = roomTypes.join(',');
+      }
+      
+      // Combine recommendations, removing duplicates
+      const uniqueRecommendations = new Set<string>();
+      sortedGroup.forEach(h => uniqueRecommendations.add(h.recommendation));
+      
+      const combinedRecommendation = Array.from(uniqueRecommendations)
+        .slice(0, 2) // Limit to top 2 recommendations to avoid lengthy text
+        .join(' Also, ');
+      
+      baseHazard.recommendation = combinedRecommendation;
+      
+      // Preserve the affiliate product if available
+      for (const h of sortedGroup) {
+        if (h.affiliate_product && !baseHazard.affiliate_product) {
+          baseHazard.affiliate_product = h.affiliate_product;
+          break;
+        }
+      }
+    }
+    
+    consolidated.push(baseHazard);
+  }
+  
+  // Sort all consolidated hazards by risk level (highest first)
+  return consolidated.sort((a, b) => b.risk_level - a.risk_level);
 }
 
 const formatRoomType = (roomType: string): string => {
@@ -165,6 +284,28 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
     return Array.from(productMap.values()).slice(0, 6);
   }, [topHazards, analyzed]);
 
+  // Consolidate top hazards with AI
+  const consolidatedHazards = useMemo(() => {
+    console.log(`Consolidating ${topHazards.length} top hazards`);
+    return consolidateHazards(topHazards);
+  }, [topHazards]);
+
+  // Prepare consolidated recommendations
+  const consolidatedRecommendations = useMemo(() => {
+    // Create a set to store unique recommendations
+    const uniqueRecommendations = new Set<string>();
+    
+    // Add recommendations, trimming parenthetical room info
+    topRecommendations.forEach(rec => {
+      // Extract just the recommendation part (before any parentheses with room info)
+      const mainRec = rec.split(/\s*\(/).shift() || rec;
+      uniqueRecommendations.add(mainRec.trim());
+    });
+    
+    // Convert to array and return
+    return Array.from(uniqueRecommendations);
+  }, [topRecommendations]);
+
   return (
     <Card className="mb-6">
       <CardContent className="p-6">
@@ -229,7 +370,7 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
             Top Priority Hazards
           </h4>
           <div className="space-y-3">
-            {topHazards.map((hazard, index) => (
+            {consolidatedHazards.slice(0, 4).map((hazard, index) => (
               <div key={index} className="flex">
                 <div className="flex-shrink-0 mr-3 mt-1">
                   <Badge variant="outline" className={getRiskLevelColor(hazard.risk_level)}>
@@ -239,9 +380,17 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
                 <div>
                   <div className="font-medium text-gray-800">{hazard.description}</div>
                   <div className="text-sm text-gray-600">{hazard.recommendation}</div>
+                  {hazard.count && hazard.count > 1 && (
+                    <div className="text-xs text-amber-600 mt-1 font-medium">
+                      Found in {hazard.count} locations
+                    </div>
+                  )}
                   {hazard.roomType && (
                     <div className="text-xs text-blue-600 mt-1">
-                      Location: {formatRoomType(hazard.roomType)}
+                      Location: {hazard.roomType.includes(',') 
+                        ? hazard.roomType.split(',').map(room => formatRoomType(room)).join(', ')
+                        : formatRoomType(hazard.roomType)
+                      }
                     </div>
                   )}
                 </div>
@@ -256,7 +405,7 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
             Key Recommendations
           </h4>
           <ul className="list-disc pl-5 space-y-1 text-sm text-gray-700">
-            {topRecommendations.map((recommendation, index) => (
+            {consolidatedRecommendations.map((recommendation, index) => (
               <li key={index}>{recommendation}</li>
             ))}
           </ul>
