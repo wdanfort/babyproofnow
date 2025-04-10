@@ -105,22 +105,19 @@ export async function generateSafetyReportPdf(
          .text('Your Safety Snapshot')
          .moveDown(0.5);
       
-      // Create a table-like layout with consistent alignment
-      const leftColumnX = doc.x;
-      const rightColumnX = doc.page.width - doc.page.margins.right - 150;
-      
+      // Full width, left-aligned layout for better readability
       doc.font('Helvetica')
          .fontSize(12)
          .fillColor('#333');
       
-      // First row: Safety Status and Risk Level
-      doc.text(`Safety Status: ${safetyStatus}`, leftColumnX, doc.y, { width: 200 });
-      doc.text(`Risk Level: ${overallScore}/10`, rightColumnX, doc.y - doc.currentLineHeight());
-      doc.moveDown(0.5);
-      
-      // Second row: Rooms and Photos
-      doc.text(`Rooms Analyzed: ${roomAnalysesMap.size}`, leftColumnX, doc.y, { width: 200 });
-      doc.text(`Photos Processed: ${analyses.length}`, rightColumnX, doc.y - doc.currentLineHeight());
+      // Safety snapshot details as a simple list
+      doc.text(`Safety Status: ${safetyStatus}`, { continued: false });
+      doc.moveDown(0.3);
+      doc.text(`Risk Level: ${overallScore}/10`, { continued: false });
+      doc.moveDown(0.3);
+      doc.text(`Rooms Analyzed: ${roomAnalysesMap.size}`, { continued: false });
+      doc.moveDown(0.3);
+      doc.text(`Photos Processed: ${analyses.length}`, { continued: false });
       doc.moveDown(1);
       
       // Add child information if available
