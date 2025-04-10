@@ -36,6 +36,12 @@ export interface IStorage {
   createSession(session: InsertSession): Promise<Session>;
   getSession(id: string): Promise<Session | undefined>;
   updateSession(id: string, data: Partial<InsertSession>): Promise<Session>;
+  
+  // Hazard feedback methods
+  addHazardFeedback(feedback: InsertHazardFeedback): Promise<HazardFeedback>;
+  getHazardFeedback(analysisId: number, hazardIndex: number): Promise<HazardFeedback | undefined>;
+  getHazardFeedbackBySession(sessionId: string): Promise<HazardFeedback[]>;
+  getHazardsByFeedbackType(feedbackType: FeedbackType): Promise<HazardFeedback[]>;
 }
 
 // Database implementation of storage
@@ -264,6 +270,118 @@ export class DatabaseStorage implements IStorage {
     
     console.log(`Updated session ${id} successfully`);
     return updatedSession;
+  }
+
+  // Hazard feedback methods
+  async addHazardFeedback(feedback: InsertHazardFeedback): Promise<HazardFeedback> {
+    // Get the analysis to retrieve hazard details
+    const [analysis] = await db
+      .select()
+      .from(analyses)
+      .where(eq(analyses.id, feedback.analysis_id));
+    
+    if (!analysis) {
+      throw new Error(`Analysis with ID ${feedback.analysis_id} not found`);
+    }
+    
+    // Ensure the hazard index is valid
+    if (!analysis.hazards[feedback.hazard_index]) {
+      throw new Error(`Hazard at index ${feedback.hazard_index} not found in analysis ${feedback.analysis_id}`);
+    }
+    
+    const hazard = analysis.hazards[feedback.hazard_index];
+    
+    // Check if feedback already exists
+    const [existingFeedback] = await db
+      .select()
+      .from(hazardFeedback)
+      .where(
+        and(
+          eq(hazardFeedback.analysis_id, feedback.analysis_id),
+          eq(hazardFeedback.hazard_index, feedback.hazard_index)
+        )
+      );
+      
+    // If feedback exists, update it
+    if (existingFeedback) {
+      console.log(`Updating existing feedback for analysis ${feedback.analysis_id}, hazard ${feedback.hazard_index}`);
+      
+      const [updatedFeedback] = await db
+        .update(hazardFeedback)
+        .set({
+          feedback_type: feedback.feedback_type,
+          // Don't update timestamps or other fields
+        })
+        .where(
+          and(
+            eq(hazardFeedback.analysis_id, feedback.analysis_id),
+            eq(hazardFeedback.hazard_index, feedback.hazard_index)
+          )
+        )
+        .returning();
+        
+      return updatedFeedback;
+    }
+    
+    // Otherwise, create new feedback
+    console.log(`Creating new feedback for analysis ${feedback.analysis_id}, hazard ${feedback.hazard_index}`);
+    
+    // Prepare affiliate product info if available
+    let affiliate_product_type = null;
+    let affiliate_url = null;
+    
+    if (hazard.affiliate_product) {
+      affiliate_product_type = hazard.affiliate_product.type;
+      affiliate_url = hazard.affiliate_product.link;
+    }
+    
+    const [newFeedback] = await db
+      .insert(hazardFeedback)
+      .values({
+        analysis_id: feedback.analysis_id,
+        hazard_index: feedback.hazard_index,
+        hazard_description: hazard.description,
+        risk_level: hazard.risk_level,
+        room_type: analysis.room_type,
+        feedback_type: feedback.feedback_type,
+        hazard_category: feedback.hazard_category,
+        prompt_id: feedback.prompt_id || null,
+        model_version: feedback.model_version || 'gpt-4o', // Default to current model
+        affiliate_product_type: affiliate_product_type,
+        affiliate_url: affiliate_url,
+        session_id: feedback.session_id,
+      })
+      .returning();
+      
+    return newFeedback;
+  }
+  
+  async getHazardFeedback(analysisId: number, hazardIndex: number): Promise<HazardFeedback | undefined> {
+    const [feedback] = await db
+      .select()
+      .from(hazardFeedback)
+      .where(
+        and(
+          eq(hazardFeedback.analysis_id, analysisId),
+          eq(hazardFeedback.hazard_index, hazardIndex)
+        )
+      );
+      
+    return feedback;
+  }
+  
+  async getHazardFeedbackBySession(sessionId: string): Promise<HazardFeedback[]> {
+    return db
+      .select()
+      .from(hazardFeedback)
+      .where(eq(hazardFeedback.session_id, sessionId));
+  }
+  
+  async getHazardsByFeedbackType(feedbackType: FeedbackType): Promise<HazardFeedback[]> {
+    return db
+      .select()
+      .from(hazardFeedback)
+      .where(eq(hazardFeedback.feedback_type, feedbackType));
   }
 }
 

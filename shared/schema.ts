@@ -178,3 +178,5 @@ export const insertHazardFeedbackSchema = createInsertSchema(hazardFeedback).omi
   id: true,
   created_at: true,
 });
+
+export type InsertHazardFeedback = z.infer<typeof insertHazardFeedbackSchema>;

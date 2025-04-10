@@ -11,10 +11,12 @@ import {
   insertSessionSchema, 
   insertAnalysisSchema,
   childInfoSchema,
-  User
+  hazardFeedbackSchema,
+  User,
+  FeedbackType
 } from "@shared/schema";
 import { AffiliateProduct } from "@shared/affiliate-links";
-import { analyzeImage } from "./services/openai";
+import { analyzeImage, categorizeHazard } from "./services/openai";
 import { sendSafetyReport } from "./services/sendgrid";
 
 // Set up multer for handling file uploads
