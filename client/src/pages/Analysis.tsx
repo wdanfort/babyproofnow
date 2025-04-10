@@ -7,7 +7,7 @@ import AnalysisResult from "@/components/AnalysisResult";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AppSession } from "@/App";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/hooks/use-toast";
 
@@ -146,6 +146,20 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                   </div>
                 )}
 
+                <div className="flex flex-col items-center mb-8">
+                  <Button
+                    variant="outline"
+                    onClick={handleBackToUpload}
+                    className="border-blue-300 text-blue-700 hover:bg-blue-50"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Upload More Photos
+                  </Button>
+                  <p className="text-xs text-gray-500 mt-2">
+                    Add more rooms to get a more comprehensive safety report
+                  </p>
+                </div>
+                
                 <div className="flex flex-wrap justify-between gap-4 mt-8">
                   <Button 
                     variant="outline" 

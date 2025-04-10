@@ -21,7 +21,85 @@ interface ImageUploadProps {
 const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }) => {
   const [images, setImages] = useState<UploadedImage[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [isLoadingPrevImages, setIsLoadingPrevImages] = useState(false);
   const { toast } = useToast();
+  
+  // Fetch previously uploaded images for this session when component mounts
+  useEffect(() => {
+    const fetchPreviousImages = async () => {
+      if (!sessionId) return;
+      
+      setIsLoadingPrevImages(true);
+      try {
+        const response = await fetch(`/api/analyses/${sessionId}`);
+        if (!response.ok) {
+          throw new Error("Failed to fetch previous images");
+        }
+        
+        const analyses = await response.json();
+        
+        // Only populate if we have analyses and no images are already loaded
+        if (analyses.length > 0 && images.length === 0) {
+          // Convert the analyses to our UploadedImage format (with placeholder files)
+          const previousImages = analyses.map((analysis: any) => {
+            // Create a blob from the base64 image data if available
+            let preview = "";
+            let file: File;
+            
+            if (analysis.image_data) {
+              // Remove data URL prefix if present
+              const base64Data = analysis.image_data.includes('base64,') 
+                ? analysis.image_data.split('base64,')[1] 
+                : analysis.image_data;
+              
+              try {
+                // Create a blob and then a file from the image data
+                const byteCharacters = atob(base64Data);
+                const byteArrays = [];
+                for (let i = 0; i < byteCharacters.length; i++) {
+                  byteArrays.push(byteCharacters.charCodeAt(i));
+                }
+                const blob = new Blob([new Uint8Array(byteArrays)], { type: 'image/jpeg' });
+                file = new File([blob], analysis.filename, { type: 'image/jpeg' });
+                preview = URL.createObjectURL(blob);
+              } catch (error) {
+                console.error("Error creating file from image data:", error);
+                // Fallback to an empty file if we can't reconstruct the original
+                file = new File([], analysis.filename, { type: 'image/jpeg' });
+                preview = ""; // No preview available
+              }
+            } else {
+              // Fallback if no image data is available
+              file = new File([], analysis.filename, { type: 'image/jpeg' });
+            }
+            
+            return {
+              file,
+              preview: preview || "",
+              name: analysis.filename,
+              id: `prev-image-${analysis.id}`,
+              status: "uploaded" as const,
+            };
+          });
+          
+          // Filter out any images without previews
+          const validImages = previousImages.filter((img: UploadedImage) => img.preview);
+          
+          if (validImages.length > 0) {
+            setImages(validImages);
+            console.log(`Loaded ${validImages.length} previously uploaded images`);
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching previous images:", error);
+        // Don't show error toast to avoid confusion, just log it
+      } finally {
+        setIsLoadingPrevImages(false);
+      }
+    };
+    
+    fetchPreviousImages();
+  }, [sessionId, images.length]);
 
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
@@ -78,11 +156,24 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
       return;
     }
 
+    // Count previously uploaded images vs. new ones
+    const newImagesToUpload = images.filter(img => img.status !== "uploaded");
+    const previouslyUploadedImages = images.filter(img => img.status === "uploaded");
+    
+    // If we have no new images to upload but have previously uploaded ones, just proceed
+    if (newImagesToUpload.length === 0 && previouslyUploadedImages.length > 0) {
+      toast({
+        title: "Using previously uploaded images",
+        description: `Proceeding with ${previouslyUploadedImages.length} previously uploaded image(s).`,
+      });
+      onUploadComplete(images);
+      return;
+    }
+    
     setIsUploading(true);
 
     try {
-      const uploadPromises = images
-        .filter((img) => img.status !== "uploaded")
+      const uploadPromises = newImagesToUpload
         .map(async (image) => {
           const formData = new FormData();
           formData.append("image", image.file);
@@ -125,29 +216,56 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
         return updatedImages;
       });
 
+      // Combine newly uploaded images with previously uploaded ones
+      const allImages = [...previouslyUploadedImages, ...results];
+      
       // Check if all uploads were successful
-      const allSuccessful = results.every((img) => img.status === "uploaded");
-      if (allSuccessful) {
+      const allNewUploadsSuccessful = results.every((img) => img.status === "uploaded");
+      if (allNewUploadsSuccessful) {
         toast({
           title: "Upload complete",
-          description: `${results.length} image(s) uploaded successfully.`,
+          description: `${results.length} new image(s) uploaded successfully.`,
         });
-        onUploadComplete(results);
+        onUploadComplete(allImages);
       } else {
         const failedCount = results.filter((img) => img.status === "error").length;
-        toast({
-          title: "Some uploads failed",
-          description: `${failedCount} of ${results.length} image(s) failed to upload.`,
-          variant: "destructive",
-        });
+        
+        if (previouslyUploadedImages.length > 0 && failedCount < results.length) {
+          // Some uploads failed but we have some previous images + some successful new ones
+          toast({
+            title: "Some uploads failed",
+            description: `${failedCount} of ${results.length} new image(s) failed to upload. Continuing with ${allImages.length - failedCount} total images.`,
+            variant: "default",
+          });
+          // Continue with whatever succeeded
+          onUploadComplete(allImages.filter(img => img.status === "uploaded"));
+        } else {
+          // All new uploads failed and no previous images
+          toast({
+            title: "Some uploads failed",
+            description: `${failedCount} of ${results.length} image(s) failed to upload.`,
+            variant: "destructive",
+          });
+        }
       }
     } catch (error) {
       console.error("Error uploading images:", error);
-      toast({
-        title: "Upload failed",
-        description: "There was an error uploading your images. Please try again.",
-        variant: "destructive",
-      });
+      
+      // If we have previously uploaded images, we can still proceed
+      if (previouslyUploadedImages.length > 0) {
+        toast({
+          title: "Error with new uploads",
+          description: `Error uploading new images, but continuing with ${previouslyUploadedImages.length} previously uploaded images.`,
+          variant: "default",
+        });
+        onUploadComplete(previouslyUploadedImages);
+      } else {
+        toast({
+          title: "Upload failed",
+          description: "There was an error uploading your images. Please try again.",
+          variant: "destructive",
+        });
+      }
     } finally {
       setIsUploading(false);
     }
@@ -184,7 +302,12 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
           size="lg"
           className="bg-orange-500 hover:bg-orange-600 font-semibold px-8"
         >
-          {isUploading ? (
+          {isLoadingPrevImages ? (
+            <>
+              <Spinner className="mr-2 h-4 w-4" />
+              Loading previous photos...
+            </>
+          ) : isUploading ? (
             <>
               <Spinner className="mr-2 h-4 w-4" />
               Uploading...

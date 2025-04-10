@@ -16,7 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowLeft, Mail } from "lucide-react";
+import { ArrowLeft, Mail, Plus } from "lucide-react";
 import { AppSession } from "@/App";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -175,14 +175,31 @@ const EmailReport: React.FC<EmailReportProps> = ({
             isLoading={true}
           />
         ) : summaryData && (
-          <AnalysisSummary 
-            analyzed={summaryData.analyzed}
-            overallRiskLevel={summaryData.overallRiskLevel}
-            topHazards={summaryData.topHazards}
-            topRecommendations={summaryData.topRecommendations}
-            childInfo={summaryData.childInfo}
-            isLoading={false}
-          />
+          <>
+            <AnalysisSummary 
+              analyzed={summaryData.analyzed}
+              overallRiskLevel={summaryData.overallRiskLevel}
+              topHazards={summaryData.topHazards}
+              topRecommendations={summaryData.topRecommendations}
+              childInfo={summaryData.childInfo}
+              isLoading={false}
+            />
+            <div className="flex justify-center mb-6">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  if (session) {
+                    updateSessionStep("upload");
+                    setLocation("/upload");
+                  }
+                }}
+                className="border-blue-300 text-blue-700 hover:bg-blue-50"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Upload More Photos
+              </Button>
+            </div>
+          </>
         )}
         
         <Card>
