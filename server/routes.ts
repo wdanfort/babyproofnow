@@ -650,6 +650,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Endpoint for submitting hazard feedback
+  app.post('/api/hazard-feedback', async (req: Request, res: Response) => {
+    try {
+      console.log('Hazard feedback request received:', req.body);
+      
+      // Validate request data
+      const validation = hazardFeedbackSchema.safeParse(req.body);
+      
+      if (!validation.success) {
+        return res.status(400).json({ 
+          message: 'Invalid hazard feedback data', 
+          errors: validation.error.errors 
+        });
+      }
+      
+      const { analysisId, hazardIndex, feedbackType, sessionId } = validation.data;
+      
+      // Get the analysis to retrieve the hazard description
+      const analyses = await storage.getAnalysesBySessionId(sessionId);
+      const analysis = analyses.find(a => a.id === analysisId);
+      
+      if (!analysis) {
+        return res.status(404).json({ 
+          message: 'Analysis not found'
+        });
+      }
+      
+      if (!analysis.hazards || !Array.isArray(analysis.hazards) || !analysis.hazards[hazardIndex]) {
+        return res.status(404).json({ 
+          message: 'Hazard not found in the specified analysis'
+        });
+      }
+      
+      // Get the hazard description for categorization
+      const hazard = analysis.hazards[hazardIndex];
+      
+      // Categorize the hazard using our ML-based or keyword-based categorization
+      const hazardCategory = await categorizeHazard(hazard.description);
+      
+      console.log(`Categorized hazard: "${hazard.description}" → ${hazardCategory}`);
+      
+      // Store the feedback
+      const feedback = await storage.addHazardFeedback({
+        analysis_id: analysisId,
+        hazard_index: hazardIndex,
+        feedback_type: feedbackType as FeedbackType,
+        hazard_category: hazardCategory,
+        session_id: sessionId,
+        hazard_description: hazard.description,
+        risk_level: hazard.risk_level,
+        room_type: analysis.room_type,
+        model_version: 'gpt-4o' // Current model used for analysis
+      });
+      
+      // Return the created feedback
+      res.status(201).json({
+        success: true,
+        feedback
+      });
+      
+    } catch (error) {
+      console.error('Error processing hazard feedback:', error);
+      res.status(500).json({ 
+        message: 'Failed to process hazard feedback',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   
   return httpServer;

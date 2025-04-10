@@ -1,11 +1,16 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
-  ShoppingBag
+  ShoppingBag,
+  ThumbsUp,
+  ThumbsDown,
+  Trash2
 } from "lucide-react";
 import { Hazard } from "@shared/schema";
 import { getAffiliateProductByType, findAffiliateProductForText, AffiliateProduct } from "@shared/affiliate-links";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface AnalysisResultProps {
   filename: string;
