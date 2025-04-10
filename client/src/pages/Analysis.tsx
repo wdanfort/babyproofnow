@@ -7,7 +7,7 @@ import AnalysisResult from "@/components/AnalysisResult";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AppSession } from "@/App";
-import { ArrowLeft, ArrowRight, Plus, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/hooks/use-toast";
 
@@ -23,7 +23,6 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [isInitialLoading, setIsInitialLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Redirect if no session
   useEffect(() => {
@@ -130,31 +129,9 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
             {/* Results */}
             {!isLoading && !isError && !isInitialLoading && (
               <div>
-                <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-2xl font-bold text-gray-900">
-                    Safety Analysis Results
-                  </h2>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => {
-                      setIsRefreshing(true);
-                      refetch().finally(() => {
-                        setIsRefreshing(false);
-                        toast({
-                          title: "Refreshed",
-                          description: "Analysis results have been updated.",
-                        });
-                      });
-                    }}
-                    title="Refresh analyses"
-                    className="flex items-center gap-1"
-                    disabled={isRefreshing}
-                  >
-                    <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-                    <span className="hidden sm:inline">{isRefreshing ? "Refreshing..." : "Refresh"}</span>
-                  </Button>
-                </div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-6">
+                  Safety Analysis Results
+                </h2>
 
                 {analyses && analyses.length > 0 ? (
                   // Sort analyses by risk level (highest first)
