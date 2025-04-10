@@ -149,13 +149,12 @@ export async function generateSafetyReportPdf(
          .fillColor('#333')
          .text('As your child grows and develops new abilities, their safety needs will change. We recommend re-running this analysis in 3-6 months to get updated safety recommendations tailored to your child\'s development stage.', { width: 500 });
          
-      doc.moveDown(1.5);
+      doc.moveDown(1.0);
       
-      // Add recommended safety products section first
+      // Add recommended safety products within Safety Snapshot section
       doc.font('Helvetica-Bold')
-         .fontSize(16)
          .fillColor('#f97316')
-         .text('Recommended Safety Products')
+         .text('Recommended Safety Products:')
          .moveDown(0.5);
       
       // Extract unique affiliate products
