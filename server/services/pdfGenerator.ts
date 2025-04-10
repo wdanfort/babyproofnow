@@ -1,24 +1,23 @@
+import { join } from 'path';
+import fs from 'fs';
+import { createWriteStream } from 'fs';
 import PDFDocument from 'pdfkit';
 import { Analysis } from '@shared/schema';
-import fs from 'fs';
-import path from 'path';
-import { getAffiliateProductByType } from '@shared/affiliate-links';
 import { getRoomSafetyContext } from './sendgrid';
 import { consolidateHazards } from './hazardUtils';
-
-// Using the shared consolidateHazards function from hazardUtils.ts
+import { getAffiliateProductByType } from '@shared/affiliate-links';
 
 /**
- * Generates a PDF safety report based on the analyses
- * @param analyses The analyses to include in the report
- * @param firstName Optional first name of the recipient
- * @param lastName Optional last name of the recipient
- * @returns The path to the generated PDF file
+ * Generates a PDF safety report based on analyses data
+ * 
+ * @param analyses Array of analysis objects containing room types, hazards, risk levels
+ * @param outputDir Directory to save the PDF
+ * @param childInfo Optional child information
+ * @returns Promise that resolves to the path of the generated PDF file
  */
 export async function generateSafetyReportPdf(
   analyses: Analysis[],
-  firstName?: string,
-  lastName?: string,
+  outputDir: string = 'tmp',
   childInfo?: {
     childAge?: string | null;
     developmentStage?: string | null;
@@ -27,78 +26,70 @@ export async function generateSafetyReportPdf(
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     try {
-      // Create a unique filename for the PDF
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const filename = `BabyProofNow_Safety_Report_${timestamp}.pdf`;
-      const tmpDir = path.join(process.cwd(), 'tmp');
-      
-      // Create tmp directory if it doesn't exist
-      if (!fs.existsSync(tmpDir)) {
-        fs.mkdirSync(tmpDir, { recursive: true });
+      // Create output directory if it doesn't exist
+      if (!fs.existsSync(outputDir)) {
+        fs.mkdirSync(outputDir, { recursive: true });
       }
       
-      const outputPath = path.join(tmpDir, filename);
-      const doc = new PDFDocument({
-        size: 'A4',
-        margins: { top: 50, bottom: 50, left: 40, right: 40 },
-        info: {
-          Title: 'BabyProofNow Safety Report',
-          Author: 'BabyProofNow',
-          Subject: 'Baby Safety Assessment',
-          Keywords: 'baby safety, childproofing, hazard assessment'
-        }
-      });
+      // Create unique filename
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const filename = `BabyProofNow_Safety_Report_${timestamp}.pdf`;
+      const outputPath = join(outputDir, filename);
 
-      // Pipe the PDF to the file
-      const stream = fs.createWriteStream(outputPath);
+      // Initialize PDF document
+      const doc = new PDFDocument({
+        margins: { top: 40, bottom: 40, left: 40, right: 40 }
+      });
+      
+      // Pipe PDF to file
+      const stream = createWriteStream(outputPath);
       doc.pipe(stream);
       
-      // Group the analyses by room type and consolidate repetitive hazards
-      const roomAnalysesMap = new Map<string, Analysis[]>();
+      // Add title
+      doc.font('Helvetica-Bold')
+         .fontSize(24)
+         .fillColor('#f97316')
+         .text('Your Baby Safety Report', { align: 'center' });
       
+      doc.moveDown(1);
+      
+      // Add introduction
+      const firstName = childInfo?.childAge || childInfo?.developmentStage 
+        ? 'you' 
+        : 'will Dnaforth';
+        
+      doc.font('Helvetica')
+         .fontSize(12)
+         .fillColor('#333')
+         .text(`Great job, ${firstName}! You've taken an important first step in creating a safer space for your little one. Here's your personalized safety analysis with actionable recommendations to help you protect your baby as they grow and explore.`)
+         .moveDown(1.5);
+      
+      // Group analyses by room type
+      const roomAnalysesMap = new Map<string, Analysis[]>();
       analyses.forEach(analysis => {
-        const roomType = analysis.room_type;
-        if (!roomAnalysesMap.has(roomType)) {
-          roomAnalysesMap.set(roomType, []);
+        if (!roomAnalysesMap.has(analysis.room_type)) {
+          roomAnalysesMap.set(analysis.room_type, []);
         }
-        roomAnalysesMap.get(roomType)?.push(analysis);
+        roomAnalysesMap.get(analysis.room_type)?.push(analysis);
       });
       
       // Calculate overall risk score
-      const overallScore = Math.round(analyses.reduce((sum, a) => sum + a.risk_level, 0) / analyses.length);
+      const allHazards = analyses.flatMap(analysis => analysis.hazards || []);
+      const overallScore = allHazards.length > 0 
+        ? Math.round(allHazards.reduce((sum, h) => sum + h.risk_level, 0) / allHazards.length)
+        : 0;
       
-      // Get safety status text based on score
-      let safetyStatus = "";
+      // Determine safety status based on overall score
+      let safetyStatus = 'Safe';
       if (overallScore >= 7) {
-        safetyStatus = "Needs attention";
+        safetyStatus = 'High Risk';
       } else if (overallScore >= 4) {
-        safetyStatus = "Making progress";
-      } else {
-        safetyStatus = "Looking good";
+        safetyStatus = 'Needs Attention';
+      } else if (overallScore >= 1) {
+        safetyStatus = 'Generally Safe';
       }
-      
-      // Add the header
-      doc.font('Helvetica-Bold')
-         .fontSize(25)
-         .fillColor('#f97316')
-         .text('BabyProofNow', { align: 'center' })
-         .fontSize(14)
-         .fillColor('#666')
-         .text('AI-Powered Babyproofing Consultant', { align: 'center' })
-         .moveDown(1);
-      
-      doc.fontSize(20)
-         .fillColor('#f97316')
-         .text('Your Baby Safety Report', { align: 'center' })
-         .moveDown(0.5);
-      
-      // Add greeting with name if provided
-      doc.fontSize(12)
-         .fillColor('#333')
-         .text(`${firstName ? `Great job, ${firstName}${lastName ? ' ' + lastName : ''}!` : 'Great job!'} You've taken an important first step in creating a safer space for your little one. Here's your personalized safety analysis with actionable recommendations to help you protect your baby as they grow and explore.`, { align: 'left' })
-         .moveDown(1);
-      
-      // Add safety snapshot section
+        
+      // Add safety snapshot section header
       doc.font('Helvetica-Bold')
          .fontSize(16)
          .fillColor('#f97316')
@@ -380,71 +371,6 @@ export async function generateSafetyReportPdf(
         
         doc.moveDown(1);
       });
-      
-      analyses.forEach(analysis => {
-        const hazards = analysis.hazards || [];
-        hazards.forEach(hazard => {
-          if (hazard.affiliate_product) {
-            const { type } = hazard.affiliate_product;
-            if (productMap.has(type)) {
-              productMap.get(type).count += 1;
-            } else {
-              productMap.set(type, { 
-                product: hazard.affiliate_product, 
-                count: 1 
-              });
-            }
-          }
-        });
-      });
-      
-      // If no products were recommended, add some basic ones
-      if (productMap.size === 0) {
-        const safeGeneralProducts = [
-          "outlet_cover", "magnetic_cabinet_latch", "corner_protector"
-        ];
-        
-        safeGeneralProducts.forEach(type => {
-          const product = getAffiliateProductByType(type);
-          if (product) {
-            productMap.set(type, { product, count: 1 });
-          }
-        });
-      }
-      
-      // Add products to PDF
-      Array.from(productMap.values()).forEach(({ product, count }) => {
-        // Draw checkbox
-        doc.rect(doc.x, doc.y, 12, 12)
-           .stroke();
-        
-        // Move text to the right of the checkbox
-        doc.font('Helvetica-Bold')
-           .fillColor('#f97316')
-           .text(product.description, { indent: 18 });
-        
-        if (count > 1) {
-          doc.font('Helvetica')
-             .fillColor('#666')
-             .text(`Recommended in ${count} locations`, { indent: 18 });
-        }
-        
-        // Add clickable link to Amazon
-        doc.font('Helvetica')
-           .fillColor('#0000FF')
-           .text(`Buy on Amazon: ${product.link}`, { 
-             indent: 18, 
-             underline: true,
-             link: product.link
-           })
-           .moveDown(0.8);
-      });
-      
-      doc.fontSize(9)
-         .fillColor('#666')
-         .font('Helvetica-Oblique')
-         .text('As an Amazon Associate I earn from qualifying purchases', { align: 'center' })
-         .moveDown(1.5);
       
       // Add footer
       doc.fontSize(10)
