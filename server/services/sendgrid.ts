@@ -133,9 +133,12 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
         // Check if there's an affiliate product link
         const affiliateLink = hazard.affiliate_product ? `
           <div style="margin: 10px 0 8px 0;">
-            <a href="${hazard.affiliate_product.link}" target="_blank" style="display: inline-block; background-color: #f97316; color: white; text-decoration: none; padding: 8px 12px; border-radius: 4px; font-size: 13px; font-weight: 500;">
+            <a href="${hazard.affiliate_product.link}" target="_blank" rel="notrack" style="display: inline-block; background-color: #f97316; color: white; text-decoration: none; padding: 8px 12px; border-radius: 4px; font-size: 13px; font-weight: 500;">
               Buy ${hazard.affiliate_product.description} on Amazon
             </a>
+            <p style="margin-top: 5px; font-size: 11px; color: #666;">
+              <a href="${hazard.affiliate_product.link}" target="_blank" rel="notrack" style="color: #0000FF; text-decoration: underline;">${hazard.affiliate_product.link}</a>
+            </p>
           </div>
         ` : '';
         
@@ -231,6 +234,11 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
       to,
       from: 'info@babyproofnow.com', // Company email contact
       subject: 'Your BabyProofNow Safety Report',
+      trackingSettings: {
+        clickTracking: {
+          enable: false
+        }
+      },
       html: `
         <!DOCTYPE html>
         <html>
