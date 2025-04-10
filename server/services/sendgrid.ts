@@ -434,7 +434,10 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
                         </div>
                         <div style="padding: 12px;">
                           ${count > 1 ? `<p style="margin-top: 0; margin-bottom: 10px; font-size: 13px; font-weight: 500; color: #f97316;">Recommended in ${count} locations</p>` : ''}
-                          <a href="${product.link}" target="_blank" style="display: inline-block; background-color: #f97316; color: white; text-decoration: none; padding: 8px 15px; border-radius: 4px; font-size: 14px; font-weight: 500;">Buy on Amazon</a>
+                          <a href="${product.link}" target="_blank" rel="notrack" style="display: inline-block; background-color: #f97316; color: white; text-decoration: none; padding: 8px 15px; border-radius: 4px; font-size: 14px; font-weight: 500;">Buy on Amazon</a>
+                          <p style="margin-top: 10px; font-size: 12px; color: #666;">
+                            <a href="${product.link}" target="_blank" rel="notrack" style="color: #0000FF; text-decoration: underline;">${product.link}</a>
+                          </p>
                         </div>
                       </div>
                     `)

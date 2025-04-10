@@ -7,70 +7,104 @@ import { getRoomSafetyContext } from './sendgrid';
 
 // Function to consolidate similar hazards
 function consolidateHazards(hazards: any[]): any[] {
-  // Group hazards by similarity
-  const hazardGroups = new Map<string, any[]>();
+  // Major categories for common household hazards
+  const categories = {
+    "bathtub": ["bathtub", "drowning", "water"],
+    "toilet": ["toilet"],
+    "cabinet": ["cabinet", "storage", "chemical", "cleaning"],
+    "outlet": ["outlet", "electrical"],
+    "corner": ["corner", "sharp", "edge"],
+    "furniture": ["furniture", "tip", "table", "anchor"],
+    "gate": ["gate", "stair", "stairs"]
+  };
   
+  // Group hazards by category
+  const categoryGroups: {[key: string]: any[]} = {};
+  
+  // First pass - assign hazards to categories
   hazards.forEach(hazard => {
-    // Create a normalized lowercase version of the description for comparison
-    const normalizedDesc = hazard.description.toLowerCase().trim();
+    let assigned = false;
+    const desc = hazard.description.toLowerCase();
     
-    // Check if we have a similar hazard already
-    let found = false;
-    for (const entry of Array.from(hazardGroups.entries())) {
-      const [key, group] = entry;
-      // Simple similarity check - if descriptions are 70% similar
-      if (isSimilarText(normalizedDesc, key)) {
-        group.push(hazard);
-        found = true;
+    for (const [category, keywords] of Object.entries(categories)) {
+      if (keywords.some(keyword => desc.includes(keyword))) {
+        if (!categoryGroups[category]) {
+          categoryGroups[category] = [];
+        }
+        categoryGroups[category].push(hazard);
+        assigned = true;
         break;
       }
     }
     
-    if (!found) {
-      hazardGroups.set(normalizedDesc, [hazard]);
+    // If it doesn't fit into a predefined category, create a unique category
+    if (!assigned) {
+      // Create a simplified key from the description
+      const key = desc.split(' ').slice(0, 3).join('_');
+      if (!categoryGroups[key]) {
+        categoryGroups[key] = [];
+      }
+      categoryGroups[key].push(hazard);
     }
   });
   
   // Create consolidated hazards from groups
-  return Array.from(hazardGroups.values()).map(group => {
-    // Use the first hazard as the base
-    const baseHazard = { ...group[0] };
+  const consolidated: any[] = [];
+  
+  for (const [category, group] of Object.entries(categoryGroups)) {
+    if (group.length === 0) continue;
+    
+    // Sort the group by risk level (highest first)
+    const sortedGroup = [...group].sort((a, b) => b.risk_level - a.risk_level);
+    
+    // Use the highest risk hazard as the base
+    const baseHazard = { ...sortedGroup[0] };
     
     // If there's more than one hazard in the group, consolidate them
     if (group.length > 1) {
-      // Average risk level
-      baseHazard.risk_level = Math.round(
-        group.reduce((sum: number, h: any) => sum + h.risk_level, 0) / group.length
-      );
+      // Set the description to a more generic one if it's a common category
+      if (category === "bathtub") {
+        baseHazard.description = "Bathtub and water safety hazards";
+      } else if (category === "toilet") {
+        baseHazard.description = "Toilet access and safety concerns";
+      } else if (category === "cabinet") {
+        baseHazard.description = "Unsecured cabinets with potential hazardous contents";
+      } else if (category === "outlet") {
+        baseHazard.description = "Exposed electrical outlets";
+      } else if (category === "corner") {
+        baseHazard.description = "Sharp corners and edges";
+      } else if (category === "furniture") {
+        baseHazard.description = "Unsecured furniture that could tip over";
+      } else if (category === "gate") {
+        baseHazard.description = "Staircase without proper safety gate";
+      }
       
-      // Add a note about multiple occurrences if there's more than one
-      baseHazard.recommendation = `${baseHazard.recommendation} (Found in ${group.length} locations)`;
+      // Use the highest risk level from the group
+      baseHazard.risk_level = sortedGroup[0].risk_level;
+      
+      // Combine recommendations, removing duplicates
+      const uniqueRecommendations = new Set<string>();
+      sortedGroup.forEach(h => uniqueRecommendations.add(h.recommendation));
+      
+      const combinedRecommendation = Array.from(uniqueRecommendations)
+        .slice(0, 2) // Limit to top 2 recommendations to avoid lengthy text
+        .join(' Also, ');
+      
+      baseHazard.recommendation = `${combinedRecommendation} (Found in ${group.length} locations)`;
+      
+      // Preserve the first affiliate product if available
+      for (const h of sortedGroup) {
+        if (h.affiliate_product && !baseHazard.affiliate_product) {
+          baseHazard.affiliate_product = h.affiliate_product;
+          break;
+        }
+      }
     }
     
-    return baseHazard;
-  });
-}
-
-// Function to check text similarity
-function isSimilarText(text1: string, text2: string): boolean {
-  // For simplicity, check if one contains the other or if they're very similar
-  if (text1.includes(text2) || text2.includes(text1)) {
-    return true;
+    consolidated.push(baseHazard);
   }
   
-  // Or check for significant word overlap
-  const words1 = text1.split(/\s+/);
-  const words2 = text2.split(/\s+/);
-  
-  // Count shared words
-  const sharedWords = words1.filter(word => 
-    words2.includes(word) && word.length > 3 // Only count significant words
-  ).length;
-  
-  // Calculate similarity ratio
-  const similarityRatio = sharedWords / Math.max(words1.length, words2.length);
-  
-  return similarityRatio > 0.5; // 50% similarity threshold
+  return consolidated;
 }
 
 /**
@@ -279,21 +313,29 @@ export async function generateSafetyReportPdf(
               riskColor = '#f97316'; // Medium risk (orange)
             }
             
+            // Draw checkbox
+            doc.rect(doc.x, doc.y, 12, 12)
+               .stroke();
+            
+            // Move text to the right of the checkbox
             doc.font('Helvetica-Bold')
                .fillColor(riskColor)
-               .text(`${index + 1}. ${hazard.description} (${hazard.risk_level}/10)`, { continued: false });
+               .text(`${hazard.description} (${hazard.risk_level}/10)`, { continued: false, indent: 18 });
             
             doc.font('Helvetica')
                .fillColor('#666')
-               .text(`${fixTimeEstimate}`, { indent: 5 });
+               .text(`${fixTimeEstimate}`, { indent: 23 });
             
             doc.fillColor('#333')
-               .text(`Action needed: ${hazard.recommendation}`, { indent: 5 });
+               .text(`Action needed: ${hazard.recommendation}`, { indent: 23 });
             
             // Add affiliate product if available
             if (hazard.affiliate_product) {
               doc.fillColor('#f97316')
-                 .text(`Recommended product: ${hazard.affiliate_product.description}`, { indent: 5 });
+                 .text(`Recommended product: ${hazard.affiliate_product.description}`, { indent: 23 });
+              
+              doc.fillColor('#0000FF')
+                 .text(`Buy on Amazon: ${hazard.affiliate_product.link}`, { indent: 23, underline: true });
             }
             
             doc.moveDown(0.5);
@@ -352,19 +394,29 @@ export async function generateSafetyReportPdf(
       
       // Add products to PDF
       Array.from(productMap.values()).forEach(({ product, count }) => {
+        // Draw checkbox
+        doc.rect(doc.x, doc.y, 12, 12)
+           .stroke();
+        
+        // Move text to the right of the checkbox
         doc.font('Helvetica-Bold')
            .fillColor('#f97316')
-           .text(product.description);
+           .text(product.description, { indent: 18 });
         
         if (count > 1) {
           doc.font('Helvetica')
              .fillColor('#666')
-             .text(`Recommended in ${count} locations`);
+             .text(`Recommended in ${count} locations`, { indent: 18 });
         }
         
+        // Add clickable link to Amazon
         doc.font('Helvetica')
-           .fillColor('#333')
-           .text(`Product link: ${product.link}`)
+           .fillColor('#0000FF')
+           .text(`Buy on Amazon: ${product.link}`, { 
+             indent: 18, 
+             underline: true,
+             link: product.link
+           })
            .moveDown(0.8);
       });
       
