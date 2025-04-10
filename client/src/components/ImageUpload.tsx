@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import { Button } from "@/components/ui/button";
 import { ImagePlus, X, Upload } from "lucide-react";
@@ -203,8 +203,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
 
       {images.length > 0 && (
         <div className="mt-8 border-t pt-6">
-          <h3 className="text-xl font-bold text-gray-900 mb-3 flex items-center">
-            <span className="bg-blue-100 text-blue-800 text-sm py-1 px-2 rounded mr-2">Step 2</span>
+          <h3 className="text-xl font-bold text-gray-900 mb-3">
             Spaces Queued for Safety Review
           </h3>
           {images.length === 1 && (
