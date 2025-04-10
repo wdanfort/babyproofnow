@@ -4,6 +4,7 @@ import { AffiliateProduct, getAffiliateProductByType } from '@shared/affiliate-l
 import { generateSafetyReportPdf } from './pdfGenerator';
 import path from 'path';
 import fs from 'fs';
+import { consolidateHazards } from './hazardUtils';
 
 // Function to provide safety context based on room type
 export function getRoomSafetyContext(roomType: string): string {
@@ -125,8 +126,11 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
       // Get all hazards for this room type
       const allHazards = roomAnalyses.flatMap(analysis => analysis.hazards);
       
+      // Consolidate similar hazards using the same logic as in the PDF generator
+      const consolidatedHazards = consolidateHazards(allHazards);
+      
       // Sort hazards by risk level (highest first)
-      const sortedHazards = [...allHazards].sort((a: any, b: any) => b.risk_level - a.risk_level);
+      const sortedHazards = [...consolidatedHazards].sort((a: any, b: any) => b.risk_level - a.risk_level);
       
       // Format hazards
       const hazardsHtml = sortedHazards.map((hazard: any) => {
