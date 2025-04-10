@@ -9,9 +9,13 @@ import {
   type Session,
   type InsertSession,
   type Hazard,
+  hazardFeedback,
+  type HazardFeedback,
+  type InsertHazardFeedback,
+  type FeedbackType
 } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 // Storage interface

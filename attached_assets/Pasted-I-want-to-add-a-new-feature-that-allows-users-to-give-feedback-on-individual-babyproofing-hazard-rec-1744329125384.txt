@@ -1,0 +1,45 @@
+I want to add a new feature that allows users to give feedback on individual babyproofing hazard recommendations shown in their AI-generated safety analysis. You may need to rejigger the photo/table UI/UX so that it’s cleaner and doesn’t feel crowded on desktop/mobile. Each hazard row should have three interactive buttons:
+* 👍 Thumbs up: User agrees this is a relevant hazard
+* 👎 Thumbs down: User thinks this is incorrect or not applicable
+* 🗑️ Trash: User wants this hazard removed from the final report and summary
+Hazards marked as "🗑️" should be excluded from any generated PDF or on-screen summaries.
+For each hazard, we should also store:
+* The original hazard label (natural language)
+* A risk score (0–10)
+* The room type it was found in
+* A unique photo_id
+* The model version used to generate the hazard
+* The prompt ID or template ID used
+* The user feedback ("thumbs_up", "thumbs_down", or "remove")
+* A standardized hazard category (ontology) for classification and benchmarking
+* The Amazon affiliate product link we showed the user as a recommended mitigation
+* A timestamp
+Use the following hazard ontology list for classification:
+* tip_over
+* sharp_edge
+* choking_hazard
+* burn_risk
+* electrical
+* access_control
+* fall_risk
+* drowning
+* poisoning
+* strangulation
+* crushing
+* climbing_risk
+* glass_hazard
+* pet_interaction
+* inadequate_sleep_environment
+* unanchored_furniture
+* window_access
+* loose_objects
+* open_storage
+* supervision_risk
+* obstructed_visibility
+If a hazard is written in natural language (e.g., “Loose cords under TV”), map it automatically to the correct ontology category using an OpenAI call or a local rule-based function.
+This data should be stored in a structured format so we can use it to:
+* Track model/prompt version performance
+* Evaluate hazard-level accuracy and usefulness
+* Track monetization potential via affiliate product links
+In the future, we will also track if a user clicked or purchased the recommended product. So please include affiliate_url in the storage schema, and design the structure so future fields like clicked_at or converted_at can be added later.
+Bonus: Make this modular so we can later add filtering by hazard type, product category, or performance in the UI.

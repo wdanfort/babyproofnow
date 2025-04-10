@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, jsonb, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -25,6 +25,38 @@ export const ROOM_TYPES = [
   "yard",
   "unknown",
   "not_relevant"
+] as const;
+
+// Hazard category ontology
+export const HAZARD_CATEGORIES = [
+  "tip_over",
+  "sharp_edge",
+  "choking_hazard",
+  "burn_risk",
+  "electrical",
+  "access_control",
+  "fall_risk",
+  "drowning",
+  "poisoning",
+  "strangulation",
+  "crushing",
+  "climbing_risk",
+  "glass_hazard",
+  "pet_interaction",
+  "inadequate_sleep_environment",
+  "unanchored_furniture",
+  "window_access",
+  "loose_objects",
+  "open_storage",
+  "supervision_risk",
+  "obstructed_visibility"
+] as const;
+
+// Feedback types
+export const FEEDBACK_TYPES = [
+  "thumbs_up",
+  "thumbs_down",
+  "remove"
 ] as const;
 
 // Hazard structure
@@ -91,10 +123,38 @@ export const uploadImageResponseSchema = z.object({
   filename: z.string(),
 });
 
+// Hazard feedback table
+export const hazardFeedback = pgTable("hazard_feedback", {
+  id: serial("id").primaryKey(),
+  analysis_id: integer("analysis_id").notNull(),
+  hazard_index: integer("hazard_index").notNull(), // Index of the hazard in the analysis.hazards array
+  hazard_description: text("hazard_description").notNull(),
+  risk_level: integer("risk_level").notNull(),
+  room_type: text("room_type").notNull(),
+  feedback_type: text("feedback_type").notNull(), // thumbs_up, thumbs_down, remove
+  hazard_category: text("hazard_category").notNull(), // From HAZARD_CATEGORIES
+  prompt_id: text("prompt_id"), // The prompt or template ID used to generate this hazard
+  model_version: text("model_version"), // The AI model version used (e.g., "gpt-4o")
+  affiliate_product_type: text("affiliate_product_type"), // The type of product recommended
+  affiliate_url: text("affiliate_url"), // The URL of the affiliate product
+  clicked_at: timestamp("clicked_at"), // When the affiliate link was clicked (if at all)
+  converted_at: timestamp("converted_at"), // When the affiliate link led to a purchase (if at all)
+  created_at: timestamp("created_at").defaultNow().notNull(),
+  session_id: text("session_id").notNull(),
+});
+
 export const childInfoSchema = z.object({
   child_age: z.string().nullable().optional(),
   development_stage: z.string().nullable().optional(),
   home_type: z.string().nullable().optional()
+});
+
+// Hazard feedback schema for validation
+export const hazardFeedbackSchema = z.object({
+  analysisId: z.number(),
+  hazardIndex: z.number(),
+  feedbackType: z.enum(FEEDBACK_TYPES),
+  sessionId: z.string(),
 });
 
 // Types
@@ -106,6 +166,15 @@ export type Analysis = typeof analyses.$inferSelect & {
   image_data?: string | null;
 };
 export type Session = typeof sessions.$inferSelect;
+export type HazardFeedback = typeof hazardFeedback.$inferSelect;
 export type EmailRequest = z.infer<typeof emailSchema>;
 export type UploadImageResponse = z.infer<typeof uploadImageResponseSchema>;
 export type RoomType = (typeof ROOM_TYPES)[number];
+export type HazardCategory = (typeof HAZARD_CATEGORIES)[number];
+export type FeedbackType = (typeof FEEDBACK_TYPES)[number];
+
+// Insert schemas for new tables
+export const insertHazardFeedbackSchema = createInsertSchema(hazardFeedback).omit({
+  id: true,
+  created_at: true,
+});

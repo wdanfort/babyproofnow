@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import { RoomType, ROOM_TYPES, Hazard } from "@shared/schema";
+import { RoomType, ROOM_TYPES, Hazard, HAZARD_CATEGORIES, HazardCategory } from "@shared/schema";
 import { findAffiliateProductForText } from "@shared/affiliate-links";
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
@@ -23,6 +23,209 @@ export interface ChildInfo {
   childAge?: string | null;
   developmentStage?: string | null;
   homeType?: string | null;
+}
+
+/**
+ * Categorizes a hazard description according to the defined hazard ontology
+ * @param hazardDescription The natural language description of the hazard
+ * @returns A standardized hazard category from the HAZARD_CATEGORIES list
+ */
+export async function categorizeHazard(hazardDescription: string): Promise<HazardCategory> {
+  try {
+    // Basic keyword mapping for simple cases to avoid unnecessary API calls
+    const keywordMap: Record<string, HazardCategory> = {
+      // Tip over hazards
+      'tip over': 'tip_over',
+      'tipping': 'tip_over',
+      'bookshelf': 'tip_over',
+      'tall furniture': 'tip_over',
+      'unstable furniture': 'tip_over',
+      
+      // Sharp edges
+      'sharp': 'sharp_edge',
+      'corner': 'sharp_edge',
+      'edge': 'sharp_edge',
+      'pointed': 'sharp_edge',
+      
+      // Choking hazards
+      'choking': 'choking_hazard',
+      'small object': 'choking_hazard',
+      'small part': 'choking_hazard',
+      'tiny': 'choking_hazard',
+      'swallow': 'choking_hazard',
+      
+      // Burn risks
+      'burn': 'burn_risk',
+      'hot': 'burn_risk',
+      'stove': 'burn_risk',
+      'oven': 'burn_risk',
+      'fireplace': 'burn_risk',
+      'radiator': 'burn_risk',
+      
+      // Electrical hazards
+      'electric': 'electrical',
+      'outlet': 'electrical',
+      'plug': 'electrical',
+      'cord': 'electrical',
+      'socket': 'electrical',
+      
+      // Access control
+      'access': 'access_control',
+      'door': 'access_control',
+      'gate': 'access_control',
+      'barrier': 'access_control',
+      'restrict': 'access_control',
+      
+      // Fall risks
+      'fall': 'fall_risk',
+      'stair': 'fall_risk',
+      'step': 'fall_risk',
+      'balcony': 'fall_risk',
+      'height': 'fall_risk',
+      
+      // Drowning hazards
+      'drown': 'drowning',
+      'water': 'drowning',
+      'bath': 'drowning',
+      'tub': 'drowning',
+      'pool': 'drowning',
+      'bucket': 'drowning',
+      'toilet': 'drowning',
+      
+      // Poisoning risks
+      'poison': 'poisoning',
+      'toxic': 'poisoning',
+      'chemical': 'poisoning',
+      'cleaning': 'poisoning',
+      'medicine': 'poisoning',
+      'medication': 'poisoning',
+      'detergent': 'poisoning',
+      
+      // Strangulation risks
+      'strangle': 'strangulation',
+      'blind cord': 'strangulation',
+      'curtain cord': 'strangulation',
+      'rope': 'strangulation',
+      'string': 'strangulation',
+      
+      // Crushing risks
+      'crush': 'crushing',
+      'heavy': 'crushing',
+      'slam': 'crushing',
+      'pinch': 'crushing',
+      
+      // Climbing risks
+      'climb': 'climbing_risk',
+      'scale': 'climbing_risk',
+      
+      // Glass hazards
+      'glass': 'glass_hazard',
+      'mirror': 'glass_hazard',
+      'window': 'glass_hazard',
+      'breakable': 'glass_hazard',
+      
+      // Pet interaction
+      'pet': 'pet_interaction',
+      'dog': 'pet_interaction',
+      'cat': 'pet_interaction',
+      'animal': 'pet_interaction',
+      
+      // Sleep environment
+      'crib': 'inadequate_sleep_environment',
+      'sleep': 'inadequate_sleep_environment',
+      'bedding': 'inadequate_sleep_environment',
+      'suffocation': 'inadequate_sleep_environment',
+      'pillow': 'inadequate_sleep_environment',
+      'blanket': 'inadequate_sleep_environment',
+      
+      // Unanchored furniture
+      'anchor': 'unanchored_furniture',
+      'secure furniture': 'unanchored_furniture',
+      'strap': 'unanchored_furniture',
+      'bolt': 'unanchored_furniture',
+      
+      // Window access
+      'window': 'window_access',
+      'sill': 'window_access',
+      'screen': 'window_access',
+      
+      // Loose objects
+      'loose': 'loose_objects',
+      'unsecured': 'loose_objects',
+      'object': 'loose_objects',
+      'decor': 'loose_objects',
+      
+      // Open storage
+      'open': 'open_storage',
+      'storage': 'open_storage',
+      'shelf': 'open_storage',
+      'cabinet': 'open_storage',
+      'drawer': 'open_storage',
+      
+      // Supervision
+      'supervision': 'supervision_risk',
+      'supervise': 'supervision_risk',
+      'monitor': 'supervision_risk',
+      'watch': 'supervision_risk',
+      
+      // Visibility
+      'visibility': 'obstructed_visibility',
+      'view': 'obstructed_visibility',
+      'see': 'obstructed_visibility',
+      'blind spot': 'obstructed_visibility'
+    };
+
+    // Check for keyword matches first to avoid API calls for simple cases
+    const lowerDescription = hazardDescription.toLowerCase();
+    for (const [keyword, category] of Object.entries(keywordMap)) {
+      if (lowerDescription.includes(keyword)) {
+        return category as HazardCategory;
+      }
+    }
+    
+    // If no keyword match, use OpenAI to categorize
+    const prompt = `
+    You are a safety expert categorizing baby hazards. Given the following hazard description:
+    
+    "${hazardDescription}"
+    
+    Assign it to ONE of the following categories:
+    ${HAZARD_CATEGORIES.join(", ")}
+    
+    Respond with ONLY the category name as a string with no additional text, quotes, or explanation.
+    Example response: tip_over
+    `;
+
+    const response = await openai.chat.completions.create({
+      model: DEFAULT_MODEL,
+      messages: [
+        {
+          role: "system",
+          content: "You are a precise categorization assistant that responds with only the exact category name from a provided list."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      max_tokens: 20,
+      temperature: 0.2
+    });
+
+    const categoryResponse = response.choices[0].message.content?.trim().toLowerCase();
+    
+    // Verify the response is a valid category
+    if (categoryResponse && HAZARD_CATEGORIES.includes(categoryResponse as HazardCategory)) {
+      return categoryResponse as HazardCategory;
+    }
+    
+    // Default fallback if OpenAI response is invalid
+    return "supervision_risk";
+  } catch (error) {
+    console.error("Error categorizing hazard:", error);
+    // Default fallback category if we can't get a valid response
+    return "supervision_risk";
+  }
 }
 
 export async function analyzeImage(base64Image: string, childInfo?: ChildInfo): Promise<AnalysisResult> {
