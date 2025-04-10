@@ -7,7 +7,7 @@ import AnalysisResult from "@/components/AnalysisResult";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AppSession } from "@/App";
-import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus, RefreshCw } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/hooks/use-toast";
 
@@ -23,6 +23,7 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Redirect if no session
   useEffect(() => {
@@ -32,11 +33,18 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
   }, [session, setLocation]);
 
   // Fetch analysis results
-  const { data: analyses, isLoading, isError } = useQuery<Analysis[]>({
+  const { data: analyses, isLoading, isError, refetch } = useQuery<Analysis[]>({
     queryKey: [session ? `/api/analyses/${session.sessionId}` : null],
     enabled: !!session,
     refetchInterval: isInitialLoading ? 2000 : false, // Poll every 2 seconds while initial loading
   });
+  
+  // Refresh analysis when component mounts or becomes visible
+  useEffect(() => {
+    if (session) {
+      refetch();
+    }
+  }, [session, refetch]);
 
   // Handle showing initial loading state
   useEffect(() => {
@@ -122,9 +130,31 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
             {/* Results */}
             {!isLoading && !isError && !isInitialLoading && (
               <div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">
-                  Safety Analysis Results
-                </h2>
+                <div className="flex justify-between items-center mb-6">
+                  <h2 className="text-2xl font-bold text-gray-900">
+                    Safety Analysis Results
+                  </h2>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => {
+                      setIsRefreshing(true);
+                      refetch().finally(() => {
+                        setIsRefreshing(false);
+                        toast({
+                          title: "Refreshed",
+                          description: "Analysis results have been updated.",
+                        });
+                      });
+                    }}
+                    title="Refresh analyses"
+                    className="flex items-center gap-1"
+                    disabled={isRefreshing}
+                  >
+                    <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+                    <span className="hidden sm:inline">{isRefreshing ? "Refreshing..." : "Refresh"}</span>
+                  </Button>
+                </div>
 
                 {analyses && analyses.length > 0 ? (
                   // Sort analyses by risk level (highest first)
