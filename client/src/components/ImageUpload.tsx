@@ -170,6 +170,28 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
           Supports JPG, PNG, HEIC - Max 10MB per image
         </p>
       </div>
+      
+      {/* Analyze button moved up, appears right after the upload section */}
+      <div className="flex justify-center mt-5">
+        <Button 
+          onClick={uploadImages} 
+          disabled={isUploading || images.length === 0} 
+          size="lg"
+          className="bg-orange-500 hover:bg-orange-600 font-semibold px-8"
+        >
+          {isUploading ? (
+            <>
+              <Spinner className="mr-2 h-4 w-4" />
+              Uploading...
+            </>
+          ) : (
+            <>
+              Analyze Photos
+              <Upload className="ml-2 h-4 w-4" />
+            </>
+          )}
+        </Button>
+      </div>
 
       {images.length > 0 && (
         <div className="mt-8">
@@ -205,22 +227,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
                 </div>
               </div>
             ))}
-          </div>
-
-          <div className="flex justify-end mt-6">
-            <Button onClick={uploadImages} disabled={isUploading} size="lg">
-              {isUploading ? (
-                <>
-                  <Spinner className="mr-2 h-4 w-4" />
-                  Uploading...
-                </>
-              ) : (
-                <>
-                  Analyze
-                  <Upload className="ml-1 h-4 w-4" />
-                </>
-              )}
-            </Button>
           </div>
         </div>
       )}
