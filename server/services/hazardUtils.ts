@@ -1,7 +1,12 @@
-// Shared utilities for handling hazards across email and PDF generators
+/**
+ * Utility functions for handling hazards across different parts of the application
+ * This includes logic for consolidating similar hazards for reports
+ */
 
 /**
- * Consolidates similar hazards into meaningful groups to provide cleaner, more organized reports
+ * Consolidates similar hazards to avoid repetitive recommendations
+ * Used by both PDF generator and email service
+ * 
  * @param hazards Array of hazards to consolidate
  * @returns Array of consolidated hazards
  */

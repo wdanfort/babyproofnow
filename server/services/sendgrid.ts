@@ -54,9 +54,14 @@ interface SendReportParams {
   firstName?: string;
   lastName?: string;
   notificationPreferences?: boolean;
+  childInfo?: {
+    childAge?: string | null;
+    developmentStage?: string | null;
+    homeType?: string | null;
+  };
 }
 
-export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, firstName, lastName, notificationPreferences = true }: SendReportParams): Promise<boolean> {
+export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, firstName, lastName, notificationPreferences = true, childInfo }: SendReportParams): Promise<boolean> {
   // Check if SendGrid is configured properly before attempting to send email
   if (!hasSendGridKey) {
     console.error('Cannot send email: SendGrid API key is missing or invalid');
