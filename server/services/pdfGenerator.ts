@@ -84,7 +84,7 @@ export async function generateSafetyReportPdf(
          .text('BabyProofNow', { align: 'center' })
          .fontSize(14)
          .fillColor('#666')
-         .text('AI-Powered Babyproofing Assistant', { align: 'center' })
+         .text('AI-Powered Babyproofing Consultant', { align: 'center' })
          .moveDown(1);
       
       doc.fontSize(20)
