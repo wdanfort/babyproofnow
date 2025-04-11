@@ -121,9 +121,23 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
       
       if (response.ok) {
         const result = await response.json();
+        
+        // Custom feedback messages based on feedback type
+        let message = "Thank you for helping us improve!";
+        let title = "Feedback submitted";
+        
+        if (feedbackType === 'thumbs_up') {
+          message = "We're glad this recommendation was helpful!";
+        } else if (feedbackType === 'thumbs_down') {
+          message = "We'll use your feedback to improve our recommendations.";
+        } else if (feedbackType === 'remove') {
+          message = "This item will be removed from your final report.";
+          title = "Item removed";
+        }
+        
         toast({
-          title: "Feedback submitted",
-          description: "Thank you for helping us improve!",
+          title: title,
+          description: message,
           variant: "default"
         });
       } else {
