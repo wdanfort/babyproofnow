@@ -195,8 +195,48 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
   });
 
   const removeImage = (id: string) => {
+    // Prevent removal during upload
+    if (isUploading) {
+      toast({
+        title: "Upload in progress",
+        description: "Please wait for the upload to complete before removing images.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setImages((prevImages) => {
+      const imageToRemove = prevImages.find((image) => image.id === id);
+      
+      // If this is a previously uploaded image with an analysis ID, also remove it from localStorage
+      if (imageToRemove && 'analysisId' in imageToRemove) {
+        try {
+          const analysisId = (imageToRemove as any).analysisId;
+          if (analysisId && sessionId) {
+            // Remove from localStorage map
+            const savedImagePreviews = localStorage.getItem(`imagePreviewMap_${sessionId}`);
+            if (savedImagePreviews) {
+              try {
+                const savedImages = JSON.parse(savedImagePreviews);
+                const key = `analysis_${analysisId}`;
+                if (key in savedImages) {
+                  delete savedImages[key];
+                  localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
+                  console.log(`Removed image for analysis ${analysisId} from localStorage`);
+                }
+              } catch (e) {
+                console.error("Error parsing localStorage image previews during removal:", e);
+              }
+            }
+          }
+        } catch (error) {
+          console.error("Error removing image from localStorage:", error);
+        }
+      }
+      
+      // Remove the image from state
       const updatedImages = prevImages.filter((image) => image.id !== id);
+      console.log(`Removed image ${id}, remaining: ${updatedImages.length}`);
       return updatedImages;
     });
   };
