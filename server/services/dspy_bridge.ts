@@ -12,6 +12,9 @@ export async function callDspyAnalyzeImage(
   childInfo?: ChildInfo
 ): Promise<AnalysisResult> {
   return new Promise((resolve, reject) => {
+    let pythonProcess: ReturnType<typeof spawn> | null = null;
+    let timeoutId: NodeJS.Timeout | null = null;
+    
     try {
       // Prepare input data for the Python script
       const inputData = {
@@ -21,21 +24,23 @@ export async function callDspyAnalyzeImage(
         childInfo
       };
       
-      // Spawn the Python process
-      const pythonProcess = spawn('python3', ['server/services/dspy_modules.py', JSON.stringify(inputData)]);
-      
       // Set a timeout for the operation (90 seconds)
       const timeoutMs = 90000;
-      const timeoutId = setTimeout(() => {
+      timeoutId = setTimeout(() => {
         console.error(`DSPy analysis timed out after ${timeoutMs/1000} seconds`);
         // If we have a process, try to kill it
-        try {
-          pythonProcess.kill('SIGTERM');
-        } catch (e) {
-          console.error('Error killing pythonProcess:', e);
+        if (pythonProcess) {
+          try {
+            pythonProcess.kill('SIGTERM');
+          } catch (e) {
+            console.error('Error killing pythonProcess:', e);
+          }
         }
         reject(new Error('Image analysis timed out. Please try again.'));
       }, timeoutMs);
+      
+      // Spawn the Python process
+      pythonProcess = spawn('python3', ['server/services/dspy_modules.py', JSON.stringify(inputData)]);
       
       let dataString = '';
       let errorString = '';
