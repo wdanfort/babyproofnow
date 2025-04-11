@@ -322,14 +322,6 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                           <ThumbsUp className="h-5 w-5" />
                         </button>
                         <button
-                          onClick={() => submitFeedback(index, 'thumbs_down')}
-                          className="p-1 rounded-full hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"
-                          aria-label="Thumbs down"
-                          title="This wasn't helpful"
-                        >
-                          <ThumbsDown className="h-5 w-5" />
-                        </button>
-                        <button
                           onClick={() => submitFeedback(index, 'remove')}
                           className="p-1 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors"
                           aria-label="Remove"
@@ -344,16 +336,10 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                   {/* Enhanced Feedback confirmation */}
                   {sessionId && analysisId && hazardFeedback[index] && (
                     <div className="mt-3 pt-2 border-t border-gray-100 flex items-center justify-center">
-                      {hazardFeedback[index] === 'thumbs_up' && (
+                      {(hazardFeedback[index] === 'thumbs_up' || hazardFeedback[index] === 'thumbs_down') && (
                         <div className="text-xs text-green-600 flex items-center">
                           <CheckCircle2 className="h-4 w-4 mr-1" />
-                          Thank you for your positive feedback!
-                        </div>
-                      )}
-                      {hazardFeedback[index] === 'thumbs_down' && (
-                        <div className="text-xs text-amber-600 flex items-center">
-                          <CheckCircle2 className="h-4 w-4 mr-1" />
-                          We'll improve our recommendations. Thank you!
+                          Thank you for your feedback!
                         </div>
                       )}
                       {hazardFeedback[index] === 'remove' && (
