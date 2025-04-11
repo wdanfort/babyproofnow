@@ -134,11 +134,12 @@ export const hazardFeedback = pgTable("hazard_feedback", {
   feedback_type: text("feedback_type").notNull(), // thumbs_up, thumbs_down, remove
   hazard_category: text("hazard_category").notNull(), // From HAZARD_CATEGORIES
   prompt_id: text("prompt_id"), // The prompt or template ID used to generate this hazard
-  model_version: text("model_version"), // The AI model version used (e.g., "gpt-4o")
+  model_version: text("model_version").notNull(), // The AI model version used (e.g., "gpt-4o")
   affiliate_product_type: text("affiliate_product_type"), // The type of product recommended
   affiliate_url: text("affiliate_url"), // The URL of the affiliate product
-  clicked_at: timestamp("clicked_at"), // When the affiliate link was clicked (if at all)
-  converted_at: timestamp("converted_at"), // When the affiliate link led to a purchase (if at all)
+  // Note: clicked_at and converted_at are not in the actual table
+  // clicked_at: timestamp("clicked_at"), // When the affiliate link was clicked (if at all)
+  // converted_at: timestamp("converted_at"), // When the affiliate link led to a purchase (if at all)
   created_at: timestamp("created_at").defaultNow().notNull(),
   session_id: text("session_id").notNull(),
 });
