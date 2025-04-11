@@ -46,20 +46,25 @@ export async function callDspyAnalyzeImage(
       let errorString = '';
       
       // Collect data from stdout
-      pythonProcess.stdout.on('data', (data) => {
+      // TypeScript non-null assertion for stdout (will always be available for this spawn command)
+      pythonProcess.stdout?.on('data', (data) => {
         dataString += data.toString();
       });
       
       // Collect any errors
-      pythonProcess.stderr.on('data', (data) => {
-        errorString += data.toString();
-        console.error(`Python stderr: ${data}`);
-      });
+      if (pythonProcess.stderr) {
+        pythonProcess.stderr.on('data', (data) => {
+          errorString += data.toString();
+          console.error(`Python stderr: ${data}`);
+        });
+      }
       
       // Handle process completion
       pythonProcess.on('close', (code) => {
         // Clear the timeout since process has completed
-        clearTimeout(timeoutId);
+        if (timeoutId) {
+          clearTimeout(timeoutId);
+        }
         
         if (code !== 0) {
           console.error(`Python process exited with code ${code}`);
@@ -112,7 +117,9 @@ export async function callDspyAnalyzeImage(
       // Handle process errors
       pythonProcess.on('error', (err) => {
         // Clear the timeout since we've encountered an error
-        clearTimeout(timeoutId);
+        if (timeoutId) {
+          clearTimeout(timeoutId);
+        }
         console.error('Failed to start Python process:', err);
         reject(err);
       });
