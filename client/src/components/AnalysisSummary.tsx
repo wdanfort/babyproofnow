@@ -265,20 +265,10 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
       });
     }
     
-    // If we still don't have any products, add some common safety recommendations
-    if (productMap.size === 0) {
-      // Only add products that are generally safe to recommend for any household with children
-      const safeGeneralProducts = [
-        { type: "outlet_cover", description: "Electrical outlet covers", link: "https://amzn.to/4jqtljj" },
-        { type: "magnetic_cabinet_latch", description: "Magnetic latches for cabinet security", link: "https://amzn.to/3Yfykvd" },
-        { type: "corner_protector", description: "Corner protectors for tables and countertops", link: "https://amzn.to/4i9vBdO" }
-      ];
-      
-      // Add these basic safety products
-      safeGeneralProducts.forEach(product => {
-        productMap.set(product.type, { product, count: 1 });
-      });
-    }
+    // Remove default products feature
+    // No longer adding default products when none are found
+    console.log(`Final product map size: ${productMap.size} products`);
+    // If no products are found, we'll show no products section
     
     // Get up to 6 products to display (to avoid overcrowding)
     return Array.from(productMap.values()).slice(0, 6);

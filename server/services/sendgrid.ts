@@ -356,84 +356,66 @@ export async function sendSafetyReport({ to, analyses, subscribedToNewsletter, f
                       ` : ''}
                     </div>
                     
-                    <div style="margin-top: 20px; border-top: 1px solid #e5e7eb; padding-top: 12px;">
-                      <p style="margin: 0 0 12px 0; font-weight: bold; font-size: 14px;">Recommended Safety Products:</p>
+                    ${(() => {
+                      // Start of Recommended Safety Products section - only show if we actually have products after filtering
+                      const productMap = new Map();
                       
-                      ${(() => {
-                        // Keywords that should NOT have product recommendations
-                        const noRecommendationKeywords = [
-                          'crib', 'blanket', 'bumper', 'pillow', 'stuffed animal', 
-                          'toy', 'suffocation', 'cord', 'blind cord', 'window blind',
-                          'pool', 'water', 'bathtub', 'drowning', 'medicine', 'medication',
-                          'chemical', 'cleaning supply', 'detergent', 'poison', 
-                          'supervision', 'supervise', 'monitor', 'allergen', 'temperature'
-                        ];
-                        
-                        // Extract unique affiliate products across all hazards
-                        const productMap = new Map();
-                        
-                        analyses.forEach(analysis => {
-                          const hazards = analysis.hazards || [];
-                          hazards.forEach((hazard: any) => {
-                            if (hazard.affiliate_product) {
-                              // Check if this hazard should have a product recommendation
-                              const hazardText = (hazard.description + ' ' + hazard.recommendation).toLowerCase();
-                              const shouldSkipRecommendation = noRecommendationKeywords.some(keyword => 
-                                hazardText.includes(keyword)
-                              );
-                              
-                              if (!shouldSkipRecommendation) {
-                                const { type } = hazard.affiliate_product;
-                                if (productMap.has(type)) {
-                                  productMap.get(type).count += 1;
-                                } else {
-                                  productMap.set(type, { 
-                                    product: hazard.affiliate_product, 
-                                    count: 1 
-                                  });
-                                }
+                      // Extract unique affiliate products across all hazards
+                      analyses.forEach(analysis => {
+                        const hazards = analysis.hazards || [];
+                        hazards.forEach((hazard: any) => {
+                          if (hazard.affiliate_product) {
+                            // Only show if this hazard should have a product recommendation
+                            const hazardText = (hazard.description + ' ' + hazard.recommendation).toLowerCase();
+                            const shouldSkipRecommendation = noRecommendationKeywords.some(keyword => 
+                              hazardText.includes(keyword)
+                            );
+                            
+                            if (!shouldSkipRecommendation) {
+                              const { type } = hazard.affiliate_product;
+                              if (productMap.has(type)) {
+                                productMap.get(type).count += 1;
+                              } else {
+                                productMap.set(type, { 
+                                  product: hazard.affiliate_product, 
+                                  count: 1 
+                                });
                               }
                             }
-                          });
+                          }
                         });
-                        
-                        // If we don't have any products, we should add some common safety recommendations
-                        if (productMap.size === 0) {
-                          // Only add products that are generally safe to recommend for any household with children
-                          const safeGeneralProducts = [
-                            "outlet_cover", "magnetic_cabinet_latch", "corner_protector"
-                          ];
-                          
-                          // Add these basic safety products
-                          safeGeneralProducts.forEach(type => {
-                            const product = getAffiliateProductByType(type);
-                            if (product) {
-                              productMap.set(type, { product, count: 1 });
-                            }
-                          });
-                        }
-                        
-                        // Limit to max 3 products in Safety Snapshot
-                        const topProducts = Array.from(productMap.values()).slice(0, 3);
-                        
-                        return `
-                          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
-                            ${topProducts.map(({ product, count }) => `
-                              <div style="flex: 1; min-width: 150px; border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden; background-color: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-                                <div style="background-color: #fff7ed; border-bottom: 1px solid #fed7aa; padding: 8px 10px;">
-                                  <h4 style="margin: 0; font-size: 14px; color: #f97316;">${product.description}</h4>
-                                </div>
-                                <div style="padding: 10px;">
-                                  <a href="${product.link}" target="_blank" rel="notrack" style="display: block; background-color: #f97316; color: white; text-decoration: none; padding: 6px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; text-align: center;">Buy on Amazon</a>
-                                </div>
-                              </div>
-                            `).join('')}
+                      });
+                      
+                      // No longer adding default products when none are found
+                      console.log(`Email template found ${productMap.size} affiliate products`);
+                      
+                      // Only show products section if we have at least one product
+                      if (productMap.size === 0) {
+                        return ''; // Return empty string if no products
+                      }
+                      
+                      // Limit to max 3 products in Safety Snapshot
+                      const topProducts = Array.from(productMap.values()).slice(0, 3);
+                      
+                      return `
+                      <div style="margin-top: 20px; border-top: 1px solid #e5e7eb; padding-top: 12px;">
+                        <p style="margin: 0 0 12px 0; font-weight: bold; font-size: 14px;">Recommended Safety Products:</p>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">${topProducts.map(({ product, count }) => `
+                          <div style="flex: 1; min-width: 150px; border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden; background-color: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                            <div style="background-color: #fff7ed; border-bottom: 1px solid #fed7aa; padding: 8px 10px;">
+                              <h4 style="margin: 0; font-size: 14px; color: #f97316;">${product.description}</h4>
+                            </div>
+                            <div style="padding: 10px;">
+                              <a href="${product.link}" target="_blank" rel="notrack" style="display: block; background-color: #f97316; color: white; text-decoration: none; padding: 6px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; text-align: center;">Buy on Amazon</a>
+                            </div>
                           </div>
-                          <p style="margin: 5px 0 0 0; font-size: 11px; color: #666; font-style: italic;">
-                            As an Amazon Associate I earn from qualifying purchases
-                          </p>
-                        `;
-                      })()}
+                        `).join('')}
+                        </div>
+                        <p style="margin: 5px 0 0 0; font-size: 11px; color: #666; font-style: italic;">
+                          As an Amazon Associate I earn from qualifying purchases
+                        </p>
+                      </div>`;
+                    })()}
                     </div>
                   </div>
                 </div>

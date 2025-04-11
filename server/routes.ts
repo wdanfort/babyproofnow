@@ -438,6 +438,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .map(h => h.affiliate_product);
       });
       
+      console.log(`Filtered affiliate products count after removing feedback: ${allAffiliateProducts.length}`);
+      
       // Debug information
       console.log('Found affiliate products for summary:', allAffiliateProducts.length);
       allAffiliateProducts
