@@ -401,6 +401,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
         });
       }
     } finally {
+      // Clear the timeout and any displayed toast
+      clearTimeout(longUploadTimeoutId);
+      if (timeoutToast) {
+        timeoutToast.dismiss();
+      }
       setIsUploading(false);
     }
   };
