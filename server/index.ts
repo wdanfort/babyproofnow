@@ -5,8 +5,9 @@ import { setupVite, serveStatic, log } from "./vite";
 const app = express();
 // Trust proxy to make rate limiting work with X-Forwarded-For headers
 app.set('trust proxy', true);
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+// Increase timeouts for OpenAI API calls
+app.use(express.json({ limit: '25mb' }));
+app.use(express.urlencoded({ extended: false, limit: '25mb' }));
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -40,6 +41,9 @@ app.use((req, res, next) => {
 
 (async () => {
   const server = await registerRoutes(app);
+  
+  // Set longer timeout for server requests to accommodate OpenAI processing times
+  server.timeout = 120000; // 2 minutes
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
