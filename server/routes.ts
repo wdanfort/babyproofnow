@@ -48,6 +48,8 @@ const uploadRateLimit = rateLimit({
   message: { success: false, message: 'Too many uploads from this IP, please try again in an hour.' },
   standardHeaders: true,
   legacyHeaders: false,
+  // Extend the timeout for rate limiter requests to accommodate slower OpenAI responses
+  requestWaitTimeout: 60000, // 60 seconds
   // Customize IP extraction so it's compatible with trust proxy
   keyGenerator: (request) => {
     // Use X-Forwarded-For if present (when behind proxy), otherwise use IP
