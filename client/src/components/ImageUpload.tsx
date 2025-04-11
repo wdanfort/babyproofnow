@@ -203,21 +203,22 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
               
               // Try to get existing map from localStorage
               const existingMap = localStorage.getItem(`imagePreviewMap_${sessionId}`);
-              let imageMap = {};
+              let imageMap: Record<string, string> = {};
               
               if (existingMap) {
                 try {
-                  imageMap = JSON.parse(existingMap);
+                  imageMap = JSON.parse(existingMap) as Record<string, string>;
                 } catch (e) {
                   console.error("Error parsing existing image map:", e);
                 }
               }
               
               // Add the new image to the map
-              imageMap[imageKey] = result.imageUrl;
+              const typedMap: Record<string, string> = imageMap as Record<string, string>;
+              typedMap[imageKey] = result.imageUrl;
               
               // Save the updated map back to localStorage
-              localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(imageMap));
+              localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(typedMap));
               console.log(`Saved image for analysis ${result.analysisId} to localStorage`);
             }
 

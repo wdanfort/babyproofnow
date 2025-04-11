@@ -163,7 +163,7 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                       roomType={analysis.room_type}
                       riskLevel={analysis.risk_level}
                       hazards={analysis.hazards}
-                      imageUrl={imagePreviewMap[`analysis_${analysis.id}`]}
+                      imageUrl={analysis.imageUrl || imagePreviewMap[`analysis_${analysis.id}`]}
                       sessionId={session.sessionId}
                       analysisId={analysis.id}
                       onImageLoaded={(imageUrl) => {
