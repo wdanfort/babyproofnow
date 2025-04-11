@@ -184,6 +184,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`Analysis saved with ID: ${analysis.id}`);
         
         // Return success with analysis data, including image data for the frontend to save in localStorage
+        const imageData = `data:${req.file.mimetype};base64,${base64Image}`;
+        
+        // Save this image URL to a temporary object in memory
+        // This allows us to send it back when the analysis page fetches results
+        if (!global.sessionImages) {
+          (global as any).sessionImages = {};
+        }
+        if (!(global as any).sessionImages[sessionId]) {
+          (global as any).sessionImages[sessionId] = {};
+        }
+        (global as any).sessionImages[sessionId][analysis.id] = imageData;
+        
         res.status(200).json({
           success: true,
           filename: req.file.originalname,
@@ -192,7 +204,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           roomType: analysisResult.roomType,
           riskLevel: analysisResult.overallRiskLevel,
           hazards: analysisResult.hazards,
-          imageUrl: `data:${req.file.mimetype};base64,${base64Image}`
+          imageUrl: imageData
         });
         
       } catch (analysisError) {
@@ -232,7 +244,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         feedbackMap.set(key, feedback);
       });
       
-      // Attach feedback to each hazard
+      // Attach feedback to each hazard and add image data if available
       const processedAnalyses = analyses.map(analysis => {
         // Clone analysis to avoid modifying the original
         const processedAnalysis = { ...analysis };
@@ -250,6 +262,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
               feedback: feedback ? feedback.feedback_type : null
             };
           });
+        }
+        
+        // Add the image data if it's available in global memory
+        if ((global as any).sessionImages && 
+            (global as any).sessionImages[sessionId] && 
+            (global as any).sessionImages[sessionId][analysis.id]) {
+          (processedAnalysis as any).imageUrl = (global as any).sessionImages[sessionId][analysis.id];
         }
         
         return processedAnalysis;
