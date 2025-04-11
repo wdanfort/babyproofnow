@@ -84,6 +84,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   
   // Use imageUrl for the image display (sent in-memory)
   const imageSource = imageUrl;
+  console.log(`Analysis ${analysisId} image source:`, imageSource ? 'Present (start of URL: ' + imageSource.substring(0, 30) + '...)' : 'Missing');
   
   // Function to handle feedback submissions
   const submitFeedback = async (hazardIndex: number, feedbackType: string) => {
