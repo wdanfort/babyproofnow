@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -36,6 +36,23 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   const { toast } = useToast();
   // Track which hazards have received feedback
   const [hazardFeedback, setHazardFeedback] = useState<Record<number, string>>({});
+  
+  // Initialize feedback from hazards that already have feedback
+  useEffect(() => {
+    // Check if hazards have feedback property (it would be added by the API)
+    const initialFeedback: Record<number, string> = {};
+    
+    hazards.forEach((hazard, index) => {
+      if (hazard.feedback) {
+        initialFeedback[index] = hazard.feedback;
+      }
+    });
+    
+    // Only update state if we have initial feedback
+    if (Object.keys(initialFeedback).length > 0) {
+      setHazardFeedback(initialFeedback);
+    }
+  }, [hazards]);
   // Helper function to format room type
   const formatRoomType = (type: string) => {
     return type

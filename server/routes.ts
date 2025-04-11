@@ -276,6 +276,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'No analyses found for this session' });
       }
       
+      // Get all hazard feedback for this session to filter out removed hazards
+      const feedbacks = await storage.getHazardFeedbackBySession(sessionId);
+      console.log(`Found ${feedbacks.length} feedback entries for summary of session ${sessionId}`);
+      
+      // Map feedback by analysis_id and hazard_index
+      const feedbackMap = new Map();
+      feedbacks.forEach(feedback => {
+        const key = `${feedback.analysis_id}_${feedback.hazard_index}`;
+        feedbackMap.set(key, feedback);
+      });
+      
       // Ensure hazards are properly parsed from JSON if stored as string
       analyses.forEach(analysis => {
         if (typeof analysis.hazards === 'string') {
@@ -307,12 +318,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       
       // Get the highest risk hazards (top 3) with room information
+      // Also filter out hazards that have been marked for removal
       const allHazards = analyses.flatMap(a => 
-        a.hazards.map(h => ({
-          ...h,
-          roomType: a.room_type,
-          roomId: a.id
-        }))
+        a.hazards
+          // Filter out any hazards marked for removal
+          .filter((h, index) => {
+            const key = `${a.id}_${index}`;
+            const feedback = feedbackMap.get(key);
+            return !feedback || feedback.feedback_type !== 'remove';
+          })
+          .map(h => ({
+            ...h,
+            roomType: a.room_type,
+            roomId: a.id
+          }))
       );
       const sortedHazards = [...allHazards].sort((a, b) => b.risk_level - a.risk_level);
       const topHazards = sortedHazards.slice(0, 3);
@@ -402,11 +421,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       // Extract all affiliate products for the summary page
+      // Also filter out products from hazards marked for removal
       const allAffiliateProducts = analyses.flatMap(a => {
         if (!a.hazards || !Array.isArray(a.hazards)) return [];
         
         return a.hazards
-          .filter(h => h && h.affiliate_product)
+          .filter((h, index) => {
+            // Filter out if hazard is removed
+            const key = `${a.id}_${index}`;
+            const feedback = feedbackMap.get(key);
+            const isRemoved = feedback && feedback.feedback_type === 'remove';
+            
+            // Only keep if has affiliate product and is not removed
+            return h && h.affiliate_product && !isRemoved;
+          })
           .map(h => h.affiliate_product);
       });
       
@@ -534,6 +562,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log('No analyses found for email report');
           return res.status(400).json({ message: 'No analyses found for this session. Please upload and analyze at least one photo first.' });
         }
+        
+        // Get all hazard feedback for this session to filter out removed hazards
+        const feedbacks = await storage.getHazardFeedbackBySession(sessionId);
+        console.log(`Found ${feedbacks.length} feedback entries for email report of session ${sessionId}`);
+        
+        // Map feedback by analysis_id and hazard_index
+        const feedbackMap = new Map();
+        feedbacks.forEach(feedback => {
+          const key = `${feedback.analysis_id}_${feedback.hazard_index}`;
+          feedbackMap.set(key, feedback);
+        });
+        
+        // Filter out hazards marked for removal
+        analyses.forEach(analysis => {
+          if (analysis.hazards && Array.isArray(analysis.hazards)) {
+            analysis.hazards = analysis.hazards.filter((hazard, index) => {
+              const key = `${analysis.id}_${index}`;
+              const feedback = feedbackMap.get(key);
+              return !feedback || feedback.feedback_type !== 'remove';
+            });
+          }
+        });
         
         // Ensure hazards are properly parsed from JSON if stored as string
         analyses.forEach(analysis => {
