@@ -7,6 +7,9 @@ import heroImage from "../assets/HeroBabyProofNow.png";
 import nurseryImage from "../assets/nursery.png";
 import livingroomImage from "../assets/livingroom.png";
 import mascotImage from "../assets/faviconBabyproofnow.png";
+import newParentsImage from "../assets/new-parents.png";
+import grandparentsImage from "../assets/grandparents.png";
+import vacationTravelersImage from "../assets/vacation-travelers.png";
 import { 
   Dialog,
   DialogContent, 
@@ -304,6 +307,80 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                   child safety guidelines. While our technology is sophisticated, it's designed to supplement, 
                   not replace, your own careful assessment and professional advice.
                 </p>
+              </div>
+            </div>
+          </div>
+          
+          {/* Who It's For Section */}
+          <div className="mt-16">
+            <div className="lg:text-center mb-8">
+              <h2 className="text-base text-warmOrange font-semibold tracking-wide uppercase">
+                Who It's For
+              </h2>
+              <p className="mt-2 text-2xl leading-8 font-bold tracking-tight text-warmBrown sm:text-3xl">
+                Safety for every family situation
+              </p>
+              <p className="mt-4 max-w-2xl text-lg text-gray-600 lg:mx-auto">
+                Discover how BabyProofNow helps families at different stages protect their little ones.
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+              {/* New or Expecting Parents */}
+              <div className="card bg-warmBeige/10 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                <div className="h-48 overflow-hidden">
+                  <img 
+                    src={newParentsImage} 
+                    alt="New parent watching baby crawl near hazards"
+                    className="w-full h-full object-cover transition-transform hover:scale-105 duration-500"
+                  />
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-warmBrown mb-2">
+                    New or Expecting Parents
+                  </h3>
+                  <p className="text-gray-600">
+                    From nursery setup to first steps, we help new parents spot hidden hazards in their home as their baby grows. Upload photos of your space and get a personalized safety report—fast.
+                  </p>
+                </div>
+              </div>
+              
+              {/* Grandparents & Caregivers */}
+              <div className="card bg-warmBeige/10 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                <div className="h-48 overflow-hidden">
+                  <img 
+                    src={grandparentsImage} 
+                    alt="Grandparents with visiting grandchild and safety hazards"
+                    className="w-full h-full object-cover transition-transform hover:scale-105 duration-500"
+                  />
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-warmBrown mb-2">
+                    Grandparents & Caregivers
+                  </h3>
+                  <p className="text-gray-600">
+                    Watching your grandchild or someone else's kids for the weekend? We'll help you make your home safer for little visitors—even if it's been years since a baby's been around.
+                  </p>
+                </div>
+              </div>
+              
+              {/* Vacation Travelers */}
+              <div className="card bg-warmBeige/10 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                <div className="h-48 overflow-hidden">
+                  <img 
+                    src={vacationTravelersImage} 
+                    alt="Parents checking rental property for baby safety hazards"
+                    className="w-full h-full object-cover transition-transform hover:scale-105 duration-500"
+                  />
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-warmBrown mb-2">
+                    Vacation Travelers
+                  </h3>
+                  <p className="text-gray-600">
+                    Headed to a short-term rental like Airbnb or Vrbo? Just upload photos or listing screenshots, and we'll flag the potential risks before you even finish booking.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
