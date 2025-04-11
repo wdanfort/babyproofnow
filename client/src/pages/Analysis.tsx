@@ -218,7 +218,15 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                             [`analysis_${analysis.id}`]: imageUrl
                           };
                           setImagePreviewMap(newMap);
-                          localStorage.setItem(`imagePreviewMap_${session.sessionId}`, JSON.stringify(newMap));
+                          
+                          // Try to save to localStorage with error handling
+                          try {
+                            localStorage.setItem(`imagePreviewMap_${session.sessionId}`, JSON.stringify(newMap));
+                          } catch (error) {
+                            console.warn('Failed to save image to localStorage - likely quota exceeded:', error);
+                            // Continue without storing in localStorage - images will still display in current session
+                            // but won't persist if user refreshes page
+                          }
                         }
                       }}
                     />

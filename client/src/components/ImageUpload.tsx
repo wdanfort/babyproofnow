@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ImagePlus, X, Upload } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner"; 
 import { useToast } from "@/hooks/use-toast";
+import { type Toast } from "@/components/ui/toast";
 
 export interface UploadedImage {
   file: File;
@@ -268,7 +269,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
     setIsUploading(true);
     
     // Add a timeout notification for long-running uploads
-    let timeoutToast: { dismiss: () => void } | null = null;
+    let timeoutToast: ReturnType<typeof toast> | null = null;
     const longUploadTimeoutId = setTimeout(() => {
       timeoutToast = toast({
         title: "Image analysis in progress",
@@ -318,9 +319,14 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
               const typedMap: Record<string, string> = imageMap as Record<string, string>;
               typedMap[imageKey] = result.imageUrl;
               
-              // Save the updated map back to localStorage
-              localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(typedMap));
-              console.log(`Saved image for analysis ${result.analysisId} to localStorage`);
+              // Save the updated map back to localStorage with error handling
+              try {
+                localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(typedMap));
+                console.log(`Saved image for analysis ${result.analysisId} to localStorage`);
+              } catch (storageError) {
+                console.warn(`Could not save image to localStorage - likely quota exceeded: ${storageError}`);
+                // Continue without saving to localStorage - the image will still be displayed in current session
+              }
             }
 
             return {
