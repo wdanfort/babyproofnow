@@ -69,6 +69,7 @@ export const hazardSchema = z.object({
     description: z.string(),
     link: z.string(),
   }).optional(),
+  feedback: z.enum(FEEDBACK_TYPES).optional(), // Added to track user feedback
 });
 
 export type Hazard = z.infer<typeof hazardSchema>;
