@@ -108,7 +108,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
       // Filter only image files
-      const imageFiles = acceptedFiles.filter((file) =>
+      let imageFiles = acceptedFiles.filter((file) =>
         file.type.startsWith("image/")
       );
 
@@ -119,6 +119,29 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
           variant: "destructive",
         });
         return;
+      }
+
+      // Check if adding these images would exceed the 30-image batch limit
+      if (images.length + imageFiles.length > 30) {
+        toast({
+          title: "Too many images",
+          description: "Maximum 30 images can be uploaded at once. Please remove some images or upload in smaller batches.",
+          variant: "destructive",
+        });
+        
+        // If there's still room for some images, only add up to the limit
+        if (images.length < 30) {
+          const remainingSlots = 30 - images.length;
+          imageFiles = imageFiles.slice(0, remainingSlots);
+          
+          toast({
+            title: "Batch limit reached",
+            description: `Added ${remainingSlots} images. You've reached the maximum of 30 images per batch.`,
+            variant: "default",
+          });
+        } else {
+          return;
+        }
       }
 
       // Create preview for each image
@@ -132,7 +155,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
 
       setImages((prevImages) => [...prevImages, ...newImages]);
     },
-    [toast]
+    [toast, images]
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -324,6 +347,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
         <Button className="mt-4">Select Photos</Button>
         <p className="text-xs text-gray-500 mt-4">
           Supports JPG, PNG, HEIC - Max 10MB per image
+        </p>
+        <p className="text-xs text-gray-500 mt-1">
+          Maximum 30 images per batch, 50 images per hour
         </p>
       </div>
       
