@@ -228,18 +228,9 @@ export async function categorizeHazard(hazardDescription: string): Promise<Hazar
   }
 }
 
-import { callDspyAnalyzeImage } from './dspy_bridge';
-
 export async function analyzeImage(base64Image: string, childInfo?: ChildInfo): Promise<AnalysisResult> {
   try {
-    // First try to use the DSPy-based implementation
-    try {
-      console.log("Using DSPy for image analysis");
-      return await callDspyAnalyzeImage(base64Image, childInfo);
-    } catch (dspyError) {
-      // If DSPy fails, log the error and fall back to the direct OpenAI implementation
-      console.error("DSPy implementation failed, falling back to OpenAI:", dspyError);
-    }
+    console.log("Using direct OpenAI implementation for image analysis");
     
     // Customize prompt based on child information with updated rules
     let childInfoText = "";
