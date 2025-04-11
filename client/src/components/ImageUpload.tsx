@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ImagePlus, X, Upload } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner"; 
 import { useToast } from "@/hooks/use-toast";
-import { type Toast } from "@/components/ui/toast";
+import { safeLocalStorageSetItem, storeImageMapInLocalStorage } from "@/lib/imageUtils";
 
 export interface UploadedImage {
   file: File;
@@ -71,8 +71,16 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
             // Save the server image to localStorage if it exists but is not yet in localStorage
             if (analysis.imageUrl && !savedImages[`analysis_${analysis.id}`]) {
               savedImages[`analysis_${analysis.id}`] = analysis.imageUrl;
-              localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
-              console.log(`Saved server image for analysis ${analysis.id} to localStorage`);
+              // Use safe localStorage function with error handling
+              const stored = safeLocalStorageSetItem(
+                `imagePreviewMap_${sessionId}`, 
+                JSON.stringify(savedImages)
+              );
+              if (stored) {
+                console.log(`Saved server image for analysis ${analysis.id} to localStorage`);
+              } else {
+                console.warn(`Failed to save image to localStorage - quota exceeded`);
+              }
             }
             
             // Create a file object from the preview if possible
@@ -222,7 +230,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
                 const key = `analysis_${analysisId}`;
                 if (key in savedImages) {
                   delete savedImages[key];
-                  localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
+                  safeLocalStorageSetItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
                   console.log(`Removed image for analysis ${analysisId} from localStorage`);
                 }
               } catch (e) {
@@ -319,12 +327,12 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
               const typedMap: Record<string, string> = imageMap as Record<string, string>;
               typedMap[imageKey] = result.imageUrl;
               
-              // Save the updated map back to localStorage with error handling
-              try {
-                localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(typedMap));
+              // Use the utility function to save with compression if needed
+              const success = await storeImageMapInLocalStorage(sessionId, typedMap);
+              if (success) {
                 console.log(`Saved image for analysis ${result.analysisId} to localStorage`);
-              } catch (storageError) {
-                console.warn(`Could not save image to localStorage - likely quota exceeded: ${storageError}`);
+              } else {
+                console.warn(`Could not save image to localStorage - even with compression`);
                 // Continue without saving to localStorage - the image will still be displayed in current session
               }
             }

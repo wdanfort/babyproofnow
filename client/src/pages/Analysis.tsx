@@ -219,14 +219,17 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                           };
                           setImagePreviewMap(newMap);
                           
-                          // Try to save to localStorage with error handling
-                          try {
-                            localStorage.setItem(`imagePreviewMap_${session.sessionId}`, JSON.stringify(newMap));
-                          } catch (error) {
-                            console.warn('Failed to save image to localStorage - likely quota exceeded:', error);
-                            // Continue without storing in localStorage - images will still display in current session
-                            // but won't persist if user refreshes page
-                          }
+                          // Import the storeImageMapInLocalStorage function dynamically to prevent circular dependencies
+                          import('@/lib/imageUtils').then(async ({ storeImageMapInLocalStorage }) => {
+                            // Try to save with compression if needed
+                            const stored = await storeImageMapInLocalStorage(session.sessionId, newMap);
+                            if (!stored) {
+                              console.warn('Could not store images in localStorage even with compression');
+                              // Images will still display in current session but won't persist if user refreshes page
+                            }
+                          }).catch(error => {
+                            console.error('Error importing imageUtils:', error);
+                          });
                         }
                       }}
                     />
