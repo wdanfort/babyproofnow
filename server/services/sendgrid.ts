@@ -146,8 +146,13 @@ export async function sendSafetyReport({
         // Format room type for display (change underscores to spaces, capitalize)
         const roomTypeFormatted = formatRoomType(roomType);
         
-        // Sort hazards by risk level (highest first)
-        const allHazards = roomAnalyses.flatMap(analysis => analysis.hazards || []);
+        // Sort hazards by risk level (highest first) and filter out removed hazards
+        const allHazards = roomAnalyses.flatMap(analysis => {
+          return (analysis.hazards || []).filter(hazard => {
+            // Skip hazards that are marked for removal via feedback
+            return !hazard.feedback || hazard.feedback !== 'remove';
+          });
+        });
         
         // Skip rooms with no hazards
         if (allHazards.length === 0) return '';
@@ -537,7 +542,13 @@ export async function sendSafetyReport({
               
               // Go through analyses grouped by room type to find the highest risk
               Array.from(roomAnalysesMap.entries()).forEach(([roomType, roomAnalyses]) => {
-                const allHazards = roomAnalyses.flatMap(analysis => analysis.hazards);
+                // Filter out hazards that are marked for removal
+                const allHazards = roomAnalyses.flatMap(analysis => {
+                  return (analysis.hazards || []).filter(hazard => {
+                    return !hazard.feedback || hazard.feedback !== 'remove';
+                  });
+                });
+                
                 if (allHazards.length > 0) {
                   const avgRiskLevel = Math.round(
                     allHazards.reduce((sum: any, h: any) => sum + h.risk_level, 0) / allHazards.length
