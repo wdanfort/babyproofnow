@@ -223,6 +223,11 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
     
     // First, collect any products already detected in top hazards
     topHazards.forEach(hazard => {
+      // Skip if the hazard is marked as "removed" via feedback
+      if (hazard.feedback === 'remove') {
+        return;
+      }
+      
       if (hazard.affiliate_product) {
         // Check if this hazard should have a product recommendation
         const hazardText = (hazard.description + ' ' + hazard.recommendation).toLowerCase();
