@@ -274,70 +274,83 @@ export class DatabaseStorage implements IStorage {
 
   // Hazard feedback methods
   async addHazardFeedback(feedback: InsertHazardFeedback): Promise<HazardFeedback> {
-    // Get the analysis to retrieve hazard details
-    const [analysis] = await db
-      .select()
-      .from(analyses)
-      .where(eq(analyses.id, feedback.analysis_id));
-    
-    if (!analysis) {
-      throw new Error(`Analysis with ID ${feedback.analysis_id} not found`);
-    }
-    
-    // Ensure the hazard index is valid
-    if (!analysis.hazards[feedback.hazard_index]) {
-      throw new Error(`Hazard at index ${feedback.hazard_index} not found in analysis ${feedback.analysis_id}`);
-    }
-    
-    const hazard = analysis.hazards[feedback.hazard_index];
-    
-    // Check if feedback already exists
-    const [existingFeedback] = await db
-      .select()
-      .from(hazardFeedback)
-      .where(
-        and(
-          eq(hazardFeedback.analysis_id, feedback.analysis_id),
-          eq(hazardFeedback.hazard_index, feedback.hazard_index)
-        )
-      );
+    try {
+      console.log(`Starting addHazardFeedback for analysis ${feedback.analysis_id}, hazard ${feedback.hazard_index}`);
+      console.log('Feedback data:', JSON.stringify(feedback, null, 2));
       
-    // If feedback exists, update it
-    if (existingFeedback) {
-      console.log(`Updating existing feedback for analysis ${feedback.analysis_id}, hazard ${feedback.hazard_index}`);
+      // Get the analysis to retrieve hazard details
+      const [analysis] = await db
+        .select()
+        .from(analyses)
+        .where(eq(analyses.id, feedback.analysis_id));
       
-      const [updatedFeedback] = await db
-        .update(hazardFeedback)
-        .set({
-          feedback_type: feedback.feedback_type,
-          // Don't update timestamps or other fields
-        })
+      if (!analysis) {
+        throw new Error(`Analysis with ID ${feedback.analysis_id} not found`);
+      }
+      
+      console.log(`Found analysis with room type: ${analysis.room_type}`);
+      
+      // Ensure the hazard index is valid
+      if (!analysis.hazards[feedback.hazard_index]) {
+        throw new Error(`Hazard at index ${feedback.hazard_index} not found in analysis ${feedback.analysis_id}`);
+      }
+      
+      const hazard = analysis.hazards[feedback.hazard_index];
+      console.log(`Found hazard: ${hazard.description}`);
+      
+      // Check if feedback already exists
+      const [existingFeedback] = await db
+        .select()
+        .from(hazardFeedback)
         .where(
           and(
             eq(hazardFeedback.analysis_id, feedback.analysis_id),
             eq(hazardFeedback.hazard_index, feedback.hazard_index)
           )
-        )
-        .returning();
+        );
         
-      return updatedFeedback;
-    }
-    
-    // Otherwise, create new feedback
-    console.log(`Creating new feedback for analysis ${feedback.analysis_id}, hazard ${feedback.hazard_index}`);
-    
-    // Prepare affiliate product info if available
-    let affiliate_product_type = null;
-    let affiliate_url = null;
-    
-    if (hazard.affiliate_product) {
-      affiliate_product_type = hazard.affiliate_product.type;
-      affiliate_url = hazard.affiliate_product.link;
-    }
-    
-    const [newFeedback] = await db
-      .insert(hazardFeedback)
-      .values({
+      // If feedback exists, update it
+      if (existingFeedback) {
+        console.log(`Updating existing feedback for analysis ${feedback.analysis_id}, hazard ${feedback.hazard_index}`);
+        
+        try {
+          const [updatedFeedback] = await db
+            .update(hazardFeedback)
+            .set({
+              feedback_type: feedback.feedback_type,
+              // Don't update timestamps or other fields
+            })
+            .where(
+              and(
+                eq(hazardFeedback.analysis_id, feedback.analysis_id),
+                eq(hazardFeedback.hazard_index, feedback.hazard_index)
+              )
+            )
+            .returning();
+            
+          console.log('Successfully updated feedback');
+          return updatedFeedback;
+        } catch (updateError) {
+          console.error('Error updating feedback:', updateError);
+          throw updateError;
+        }
+      }
+      
+      // Otherwise, create new feedback
+      console.log(`Creating new feedback for analysis ${feedback.analysis_id}, hazard ${feedback.hazard_index}`);
+      
+      // Prepare affiliate product info if available
+      let affiliate_product_type = null;
+      let affiliate_url = null;
+      
+      if (hazard.affiliate_product) {
+        affiliate_product_type = hazard.affiliate_product.type;
+        affiliate_url = hazard.affiliate_product.link;
+        console.log(`Found affiliate product: ${affiliate_product_type}`);
+      }
+      
+      // Create the insert values object explicitly to see the SQL error
+      const insertValues = {
         analysis_id: feedback.analysis_id,
         hazard_index: feedback.hazard_index,
         hazard_description: hazard.description,
@@ -350,10 +363,39 @@ export class DatabaseStorage implements IStorage {
         affiliate_product_type: affiliate_product_type,
         affiliate_url: affiliate_url,
         session_id: feedback.session_id,
-      })
-      .returning();
+      };
       
-    return newFeedback;
+      console.log('Inserting feedback with values:', JSON.stringify(insertValues, null, 2));
+      
+      try {
+        // Log the SQL query that would be executed
+        const query = db.insert(hazardFeedback).values(insertValues);
+        console.log('SQL query:', query.toSQL());
+        
+        const [newFeedback] = await query.returning();
+          
+        console.log('Successfully created new feedback');
+        return newFeedback;
+      } catch (insertError) {
+        console.error('Error inserting feedback:', insertError);
+        
+        // Try extracting what's actually different between our schema and table
+        try {
+          const tableInfo = await db.execute(
+            sql`SELECT column_name, data_type FROM information_schema.columns 
+                WHERE table_name = 'hazard_feedback'`
+          );
+          console.log('Available columns in hazard_feedback table:', tableInfo);
+        } catch (err) {
+          console.error('Error getting table info:', err);
+        }
+        
+        throw insertError;
+      }
+    } catch (error) {
+      console.error('Error in addHazardFeedback:', error);
+      throw error;
+    }
   }
   
   async getHazardFeedback(analysisId: number, hazardIndex: number): Promise<HazardFeedback | undefined> {
