@@ -89,7 +89,7 @@ const Terms: React.FC = () => {
           <section className="mb-8">
             <h2 className="text-xl font-bold text-warmBrown mb-4">5. No Professional Advice</h2>
             <p className="text-gray-700 mb-3">
-              BabyProofNow is not a substitute for professional childproofing services or expert safety advice. Our Service does not provide professional or licensed childproofing, home inspection, or safety services. The information provided is for general informational purposes only.
+              Our Service does not provide professional or licensed childproofing, home inspection, or safety services. The information provided is for general informational purposes only.
             </p>
             <p className="text-gray-700">
               We strongly recommend consulting with certified childproofing experts, pediatricians, and other qualified professionals for comprehensive safety assessments and advice tailored to your specific situation.
