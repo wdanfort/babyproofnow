@@ -38,74 +38,40 @@ const Upload: React.FC<UploadProps> = ({
   }, [session, createSession, toast]);
 
   // Save child information to session
-  const saveChildInfo = async (): Promise<boolean> => {
+  const saveChildInfo = () => {
     if (session) {
-      try {
-        console.log("Saving child info to server:", {
-          childAge,
-          developmentStage,
-          homeType
-        });
-        
-        // Create an updated session for localStorage
-        const updatedSession = {
-          ...session,
-          childAge,
-          developmentStage,
-          homeType
-        };
-        
-        // Update localStorage
-        localStorage.setItem("oopsProofSession", JSON.stringify(updatedSession));
-        
-        // Update server-side session
-        const response = await fetch(`/api/sessions/${session.sessionId}`, {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            child_age: childAge,
-            development_stage: developmentStage,
-            home_type: homeType
-          }),
-        });
-        
-        if (!response.ok) {
-          throw new Error(`Failed to update session: ${response.status} ${response.statusText}`);
-        }
-        
-        const data = await response.json();
-        console.log("Session updated on server:", data);
-        
-        // Verify the server actually saved the values
-        const hasStageInfo = data.development_stage === developmentStage;
-        const hasHomeType = data.home_type === homeType;
-        
-        console.log(`Server saved stage info correctly: ${hasStageInfo}, home type correctly: ${hasHomeType}`);
-        
-        return true;
-      } catch (error) {
-        console.error("Error updating session with child info:", error);
-        toast({
-          title: "Warning",
-          description: "Could not save child information for personalized recommendations.",
-          variant: "destructive",
-        });
-        return false;
-      }
+      // Create an updated session for localStorage
+      const updatedSession = {
+        ...session,
+        childAge,
+        developmentStage,
+        homeType
+      };
+      
+      // Update localStorage
+      localStorage.setItem("oopsProofSession", JSON.stringify(updatedSession));
+      
+      // Update server-side session
+      fetch(`/api/sessions/${session.sessionId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          child_age: childAge,
+          development_stage: developmentStage,
+          home_type: homeType
+        }),
+      })
+        .then(response => response.json())
+        .then(data => console.log("Session updated on server:", data))
+        .catch(error => console.error("Error updating session:", error));
     }
-    return false;
   };
 
-  const handleUploadComplete = async (_images: UploadedImage[]) => {
-    // Save child information before proceeding and wait for it to complete
-    if (childAge || developmentStage || homeType) {
-      await saveChildInfo();
-      
-      // Small delay to ensure the server has processed the update
-      await new Promise(resolve => setTimeout(resolve, 500));
-    }
+  const handleUploadComplete = (_images: UploadedImage[]) => {
+    // Save child information before proceeding
+    saveChildInfo();
     
     if (session) {
       updateSessionStep("analysis");

@@ -246,12 +246,8 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
     
     if (analyzed.allAffiliateProducts && analyzed.allAffiliateProducts.length > 0) {
       console.log("Found allAffiliateProducts in summary:", analyzed.allAffiliateProducts.length);
-      // The allAffiliateProducts array should already be filtered by the backend to exclude any 
-      // products from hazards marked for removal. This is handled in the /api/summary/:sessionId endpoint.
-      // However, we'll do an additional check here to make sure
       analyzed.allAffiliateProducts.forEach((product, index) => {
         console.log(`Product ${index+1} from all analyses:`, product.type, product.description);
-        // Only add products to our map if they're not already added and have valid data
         if (product && product.type && !productMap.has(product.type)) {
           productMap.set(product.type, { product, count: 1 });
           console.log(`Added product ${product.type} to recommendations`);

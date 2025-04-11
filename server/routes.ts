@@ -147,12 +147,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const { child_age, development_stage, home_type } = validation.data;
       
-      console.log('Received child info for session update:', JSON.stringify({
-        child_age,
-        development_stage,
-        home_type
-      }));
-      
       // Update session with child information
       const updatedSession = await storage.updateSession(sessionId, {
         child_age: child_age || null,
@@ -160,11 +154,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         home_type: home_type || null
       });
       
-      console.log(`Session ${sessionId} updated with child information:`, JSON.stringify({
-        child_age: updatedSession.child_age,
-        development_stage: updatedSession.development_stage,
-        home_type: updatedSession.home_type
-      }));
+      console.log(`Session ${sessionId} updated with child information`);
       res.status(200).json(updatedSession);
     } catch (error) {
       console.error('Error updating session:', error);
@@ -212,13 +202,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           developmentStage: session.development_stage || undefined, 
           homeType: session.home_type || undefined
         } : undefined;
-        
-        // Log detailed child info for debugging
-        if (childInfo) {
-          console.log('Child info details:', JSON.stringify(childInfo));
-        } else {
-          console.log('No child info available for this session');
-        }
         
         // Call OpenAI to analyze the image with child information
         console.log('Calling OpenAI to analyze image...', childInfo ? 'With child info' : 'Without child info');
@@ -499,26 +482,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
       
-      // Extract all affiliate products for the summary page,
-      // filtering out any products from hazards that have been marked as "removed"
+      // Extract all affiliate products for the summary page
+      // Also filter out products from hazards marked for removal
       const allAffiliateProducts = analyses.flatMap(a => {
         if (!a.hazards || !Array.isArray(a.hazards)) return [];
         
         return a.hazards
           .filter((h, index) => {
-            // Check if this hazard has been marked for removal
+            // Filter out if hazard is removed
             const key = `${a.id}_${index}`;
             const feedback = feedbackMap.get(key);
             const isRemoved = feedback && feedback.feedback_type === 'remove';
             
-            // Log both the hazard feedback and affiliate product for debugging
-            if (h.affiliate_product) {
-              console.log(`Hazard ${a.id}.${index} with product ${h.affiliate_product.type} - Removed: ${isRemoved}`);
-            }
-            
-            // Only include this hazard's affiliate product if:
-            // 1. The hazard has an affiliate product
-            // 2. The hazard has NOT been marked for removal via feedback
+            // Only keep if has affiliate product and is not removed
             return h && h.affiliate_product && !isRemoved;
           })
           .map(h => h.affiliate_product);

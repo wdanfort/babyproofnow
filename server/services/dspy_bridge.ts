@@ -12,9 +12,6 @@ export async function callDspyAnalyzeImage(
   childInfo?: ChildInfo
 ): Promise<AnalysisResult> {
   return new Promise((resolve, reject) => {
-    let pythonProcess: ReturnType<typeof spawn> | null = null;
-    let timeoutId: NodeJS.Timeout | null = null;
-    
     try {
       // Prepare input data for the Python script
       const inputData = {
@@ -24,47 +21,25 @@ export async function callDspyAnalyzeImage(
         childInfo
       };
       
-      // Set a timeout for the operation (90 seconds)
-      const timeoutMs = 90000;
-      timeoutId = setTimeout(() => {
-        console.error(`DSPy analysis timed out after ${timeoutMs/1000} seconds`);
-        // If we have a process, try to kill it
-        if (pythonProcess) {
-          try {
-            pythonProcess.kill('SIGTERM');
-          } catch (e) {
-            console.error('Error killing pythonProcess:', e);
-          }
-        }
-        reject(new Error('Image analysis timed out. Please try again.'));
-      }, timeoutMs);
-      
       // Spawn the Python process
-      pythonProcess = spawn('python3', ['server/services/dspy_modules.py', JSON.stringify(inputData)]);
+      const pythonProcess = spawn('python3', ['server/services/dspy_modules.py', JSON.stringify(inputData)]);
       
       let dataString = '';
       let errorString = '';
       
       // Collect data from stdout
-      // TypeScript non-null assertion for stdout (will always be available for this spawn command)
-      pythonProcess.stdout?.on('data', (data) => {
+      pythonProcess.stdout.on('data', (data) => {
         dataString += data.toString();
       });
       
       // Collect any errors
-      pythonProcess.stderr?.on('data', (data) => {
+      pythonProcess.stderr.on('data', (data) => {
         errorString += data.toString();
         console.error(`Python stderr: ${data}`);
       });
       
       // Handle process completion
       pythonProcess.on('close', (code) => {
-        // Clear the timeout since process has completed
-        if (timeoutId !== null) {
-          clearTimeout(timeoutId);
-          timeoutId = null;
-        }
-        
         if (code !== 0) {
           console.error(`Python process exited with code ${code}`);
           console.error(`Error output: ${errorString}`);
@@ -115,11 +90,6 @@ export async function callDspyAnalyzeImage(
       
       // Handle process errors
       pythonProcess.on('error', (err) => {
-        // Clear the timeout since we've encountered an error
-        if (timeoutId !== null) {
-          clearTimeout(timeoutId);
-          timeoutId = null;
-        }
         console.error('Failed to start Python process:', err);
         reject(err);
       });

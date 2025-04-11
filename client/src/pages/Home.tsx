@@ -321,7 +321,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                 Safety for every family situation
               </p>
               <p className="mt-4 max-w-2xl text-lg text-gray-600 lg:mx-auto">
-                Discover how BabyProofNow helps protect little ones.
+                Discover how BabyProofNow helps families at different stages protect their little ones.
               </p>
             </div>
             

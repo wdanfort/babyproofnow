@@ -244,14 +244,10 @@ export async function analyzeImage(base64Image: string, childInfo?: ChildInfo): 
     // Customize prompt based on child information with updated rules
     let childInfoText = "";
     if (childInfo) {
-      console.log("Child info received in OpenAI analysis:", JSON.stringify(childInfo));
-      
       const details = [];
       if (childInfo.childAge) details.push(`Age: ${childInfo.childAge} months`);
       if (childInfo.developmentStage) details.push(`Development Stage: ${childInfo.developmentStage}`);
       if (childInfo.homeType) details.push(`Home Type: ${childInfo.homeType}`);
-      
-      console.log("Child details for prompt:", details);
       
       if (details.length > 0) {
         childInfoText = `
@@ -271,13 +267,7 @@ Home Type (Own/Rent):
 
 NOTE: Do not provide different recommendations based on child's age - use only the development stage and home type criteria above.
 `;
-        
-        console.log("Using the following child info in prompt:", childInfoText);
-      } else {
-        console.log("No child details found despite having childInfo object");
       }
-    } else {
-      console.log("No child info provided for this analysis");
     }
     
     const prompt = `

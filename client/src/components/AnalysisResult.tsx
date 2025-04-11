@@ -21,7 +21,6 @@ interface AnalysisResultProps {
   sessionId?: string;
   analysisId?: number;
   onImageLoaded?: (imageUrl: string) => void; // Callback for when image is loaded
-  onFeedbackSubmitted?: () => void; // Callback for when feedback is submitted (for refreshing)
 }
 
 const AnalysisResult: React.FC<AnalysisResultProps> = ({
@@ -33,7 +32,6 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   sessionId,
   analysisId,
   onImageLoaded,
-  onFeedbackSubmitted,
 }) => {
   const { toast } = useToast();
   // Track which hazards have received feedback
@@ -90,12 +88,8 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   
   // Function to handle feedback submissions
   const submitFeedback = async (hazardIndex: number, feedbackType: string) => {
-    console.log(`AnalysisResult: Submitting feedback for hazard ${hazardIndex}: ${feedbackType}`);
-    console.log(`AnalysisResult: Analysis ID: ${analysisId}, Session ID: ${sessionId}`);
-    
     // Can't submit feedback if we don't have a session ID or analysis ID
     if (!sessionId || !analysisId) {
-      console.error('Cannot submit feedback without sessionId and analysisId');
       toast({
         title: "Can't submit feedback",
         description: "Session information is missing. Try refreshing the page.",
@@ -127,31 +121,9 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
       
       if (response.ok) {
         const result = await response.json();
-        
-        // Custom feedback messages based on feedback type
-        let message = "Thank you for helping us improve!";
-        let title = "Feedback submitted";
-        
-        if (feedbackType === 'thumbs_up') {
-          message = "We're glad this recommendation was helpful!";
-        } else if (feedbackType === 'thumbs_down') {
-          message = "We'll use your feedback to improve our recommendations.";
-        } else if (feedbackType === 'remove') {
-          message = "This item will be removed from your final report.";
-          title = "Item removed";
-          
-          // If it's a remove action, we need to refresh the product recommendations
-          if (onFeedbackSubmitted) {
-            console.log('Calling onFeedbackSubmitted to refresh recommendations');
-            setTimeout(() => {
-              onFeedbackSubmitted();
-            }, 500); // Small delay to allow the API to process
-          }
-        }
-        
         toast({
-          title: title,
-          description: message,
+          title: "Feedback submitted",
+          description: "Thank you for helping us improve!",
           variant: "default"
         });
       } else {
@@ -235,9 +207,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
               return (
                 <div 
                   key={index} 
-                  className={`border border-gray-200 rounded-lg p-4 bg-white transition-all duration-300 ${
-                    isRemoved ? 'opacity-60 bg-gray-50 border-dashed' : ''
-                  }`}
+                  className={`border border-gray-200 rounded-lg p-4 bg-white ${isRemoved ? 'opacity-60' : ''}`}
                 >
                   {/* Hazard */}
                   <div className="flex items-start gap-2 mb-3">
@@ -319,7 +289,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                     return null;
                   })()}
                   
-                  {/* Enhanced Feedback buttons */}
+                  {/* Simplified Feedback buttons */}
                   {sessionId && analysisId && !hazardFeedback[index] && (
                     <div className="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between">
                       <div className="text-xs text-gray-500">
@@ -347,10 +317,10 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                     </div>
                   )}
                   
-                  {/* Enhanced Feedback confirmation */}
+                  {/* Feedback confirmation */}
                   {sessionId && analysisId && hazardFeedback[index] && (
                     <div className="mt-3 pt-2 border-t border-gray-100 flex items-center justify-center">
-                      {(hazardFeedback[index] === 'thumbs_up' || hazardFeedback[index] === 'thumbs_down') && (
+                      {hazardFeedback[index] === 'thumbs_up' && (
                         <div className="text-xs text-green-600 flex items-center">
                           <CheckCircle2 className="h-4 w-4 mr-1" />
                           Thank you for your feedback!

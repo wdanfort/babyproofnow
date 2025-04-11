@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { ImagePlus, X, Upload } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner"; 
 import { useToast } from "@/hooks/use-toast";
-import { safeLocalStorageSetItem, storeImageMapInLocalStorage } from "@/lib/imageUtils";
 
 export interface UploadedImage {
   file: File;
@@ -71,16 +70,8 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
             // Save the server image to localStorage if it exists but is not yet in localStorage
             if (analysis.imageUrl && !savedImages[`analysis_${analysis.id}`]) {
               savedImages[`analysis_${analysis.id}`] = analysis.imageUrl;
-              // Use safe localStorage function with error handling
-              const stored = safeLocalStorageSetItem(
-                `imagePreviewMap_${sessionId}`, 
-                JSON.stringify(savedImages)
-              );
-              if (stored) {
-                console.log(`Saved server image for analysis ${analysis.id} to localStorage`);
-              } else {
-                console.warn(`Failed to save image to localStorage - quota exceeded`);
-              }
+              localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
+              console.log(`Saved server image for analysis ${analysis.id} to localStorage`);
             }
             
             // Create a file object from the preview if possible
@@ -204,48 +195,8 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
   });
 
   const removeImage = (id: string) => {
-    // Prevent removal during upload
-    if (isUploading) {
-      toast({
-        title: "Upload in progress",
-        description: "Please wait for the upload to complete before removing images.",
-        variant: "destructive",
-      });
-      return;
-    }
-    
     setImages((prevImages) => {
-      const imageToRemove = prevImages.find((image) => image.id === id);
-      
-      // If this is a previously uploaded image with an analysis ID, also remove it from localStorage
-      if (imageToRemove && 'analysisId' in imageToRemove) {
-        try {
-          const analysisId = (imageToRemove as any).analysisId;
-          if (analysisId && sessionId) {
-            // Remove from localStorage map
-            const savedImagePreviews = localStorage.getItem(`imagePreviewMap_${sessionId}`);
-            if (savedImagePreviews) {
-              try {
-                const savedImages = JSON.parse(savedImagePreviews);
-                const key = `analysis_${analysisId}`;
-                if (key in savedImages) {
-                  delete savedImages[key];
-                  safeLocalStorageSetItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
-                  console.log(`Removed image for analysis ${analysisId} from localStorage`);
-                }
-              } catch (e) {
-                console.error("Error parsing localStorage image previews during removal:", e);
-              }
-            }
-          }
-        } catch (error) {
-          console.error("Error removing image from localStorage:", error);
-        }
-      }
-      
-      // Remove the image from state
       const updatedImages = prevImages.filter((image) => image.id !== id);
-      console.log(`Removed image ${id}, remaining: ${updatedImages.length}`);
       return updatedImages;
     });
   };
@@ -275,16 +226,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
     }
     
     setIsUploading(true);
-    
-    // Add a timeout notification for long-running uploads
-    let timeoutToast: ReturnType<typeof toast> | null = null;
-    const longUploadTimeoutId = setTimeout(() => {
-      timeoutToast = toast({
-        title: "Image analysis in progress",
-        description: "This is taking longer than expected. Please be patient as our AI analyzes your images for safety hazards.",
-        duration: 30000, // Show for 30 seconds
-      });
-    }, 15000); // Show after 15 seconds
 
     try {
       const uploadPromises = newImagesToUpload
@@ -327,14 +268,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
               const typedMap: Record<string, string> = imageMap as Record<string, string>;
               typedMap[imageKey] = result.imageUrl;
               
-              // Use the utility function to save with compression if needed
-              const success = await storeImageMapInLocalStorage(sessionId, typedMap);
-              if (success) {
-                console.log(`Saved image for analysis ${result.analysisId} to localStorage`);
-              } else {
-                console.warn(`Could not save image to localStorage - even with compression`);
-                // Continue without saving to localStorage - the image will still be displayed in current session
-              }
+              // Save the updated map back to localStorage
+              localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(typedMap));
+              console.log(`Saved image for analysis ${result.analysisId} to localStorage`);
             }
 
             return {
@@ -415,12 +351,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
         });
       }
     } finally {
-      // Clear the timeout and any displayed toast
-      clearTimeout(longUploadTimeoutId);
-      if (timeoutToast) {
-        // Use type assertion to access dismiss method
-        (timeoutToast as { dismiss: () => void }).dismiss();
-      }
       setIsUploading(false);
     }
   };
