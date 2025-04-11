@@ -73,8 +73,14 @@ export async function generateSafetyReportPdf(
         roomAnalysesMap.get(analysis.room_type)?.push(analysis);
       });
       
-      // Calculate overall risk score
-      const allHazards = analyses.flatMap(analysis => analysis.hazards || []);
+      // Calculate overall risk score - filtering out removed hazards
+      const allHazards = analyses.flatMap(analysis => {
+        return (analysis.hazards || []).filter(hazard => {
+          // Skip hazards that are marked for removal via feedback
+          return !hazard.feedback || hazard.feedback !== 'remove';
+        });
+      });
+      
       const overallScore = allHazards.length > 0 
         ? Math.round(allHazards.reduce((sum, h) => sum + h.risk_level, 0) / allHazards.length)
         : 0;
@@ -157,12 +163,17 @@ export async function generateSafetyReportPdf(
          .text('Recommended Safety Products:')
          .moveDown(0.5);
       
-      // Extract unique affiliate products
+      // Extract unique affiliate products (filtering out hazards marked for removal)
       const productMap = new Map();
       
       analyses.forEach(analysis => {
         const hazards = analysis.hazards || [];
         hazards.forEach(hazard => {
+          // Skip hazards that are marked for removal
+          if (hazard.feedback === 'remove') {
+            return;
+          }
+          
           if (hazard.affiliate_product) {
             const { type } = hazard.affiliate_product;
             if (productMap.has(type)) {
@@ -236,9 +247,15 @@ export async function generateSafetyReportPdf(
       // Add highest risk room section if applicable
       let highestRiskRoom = { roomType: '', avgRiskLevel: 0 };
               
-      // Find the highest risk room
+      // Find the highest risk room - filtering out removed hazards
       Array.from(roomAnalysesMap.entries()).forEach(([roomType, roomAnalyses]) => {
-        const allHazards = roomAnalyses.flatMap(analysis => analysis.hazards);
+        const allHazards = roomAnalyses.flatMap(analysis => {
+          return (analysis.hazards || []).filter(hazard => {
+            // Skip hazards that are marked for removal via feedback
+            return !hazard.feedback || hazard.feedback !== 'remove';
+          });
+        });
+        
         if (allHazards.length > 0) {
           const avgRiskLevel = Math.round(
             allHazards.reduce((sum: any, h: any) => sum + h.risk_level, 0) / allHazards.length
@@ -273,8 +290,13 @@ export async function generateSafetyReportPdf(
       roomAnalysesMap.forEach((roomAnalyses, roomType) => {
         const roomTypeFormatted = roomType.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
         
-        // Extract all hazards from all analyses for this room
-        const allHazards = roomAnalyses.flatMap(analysis => analysis.hazards);
+        // Extract all hazards from all analyses for this room, filtering out hazards marked for removal
+        const allHazards = roomAnalyses.flatMap(analysis => {
+          return (analysis.hazards || []).filter(hazard => {
+            // Skip hazards that are marked for removal via feedback
+            return !hazard.feedback || hazard.feedback !== 'remove';
+          });
+        });
         
         // Consolidate similar hazards
         const consolidatedHazards = consolidateHazards(allHazards);
