@@ -266,6 +266,16 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
     }
     
     setIsUploading(true);
+    
+    // Add a timeout notification for long-running uploads
+    let timeoutToast: { dismiss: () => void } | null = null;
+    const longUploadTimeoutId = setTimeout(() => {
+      timeoutToast = toast({
+        title: "Image analysis in progress",
+        description: "This is taking longer than expected. Please be patient as our AI analyzes your images for safety hazards.",
+        duration: 30000, // Show for 30 seconds
+      });
+    }, 15000); // Show after 15 seconds
 
     try {
       const uploadPromises = newImagesToUpload
