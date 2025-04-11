@@ -40,11 +40,24 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
     enabled: !!session,
     refetchInterval: isInitialLoading ? 2000 : false, // Poll every 2 seconds while initial loading
     queryFn: async ({ queryKey }) => {
+      console.log('Fetching analyses data, query key:', queryKey[0]);
       if (!queryKey[0]) return [];
       // Include removed hazards in the UI view so we can show them as grayed out
       const response = await fetch(`${queryKey[0]}?includeRemoved=true`);
       if (!response.ok) throw new Error('Failed to fetch analyses');
       const analysisData = await response.json();
+      
+      // Log how many hazards have feedback for debugging
+      let feedbackCount = 0;
+      analysisData.forEach((analysis: Analysis) => {
+        analysis.hazards?.forEach((hazard) => {
+          if (hazard.feedback) {
+            feedbackCount++;
+            console.log(`Hazard feedback found: ${hazard.feedback} for analysis ${analysis.id}, hazard description: ${hazard.description.substring(0, 50)}...`);
+          }
+        });
+      });
+      console.log(`Found ${feedbackCount} hazards with feedback in analyses response`);
       
       // Load any saved image previews from localStorage
       const sessionId = session?.sessionId;
@@ -212,7 +225,20 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                       analysisId={analysis.id}
                       onFeedbackSubmitted={() => {
                         console.log('Feedback submitted, refreshing analyses to update recommendations');
-                        refetch(); // Refresh analyses when feedback is submitted
+                        
+                        // Refresh analyses when feedback is submitted
+                        refetch();
+                        
+                        // Also invalidate the summary endpoint to ensure product recommendations are updated
+                        // This will help keep product recommendations in sync when the user navigates to the email page
+                        if (session) {
+                          console.log('Refreshing summary data after feedback submission');
+                          fetch(`/api/summary/${session.sessionId}`, { 
+                            headers: { 'Cache-Control': 'no-cache' }
+                          }).catch(err => {
+                            console.error('Error refreshing summary data:', err);
+                          });
+                        }
                       }}
                       onImageLoaded={(imageUrl) => {
                         // Save the image URL to localStorage when it's loaded
