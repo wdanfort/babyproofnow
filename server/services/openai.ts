@@ -145,7 +145,7 @@ export async function categorizeHazard(hazardDescription: string): Promise<Hazar
       'bolt': 'unanchored_furniture',
       
       // Window access
-      'window': 'window_access',
+      'windowsill': 'window_access',
       'sill': 'window_access',
       'screen': 'window_access',
       

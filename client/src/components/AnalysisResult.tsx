@@ -19,6 +19,8 @@ interface AnalysisResultProps {
   hazards: Hazard[];
   imageUrl?: string;
   image_data?: string;
+  sessionId?: string;
+  analysisId?: number;
 }
 
 const AnalysisResult: React.FC<AnalysisResultProps> = ({
@@ -28,7 +30,12 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   hazards,
   imageUrl,
   image_data,
+  sessionId,
+  analysisId,
 }) => {
+  const { toast } = useToast();
+  // Track which hazards have received feedback
+  const [hazardFeedback, setHazardFeedback] = useState<Record<number, string>>({});
   // Helper function to format room type
   const formatRoomType = (type: string) => {
     return type
@@ -60,6 +67,74 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   
   // Use imageUrl or image_data from database
   const imageSource = imageUrl || image_data;
+  
+  // Function to handle feedback submissions
+  const submitFeedback = async (hazardIndex: number, feedbackType: string) => {
+    // Can't submit feedback if we don't have a session ID or analysis ID
+    if (!sessionId || !analysisId) {
+      toast({
+        title: "Can't submit feedback",
+        description: "Session information is missing. Try refreshing the page.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    try {
+      // First, update the UI state
+      setHazardFeedback({
+        ...hazardFeedback,
+        [hazardIndex]: feedbackType
+      });
+      
+      // Then, submit to the API
+      const response = await fetch('/api/hazard-feedback', {
+        method: 'POST',
+        body: JSON.stringify({
+          sessionId,
+          analysisId,
+          hazardIndex,
+          feedbackType
+        }),
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (response.ok) {
+        const result = await response.json();
+        toast({
+          title: "Feedback submitted",
+          description: "Thank you for helping us improve!",
+          variant: "default"
+        });
+      } else {
+        console.error('Failed to submit feedback:', await response.text());
+        toast({
+          title: "Failed to submit feedback",
+          description: "Something went wrong. Please try again.",
+          variant: "destructive"
+        });
+        
+        // Remove from UI state on failure
+        const updatedFeedback = { ...hazardFeedback };
+        delete updatedFeedback[hazardIndex];
+        setHazardFeedback(updatedFeedback);
+      }
+    } catch (error) {
+      console.error('Error submitting feedback:', error);
+      toast({
+        title: "Error",
+        description: "Failed to send feedback. Please try again.",
+        variant: "destructive"
+      });
+      
+      // Remove from UI state on error
+      const updatedFeedback = { ...hazardFeedback };
+      delete updatedFeedback[hazardIndex];
+      setHazardFeedback(updatedFeedback);
+    }
+  };
 
   return (
     <div className="mb-8 pb-8 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
@@ -195,6 +270,52 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                               // just don't show one rather than suggesting something irrelevant
                               return null;
                             })()}
+                            
+                            {/* Feedback buttons */}
+                            {sessionId && analysisId && (
+                              <div className="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between">
+                                <div className="text-xs text-gray-500">
+                                  {hazardFeedback[index] ? 
+                                    'Thank you for your feedback!' : 
+                                    'Was this recommendation helpful?'}
+                                </div>
+                                
+                                {!hazardFeedback[index] ? (
+                                  <div className="flex gap-2">
+                                    <button
+                                      onClick={() => submitFeedback(index, 'thumbs_up')}
+                                      className="p-1 rounded-full hover:bg-green-50 text-gray-400 hover:text-green-500 transition-colors"
+                                      aria-label="Thumbs up"
+                                      title="This was helpful"
+                                    >
+                                      <ThumbsUp className="h-4 w-4" />
+                                    </button>
+                                    <button
+                                      onClick={() => submitFeedback(index, 'thumbs_down')}
+                                      className="p-1 rounded-full hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"
+                                      aria-label="Thumbs down"
+                                      title="This was not helpful"
+                                    >
+                                      <ThumbsDown className="h-4 w-4" />
+                                    </button>
+                                    <button
+                                      onClick={() => submitFeedback(index, 'remove')}
+                                      className="p-1 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors"
+                                      aria-label="Remove"
+                                      title="This is not applicable to my situation"
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <div className="text-xs px-2 py-1 bg-gray-100 rounded text-gray-600">
+                                    {hazardFeedback[index] === 'thumbs_up' && 'Marked as helpful'}
+                                    {hazardFeedback[index] === 'thumbs_down' && 'Marked as not helpful'} 
+                                    {hazardFeedback[index] === 'remove' && 'Marked as not applicable'}
+                                  </div>
+                                )}
+                              </div>
+                            )}
                           </div>
                         </div>
                       </td>
