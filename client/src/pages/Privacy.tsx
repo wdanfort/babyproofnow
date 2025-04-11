@@ -74,7 +74,7 @@ export default function Privacy() {
 
       <div className="p-4 bg-gray-50 rounded-lg border border-gray-200 mt-8">
         <p className="text-sm text-gray-600">
-          If you have any questions about our privacy practices, please contact us at privacy@babyproofnow.com
+          If you have any questions about our privacy practices, please contact us at info@babyproofnow.com
         </p>
       </div>
     </div>

@@ -31,6 +31,9 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
     }
   }, [session, setLocation]);
 
+  // Store to track image previews that we store in localStorage
+  const [imagePreviewMap, setImagePreviewMap] = useState<Record<string, string>>({});
+  
   // Fetch analysis results - we'll include removed hazards in the UI but style them differently
   const { data: analyses, isLoading, isError, refetch } = useQuery<Analysis[]>({
     queryKey: [session ? `/api/analyses/${session.sessionId}` : null],
@@ -41,7 +44,18 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
       // Include removed hazards in the UI view so we can show them as grayed out
       const response = await fetch(`${queryKey[0]}?includeRemoved=true`);
       if (!response.ok) throw new Error('Failed to fetch analyses');
-      return response.json();
+      const analysisData = await response.json();
+      
+      // Load any saved image previews from localStorage
+      const sessionId = session?.sessionId;
+      if (sessionId) {
+        const savedPreviews = localStorage.getItem(`imagePreviewMap_${sessionId}`);
+        if (savedPreviews) {
+          setImagePreviewMap(JSON.parse(savedPreviews));
+        }
+      }
+      
+      return analysisData;
     }
   });
   
@@ -149,9 +163,20 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                       roomType={analysis.room_type}
                       riskLevel={analysis.risk_level}
                       hazards={analysis.hazards}
-                      image_data={analysis.image_data || undefined}
+                      imageUrl={imagePreviewMap[`analysis_${analysis.id}`]}
                       sessionId={session.sessionId}
                       analysisId={analysis.id}
+                      onImageLoaded={(imageUrl) => {
+                        // Save the image URL to localStorage when it's loaded
+                        if (imageUrl && session) {
+                          const newMap = {
+                            ...imagePreviewMap,
+                            [`analysis_${analysis.id}`]: imageUrl
+                          };
+                          setImagePreviewMap(newMap);
+                          localStorage.setItem(`imagePreviewMap_${session.sessionId}`, JSON.stringify(newMap));
+                        }
+                      }}
                     />
                   ))
                 ) : (

@@ -20,6 +20,7 @@ interface AnalysisResultProps {
   imageUrl?: string; // Used for in-memory image processing (base64 data)
   sessionId?: string;
   analysisId?: number;
+  onImageLoaded?: (imageUrl: string) => void; // Callback for when image is loaded
 }
 
 const AnalysisResult: React.FC<AnalysisResultProps> = ({
@@ -30,6 +31,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   imageUrl,
   sessionId,
   analysisId,
+  onImageLoaded,
 }) => {
   const { toast } = useToast();
   // Track which hazards have received feedback
@@ -173,6 +175,12 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
               src={imageSource}
               alt={`${formatRoomType(roomType)} photo`}
               className="object-cover h-full w-full"
+              onLoad={() => {
+                // When the image loads, call the callback to save it to localStorage if provided
+                if (onImageLoaded && imageSource) {
+                  onImageLoaded(imageSource);
+                }
+              }}
             />
           ) : (
             <div className="flex items-center justify-center h-full w-full bg-gray-200">
