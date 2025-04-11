@@ -499,19 +499,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
       
-      // Extract all affiliate products for the summary page
-      // Also filter out products from hazards marked for removal
+      // Extract all affiliate products for the summary page,
+      // filtering out any products from hazards that have been marked as "removed"
       const allAffiliateProducts = analyses.flatMap(a => {
         if (!a.hazards || !Array.isArray(a.hazards)) return [];
         
         return a.hazards
           .filter((h, index) => {
-            // Filter out if hazard is removed
+            // Check if this hazard has been marked for removal
             const key = `${a.id}_${index}`;
             const feedback = feedbackMap.get(key);
             const isRemoved = feedback && feedback.feedback_type === 'remove';
             
-            // Only keep if has affiliate product and is not removed
+            // Log both the hazard feedback and affiliate product for debugging
+            if (h.affiliate_product) {
+              console.log(`Hazard ${a.id}.${index} with product ${h.affiliate_product.type} - Removed: ${isRemoved}`);
+            }
+            
+            // Only include this hazard's affiliate product if:
+            // 1. The hazard has an affiliate product
+            // 2. The hazard has NOT been marked for removal via feedback
             return h && h.affiliate_product && !isRemoved;
           })
           .map(h => h.affiliate_product);
