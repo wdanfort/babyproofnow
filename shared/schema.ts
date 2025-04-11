@@ -84,7 +84,8 @@ export const analyses = pgTable("analyses", {
   hazards: jsonb("hazards").notNull().$type<Hazard[]>(),
   recommendations: jsonb("recommendations").notNull().$type<string[]>(),
   created_at: text("created_at").notNull(),
-  image_data: text("image_data"), // Base64 encoded image data with MIME type
+  // We no longer store image data in the database for privacy and performance reasons
+  // Images are only processed in memory and the results are stored
 });
 
 // Session table to track uploads
