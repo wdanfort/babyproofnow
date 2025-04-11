@@ -31,11 +31,18 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
     }
   }, [session, setLocation]);
 
-  // Fetch analysis results
+  // Fetch analysis results - we'll include removed hazards in the UI but style them differently
   const { data: analyses, isLoading, isError, refetch } = useQuery<Analysis[]>({
     queryKey: [session ? `/api/analyses/${session.sessionId}` : null],
     enabled: !!session,
     refetchInterval: isInitialLoading ? 2000 : false, // Poll every 2 seconds while initial loading
+    queryFn: async ({ queryKey }) => {
+      if (!queryKey[0]) return [];
+      // Include removed hazards in the UI view so we can show them as grayed out
+      const response = await fetch(`${queryKey[0]}?includeRemoved=true`);
+      if (!response.ok) throw new Error('Failed to fetch analyses');
+      return response.json();
+    }
   });
   
   // Refresh analysis when component mounts or becomes visible
