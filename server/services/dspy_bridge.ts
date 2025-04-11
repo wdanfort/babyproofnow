@@ -52,18 +52,17 @@ export async function callDspyAnalyzeImage(
       });
       
       // Collect any errors
-      if (pythonProcess.stderr) {
-        pythonProcess.stderr.on('data', (data) => {
-          errorString += data.toString();
-          console.error(`Python stderr: ${data}`);
-        });
-      }
+      pythonProcess.stderr?.on('data', (data) => {
+        errorString += data.toString();
+        console.error(`Python stderr: ${data}`);
+      });
       
       // Handle process completion
       pythonProcess.on('close', (code) => {
         // Clear the timeout since process has completed
-        if (timeoutId) {
+        if (timeoutId !== null) {
           clearTimeout(timeoutId);
+          timeoutId = null;
         }
         
         if (code !== 0) {
@@ -117,8 +116,9 @@ export async function callDspyAnalyzeImage(
       // Handle process errors
       pythonProcess.on('error', (err) => {
         // Clear the timeout since we've encountered an error
-        if (timeoutId) {
+        if (timeoutId !== null) {
           clearTimeout(timeoutId);
+          timeoutId = null;
         }
         console.error('Failed to start Python process:', err);
         reject(err);
