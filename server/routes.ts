@@ -217,9 +217,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get analyses from storage
       const analyses = await storage.getAnalysesBySessionId(sessionId);
-      
       console.log(`Found ${analyses.length} analyses for session ${sessionId}`);
-      res.status(200).json(analyses);
+      
+      // Get all hazard feedback for this session
+      const feedbacks = await storage.getHazardFeedbackBySession(sessionId);
+      console.log(`Found ${feedbacks.length} feedback entries for session ${sessionId}`);
+      
+      // Map feedback by analysis_id and hazard_index
+      const feedbackMap = new Map();
+      feedbacks.forEach(feedback => {
+        const key = `${feedback.analysis_id}_${feedback.hazard_index}`;
+        feedbackMap.set(key, feedback);
+      });
+      
+      // Attach feedback to each hazard
+      const processedAnalyses = analyses.map(analysis => {
+        // Clone analysis to avoid modifying the original
+        const processedAnalysis = { ...analysis };
+        
+        // Create a new hazards array with feedback info
+        if (Array.isArray(processedAnalysis.hazards)) {
+          // Add feedback status to each hazard
+          processedAnalysis.hazards = processedAnalysis.hazards.map((hazard, index) => {
+            const key = `${analysis.id}_${index}`;
+            const feedback = feedbackMap.get(key);
+            
+            // Add feedback info to hazard
+            return {
+              ...hazard,
+              feedback: feedback ? feedback.feedback_type : null
+            };
+          });
+        }
+        
+        return processedAnalysis;
+      });
+      
+      res.status(200).json(processedAnalyses);
     } catch (error) {
       console.error('Error fetching analyses:', error);
       res.status(500).json({ message: 'Failed to fetch analyses' });
