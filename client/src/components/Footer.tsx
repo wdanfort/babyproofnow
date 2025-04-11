@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "wouter";
 
 const Footer: React.FC = () => {
   return (
@@ -16,9 +17,9 @@ const Footer: React.FC = () => {
               <a href="#" className="text-gray-400 hover:text-gray-500">
                 Terms
               </a>
-              <a href="#" className="text-gray-400 hover:text-gray-500">
+              <Link href="/privacy" className="text-gray-400 hover:text-gray-500">
                 Privacy
-              </a>
+              </Link>
               <a href="#" className="text-gray-400 hover:text-gray-500">
                 Contact
               </a>

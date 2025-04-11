@@ -9,6 +9,7 @@ import Upload from "@/pages/Upload";
 import Analysis from "@/pages/Analysis";
 import EmailReport from "@/pages/EmailReport";
 import Success from "@/pages/Success";
+import Privacy from "@/pages/Privacy";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
@@ -136,6 +137,10 @@ function Router() {
                 resetSession={resetSession}
               />
             )}
+          />
+          <Route
+            path="/privacy"
+            component={Privacy}
           />
           {/* Fallback to 404 */}
           <Route component={NotFound} />
