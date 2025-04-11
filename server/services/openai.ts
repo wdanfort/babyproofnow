@@ -228,26 +228,44 @@ export async function categorizeHazard(hazardDescription: string): Promise<Hazar
   }
 }
 
+import { callDspyAnalyzeImage } from './dspy_bridge';
+
 export async function analyzeImage(base64Image: string, childInfo?: ChildInfo): Promise<AnalysisResult> {
   try {
-    // Customize prompt based on child information
+    // First try to use the DSPy-based implementation
+    try {
+      console.log("Using DSPy for image analysis");
+      return await callDspyAnalyzeImage(base64Image, childInfo);
+    } catch (dspyError) {
+      // If DSPy fails, log the error and fall back to the direct OpenAI implementation
+      console.error("DSPy implementation failed, falling back to OpenAI:", dspyError);
+    }
+    
+    // Customize prompt based on child information with updated rules
     let childInfoText = "";
     if (childInfo) {
       const details = [];
       if (childInfo.childAge) details.push(`Age: ${childInfo.childAge} months`);
       if (childInfo.developmentStage) details.push(`Development Stage: ${childInfo.developmentStage}`);
-      if (childInfo.homeType) details.push(`Home Type: ${childInfo.homeType === 'own' ? 'Owned' : 'Rented'}`);
+      if (childInfo.homeType) details.push(`Home Type: ${childInfo.homeType}`);
       
       if (details.length > 0) {
         childInfoText = `
 Consider the following child-specific information when analyzing hazards:
 ${details.join('\n')}
 
-IMPORTANT: Tailor your recommendations to be appropriate for this specific child's needs and development stage:
-- For younger infants (0-6 months), focus more on caregiver areas and items that will be relevant in coming months
-- For mobile infants (7-18 months), focus on low items, climbing hazards, and choking risks
-- For toddlers (19+ months), include advice about climbing, opening cabinets/doors, and accessing higher areas
-- For rented homes, suggest temporary/removable safety solutions when possible
+IMPORTANT: Tailor your safety recommendations based on these specific criteria:
+
+Development Stage: 
+- Pre-Crawling: emphasize future-relevant items (and note this is for the future) or hazards from rolling (i.e. if placed on table) that an expert babyproofer would worry about at this stage. 
+- Crawling: emphasize climbing hazards, choking risks, drowning, or future-relevant items involving assistant standing (like grabbing oven knobs) that an expert babyproofer would worry about at this stage. 
+- Walking: Advice about opening doors, higher areas, stairs, or higher up appliances/sharp objects on tables, etc that an expert babyproofer would worry about at this stage.
+
+Home Type (Own/Rent): 
+- Rent: suggests temporary/removable safety solutions
+- Own: can recommend permanent modifications including drilling in wall, removing or adding barriers, etc.
+
+NOTE: Do not provide different recommendations based on child's age - use only the development stage and home type criteria above.
 `;
       }
     }

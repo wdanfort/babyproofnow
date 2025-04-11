@@ -1,3 +1,8 @@
+// Global type definition for session images
+declare global {
+  var sessionImages: Record<string, Record<string, string>>;
+}
+
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
@@ -207,13 +212,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Save this image URL to a temporary object in memory
         // This allows us to send it back when the analysis page fetches results
+        
         if (!global.sessionImages) {
-          (global as any).sessionImages = {};
+          global.sessionImages = {};
         }
-        if (!(global as any).sessionImages[sessionId]) {
-          (global as any).sessionImages[sessionId] = {};
+        if (!global.sessionImages[sessionId]) {
+          global.sessionImages[sessionId] = {};
         }
-        (global as any).sessionImages[sessionId][analysis.id] = imageData;
+        global.sessionImages[sessionId][analysis.id] = imageData;
         
         res.status(200).json({
           success: true,
@@ -284,10 +290,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         // Add the image data if it's available in global memory
-        if ((global as any).sessionImages && 
-            (global as any).sessionImages[sessionId] && 
-            (global as any).sessionImages[sessionId][analysis.id]) {
-          (processedAnalysis as any).imageUrl = (global as any).sessionImages[sessionId][analysis.id];
+        if (global.sessionImages && 
+            global.sessionImages[sessionId] && 
+            global.sessionImages[sessionId][analysis.id]) {
+          (processedAnalysis as any).imageUrl = global.sessionImages[sessionId][analysis.id];
         }
         
         return processedAnalysis;
