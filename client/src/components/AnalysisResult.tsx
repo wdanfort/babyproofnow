@@ -17,8 +17,7 @@ interface AnalysisResultProps {
   roomType: string;
   riskLevel: number;
   hazards: Hazard[];
-  imageUrl?: string;
-  image_data?: string;
+  imageUrl?: string; // Used for in-memory image processing (base64 data)
   sessionId?: string;
   analysisId?: number;
 }
@@ -29,7 +28,6 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   riskLevel,
   hazards,
   imageUrl,
-  image_data,
   sessionId,
   analysisId,
 }) => {
@@ -82,8 +80,8 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
 
   const riskLevelInfo = getRiskLevelInfo(riskLevel);
   
-  // Use imageUrl or image_data from database
-  const imageSource = imageUrl || image_data;
+  // Use imageUrl for the image display (sent in-memory)
+  const imageSource = imageUrl;
   
   // Function to handle feedback submissions
   const submitFeedback = async (hazardIndex: number, feedbackType: string) => {

@@ -165,9 +165,7 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertAnalysis = z.infer<typeof insertAnalysisSchema>;
 export type InsertSession = z.infer<typeof insertSessionSchema>;
 export type User = typeof users.$inferSelect;
-export type Analysis = typeof analyses.$inferSelect & {
-  image_data?: string | null;
-};
+export type Analysis = typeof analyses.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
 export type HazardFeedback = typeof hazardFeedback.$inferSelect;
 export type EmailRequest = z.infer<typeof emailSchema>;

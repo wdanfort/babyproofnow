@@ -168,7 +168,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const analysisResult = await analyzeImage(base64Image, childInfo);
         console.log('OpenAI analysis complete:', analysisResult);
         
-        // Create analysis record in storage with image data
+        // Create analysis record in storage without image data for privacy
+        // Images are only processed in memory and not persisted
         const analysis = await storage.createAnalysis({
           session_id: sessionId,
           filename: req.file.originalname,
@@ -177,7 +178,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           hazards: analysisResult.hazards,
           recommendations: analysisResult.hazards.map(h => h.recommendation),
           created_at: new Date().toISOString(),
-          image_data: `data:${req.file.mimetype};base64,${base64Image}`
+          // No image_data stored in database
         });
         
         console.log(`Analysis saved with ID: ${analysis.id}`);
