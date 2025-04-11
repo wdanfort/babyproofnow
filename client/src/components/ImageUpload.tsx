@@ -36,7 +36,12 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
         let savedImages: Record<string, string> = {};
         
         if (savedImagePreviews) {
-          savedImages = JSON.parse(savedImagePreviews);
+          try {
+            savedImages = JSON.parse(savedImagePreviews);
+            console.log("Loaded saved image previews from localStorage:", Object.keys(savedImages).length);
+          } catch (e) {
+            console.error("Error parsing localStorage image previews:", e);
+          }
         }
         
         // Then fetch the analysis metadata from the server
@@ -46,52 +51,75 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
         }
         
         const analyses = await response.json();
+        console.log(`Fetched ${analyses.length} analyses from server, current images: ${images.length}`);
         
         // Only populate if we have analyses and no images are already loaded
         if (analyses.length > 0 && images.length === 0) {
           // Convert the analyses to our UploadedImage format (with placeholder files)
-          const previousImages = analyses.map((analysis: any) => {
-            // Try to get the image preview from localStorage
-            const previewFromStorage = savedImages[`analysis_${analysis.id}`];
-            let preview = previewFromStorage || "";
-            let file: File;
+          const previousImages = await Promise.all(analyses.map(async (analysis: any) => {
+            // Check for images from API first (server memory), then fall back to localStorage
+            let preview = analysis.imageUrl || savedImages[`analysis_${analysis.id}`] || "";
+            console.log(`Analysis ${analysis.id}: Has server image: ${!!analysis.imageUrl}, Has localStorage image: ${!!savedImages[`analysis_${analysis.id}`]}`);
             
-            // If we have image data or a preview from localStorage
-            if (preview) {
-              try {
-                // Create a file object from the preview
-                const response = fetch(preview)
-                  .then(res => res.blob())
-                  .then(blob => {
-                    return new File([blob], analysis.filename, { type: blob.type });
-                  });
-                
-                // Since we can't await here in the map, we'll create a placeholder file
-                file = new File([], analysis.filename, { type: 'image/jpeg' });
-              } catch (error) {
-                console.error("Error creating file from image preview:", error);
-                file = new File([], analysis.filename, { type: 'image/jpeg' });
+            // If no preview exists, skip this image
+            if (!preview) {
+              console.log(`No preview found for analysis ${analysis.id}`);
+              return null;
+            }
+            
+            // Save the server image to localStorage if it exists but is not yet in localStorage
+            if (analysis.imageUrl && !savedImages[`analysis_${analysis.id}`]) {
+              savedImages[`analysis_${analysis.id}`] = analysis.imageUrl;
+              localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
+              console.log(`Saved server image for analysis ${analysis.id} to localStorage`);
+            }
+            
+            // Create a file object from the preview if possible
+            let file: File;
+            try {
+              // Create a placeholder file first
+              file = new File([], analysis.filename, { type: 'image/jpeg' });
+              
+              // Try to fetch the actual file asynchronously if we have a preview
+              if (preview.startsWith('data:')) {
+                // For data URLs, we can extract directly
+                const matches = preview.match(/^data:([^;]+);base64,(.+)$/);
+                if (matches && matches.length >= 3) {
+                  const type = matches[1];
+                  const base64 = matches[2];
+                  const binary = atob(base64);
+                  const array = new Uint8Array(binary.length);
+                  for (let i = 0; i < binary.length; i++) {
+                    array[i] = binary.charCodeAt(i);
+                  }
+                  file = new File([array], analysis.filename, { type });
+                }
               }
-            } else {
-              // No image data available
+            } catch (error) {
+              console.error(`Error creating file from image preview for analysis ${analysis.id}:`, error);
               file = new File([], analysis.filename, { type: 'image/jpeg' });
             }
             
             return {
               file,
-              preview: preview || "",
+              preview,
               name: analysis.filename,
               id: `prev-image-${analysis.id}`,
               status: "uploaded" as const,
+              analysisId: analysis.id,
             };
-          });
+          }));
           
-          // Filter out any images without previews
-          const validImages = previousImages.filter((img: UploadedImage) => img.preview);
+          // Filter out any null entries (skipped images) or images without previews
+          const validImages = previousImages.filter((img): img is UploadedImage => 
+            img !== null && !!img.preview
+          );
           
           if (validImages.length > 0) {
             setImages(validImages);
             console.log(`Loaded ${validImages.length} previously uploaded images`);
+          } else {
+            console.log("No valid images found in analyses");
           }
         }
       } catch (error) {

@@ -51,7 +51,51 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
       if (sessionId) {
         const savedPreviews = localStorage.getItem(`imagePreviewMap_${sessionId}`);
         if (savedPreviews) {
-          setImagePreviewMap(JSON.parse(savedPreviews));
+          try {
+            const parsedPreviews = JSON.parse(savedPreviews);
+            setImagePreviewMap(parsedPreviews);
+            console.log(`Loaded ${Object.keys(parsedPreviews).length} image previews from localStorage`);
+            
+            // Check if any server-provided images are missing from localStorage and add them
+            let updatedPreviewMap = false;
+            const updatedPreviews = { ...parsedPreviews };
+            
+            analysisData.forEach((analysis: any) => {
+              const key = `analysis_${analysis.id}`;
+              if (analysis.imageUrl && !parsedPreviews[key]) {
+                console.log(`Adding missing image for analysis ${analysis.id} to localStorage`);
+                updatedPreviews[key] = analysis.imageUrl;
+                updatedPreviewMap = true;
+              }
+            });
+            
+            // Save updated map if we added any server images
+            if (updatedPreviewMap) {
+              localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(updatedPreviews));
+              setImagePreviewMap(updatedPreviews);
+              console.log('Updated localStorage with missing server images');
+            }
+          } catch (e) {
+            console.error('Error parsing localStorage image previews:', e);
+          }
+        } else {
+          // No localStorage data found, check if we can create it from server data
+          const newPreviews: Record<string, string> = {};
+          let hasServerImages = false;
+          
+          analysisData.forEach((analysis: any) => {
+            if (analysis.imageUrl) {
+              const key = `analysis_${analysis.id}`;
+              newPreviews[key] = analysis.imageUrl;
+              hasServerImages = true;
+            }
+          });
+          
+          if (hasServerImages) {
+            console.log(`Saving ${Object.keys(newPreviews).length} server images to localStorage`);
+            localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(newPreviews));
+            setImagePreviewMap(newPreviews);
+          }
         }
       }
       

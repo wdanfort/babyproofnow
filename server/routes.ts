@@ -32,6 +32,14 @@ const sessionRateLimit = rateLimit({
   message: { success: false, message: 'Too many sessions created from this IP, please try again tomorrow.' },
   standardHeaders: true,
   legacyHeaders: false,
+  // Customize IP extraction so it's compatible with trust proxy
+  keyGenerator: (request) => {
+    // Use X-Forwarded-For if present (when behind proxy), otherwise use IP
+    const xff = request.headers['x-forwarded-for'];
+    const ip = xff ? (Array.isArray(xff) ? xff[0] : xff.split(',')[0]) : request.ip;
+    return `session_${ip}`;
+  },
+  skip: (request, response) => false, // Don't skip any requests
 });
 
 const uploadRateLimit = rateLimit({
@@ -40,6 +48,14 @@ const uploadRateLimit = rateLimit({
   message: { success: false, message: 'Too many uploads from this IP, please try again in an hour.' },
   standardHeaders: true,
   legacyHeaders: false,
+  // Customize IP extraction so it's compatible with trust proxy
+  keyGenerator: (request) => {
+    // Use X-Forwarded-For if present (when behind proxy), otherwise use IP
+    const xff = request.headers['x-forwarded-for'];
+    const ip = xff ? (Array.isArray(xff) ? xff[0] : xff.split(',')[0]) : request.ip;
+    return `upload_${ip}`;
+  },
+  skip: (request, response) => false, // Don't skip any requests
 });
 
 // Set up multer for handling file uploads
