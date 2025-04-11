@@ -5,6 +5,73 @@ import { ImagePlus, X, Upload } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner"; 
 import { useToast } from "@/hooks/use-toast";
 
+// Utility function to compress images before storing them
+const compressImage = (base64Image: string, maxWidth = 800, maxHeight = 600, quality = 0.7): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.src = base64Image;
+    
+    img.onload = () => {
+      // Create a canvas to resize the image
+      const canvas = document.createElement('canvas');
+      let width = img.width;
+      let height = img.height;
+      
+      // Calculate new dimensions while maintaining aspect ratio
+      if (width > height) {
+        if (width > maxWidth) {
+          height *= maxWidth / width;
+          width = maxWidth;
+        }
+      } else {
+        if (height > maxHeight) {
+          width *= maxHeight / height;
+          height = maxHeight;
+        }
+      }
+      
+      // Set canvas dimensions and draw resized image
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        reject(new Error('Failed to get canvas context'));
+        return;
+      }
+      
+      ctx.drawImage(img, 0, 0, width, height);
+      
+      // Convert canvas to compressed base64 (using JPEG for best compression)
+      const compressedBase64 = canvas.toDataURL('image/jpeg', quality);
+      resolve(compressedBase64);
+    };
+    
+    img.onerror = () => {
+      reject(new Error('Failed to load image for compression'));
+    };
+  });
+};
+
+// Function to clean up old sessions from localStorage to prevent quota exceeded errors
+const cleanupOldSessions = () => {
+  try {
+    // Get all keys in localStorage
+    const keys = Object.keys(localStorage);
+    const sessionKeys = keys.filter(key => key.startsWith('imagePreviewMap_'));
+    
+    // If we have more than 5 sessions, remove the oldest ones
+    if (sessionKeys.length > 5) {
+      // Sort by creation time (if we can extract it from the key) or just take the first ones
+      sessionKeys.slice(0, sessionKeys.length - 5).forEach(key => {
+        localStorage.removeItem(key);
+        console.log(`Cleaned up old session data: ${key}`);
+      });
+    }
+  } catch (error) {
+    console.error('Error cleaning up localStorage:', error);
+  }
+};
+
 export interface UploadedImage {
   file: File;
   preview: string;
@@ -31,6 +98,9 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
       
       setIsLoadingPrevImages(true);
       try {
+        // Clean up old sessions first to prevent localStorage quota issues
+        cleanupOldSessions();
+        
         // Try to load image previews from localStorage first
         const savedImagePreviews = localStorage.getItem(`imagePreviewMap_${sessionId}`);
         let savedImages: Record<string, string> = {};
@@ -69,9 +139,19 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
             
             // Save the server image to localStorage if it exists but is not yet in localStorage
             if (analysis.imageUrl && !savedImages[`analysis_${analysis.id}`]) {
-              savedImages[`analysis_${analysis.id}`] = analysis.imageUrl;
-              localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
-              console.log(`Saved server image for analysis ${analysis.id} to localStorage`);
+              try {
+                // Compress the image before storing it
+                const compressedImage = await compressImage(analysis.imageUrl);
+                savedImages[`analysis_${analysis.id}`] = compressedImage;
+                localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
+                console.log(`Saved compressed server image for analysis ${analysis.id} to localStorage`);
+              } catch (compressionError) {
+                console.error(`Error compressing server image for analysis ${analysis.id}:`, compressionError);
+                // Fall back to original image if compression fails
+                savedImages[`analysis_${analysis.id}`] = analysis.imageUrl;
+                localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
+                console.log(`Saved uncompressed server image for analysis ${analysis.id} to localStorage due to compression error`);
+              }
             }
             
             // Create a file object from the preview if possible
@@ -247,30 +327,46 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
             // Parse the response and save image to localStorage
             const result = await response.json();
             
-            // If there's an imageUrl and analysisId in the response, save it to localStorage
+            // If there's an imageUrl and analysisId in the response, compress and save it to localStorage
             if (result.imageUrl && result.analysisId && sessionId) {
-              // Create a map key for this analysis
-              const imageKey = `analysis_${result.analysisId}`;
-              
-              // Try to get existing map from localStorage
-              const existingMap = localStorage.getItem(`imagePreviewMap_${sessionId}`);
-              let imageMap: Record<string, string> = {};
-              
-              if (existingMap) {
-                try {
-                  imageMap = JSON.parse(existingMap) as Record<string, string>;
-                } catch (e) {
-                  console.error("Error parsing existing image map:", e);
+              try {
+                // Compress the image before storing it
+                const compressedImage = await compressImage(result.imageUrl);
+                
+                // Create a map key for this analysis
+                const imageKey = `analysis_${result.analysisId}`;
+                
+                // Try to get existing map from localStorage
+                const existingMap = localStorage.getItem(`imagePreviewMap_${sessionId}`);
+                let imageMap: Record<string, string> = {};
+                
+                if (existingMap) {
+                  try {
+                    imageMap = JSON.parse(existingMap) as Record<string, string>;
+                  } catch (e) {
+                    console.error("Error parsing existing image map:", e);
+                  }
                 }
+                
+                // Add the new image to the map
+                const typedMap: Record<string, string> = imageMap as Record<string, string>;
+                typedMap[imageKey] = compressedImage;
+                
+                // Save the updated map back to localStorage
+                localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(typedMap));
+                console.log(`Saved compressed image for analysis ${result.analysisId} to localStorage`);
+                
+                // Clean up old session data to prevent localStorage quota issues
+                cleanupOldSessions();
+              } catch (compressionError) {
+                console.error(`Error compressing image for analysis ${result.analysisId}:`, compressionError);
+                // Fall back to original image if compression fails
+                const imageKey = `analysis_${result.analysisId}`;
+                const existingMap = localStorage.getItem(`imagePreviewMap_${sessionId}`);
+                let imageMap: Record<string, string> = existingMap ? JSON.parse(existingMap) : {};
+                imageMap[imageKey] = result.imageUrl;
+                localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(imageMap));
               }
-              
-              // Add the new image to the map
-              const typedMap: Record<string, string> = imageMap as Record<string, string>;
-              typedMap[imageKey] = result.imageUrl;
-              
-              // Save the updated map back to localStorage
-              localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(typedMap));
-              console.log(`Saved image for analysis ${result.analysisId} to localStorage`);
             }
 
             return {
