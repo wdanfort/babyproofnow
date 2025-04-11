@@ -183,11 +183,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         console.log(`Analysis saved with ID: ${analysis.id}`);
         
-        // Return success with analysis data
+        // Return success with analysis data, including image data for the frontend to save in localStorage
         res.status(200).json({
           success: true,
           filename: req.file.originalname,
           sessionId: sessionId,
+          analysisId: analysis.id, // Include the analysis ID so we can use it as a key in localStorage
           roomType: analysisResult.roomType,
           riskLevel: analysisResult.overallRiskLevel,
           hazards: analysisResult.hazards,

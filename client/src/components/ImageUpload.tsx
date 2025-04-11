@@ -31,6 +31,15 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
       
       setIsLoadingPrevImages(true);
       try {
+        // Try to load image previews from localStorage first
+        const savedImagePreviews = localStorage.getItem(`imagePreviewMap_${sessionId}`);
+        let savedImages: Record<string, string> = {};
+        
+        if (savedImagePreviews) {
+          savedImages = JSON.parse(savedImagePreviews);
+        }
+        
+        // Then fetch the analysis metadata from the server
         const response = await fetch(`/api/analyses/${sessionId}`);
         if (!response.ok) {
           throw new Error("Failed to fetch previous images");
@@ -42,34 +51,29 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
         if (analyses.length > 0 && images.length === 0) {
           // Convert the analyses to our UploadedImage format (with placeholder files)
           const previousImages = analyses.map((analysis: any) => {
-            // Create a blob from the base64 image data if available
-            let preview = "";
+            // Try to get the image preview from localStorage
+            const previewFromStorage = savedImages[`analysis_${analysis.id}`];
+            let preview = previewFromStorage || "";
             let file: File;
             
-            if (analysis.image_data) {
-              // Remove data URL prefix if present
-              const base64Data = analysis.image_data.includes('base64,') 
-                ? analysis.image_data.split('base64,')[1] 
-                : analysis.image_data;
-              
+            // If we have image data or a preview from localStorage
+            if (preview) {
               try {
-                // Create a blob and then a file from the image data
-                const byteCharacters = atob(base64Data);
-                const byteArrays = [];
-                for (let i = 0; i < byteCharacters.length; i++) {
-                  byteArrays.push(byteCharacters.charCodeAt(i));
-                }
-                const blob = new Blob([new Uint8Array(byteArrays)], { type: 'image/jpeg' });
-                file = new File([blob], analysis.filename, { type: 'image/jpeg' });
-                preview = URL.createObjectURL(blob);
-              } catch (error) {
-                console.error("Error creating file from image data:", error);
-                // Fallback to an empty file if we can't reconstruct the original
+                // Create a file object from the preview
+                const response = fetch(preview)
+                  .then(res => res.blob())
+                  .then(blob => {
+                    return new File([blob], analysis.filename, { type: blob.type });
+                  });
+                
+                // Since we can't await here in the map, we'll create a placeholder file
                 file = new File([], analysis.filename, { type: 'image/jpeg' });
-                preview = ""; // No preview available
+              } catch (error) {
+                console.error("Error creating file from image preview:", error);
+                file = new File([], analysis.filename, { type: 'image/jpeg' });
               }
             } else {
-              // Fallback if no image data is available
+              // No image data available
               file = new File([], analysis.filename, { type: 'image/jpeg' });
             }
             
@@ -187,6 +191,34 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
 
             if (!response.ok) {
               throw new Error(`Upload failed: ${response.statusText}`);
+            }
+            
+            // Parse the response and save image to localStorage
+            const result = await response.json();
+            
+            // If there's an imageUrl and analysisId in the response, save it to localStorage
+            if (result.imageUrl && result.analysisId && sessionId) {
+              // Create a map key for this analysis
+              const imageKey = `analysis_${result.analysisId}`;
+              
+              // Try to get existing map from localStorage
+              const existingMap = localStorage.getItem(`imagePreviewMap_${sessionId}`);
+              let imageMap = {};
+              
+              if (existingMap) {
+                try {
+                  imageMap = JSON.parse(existingMap);
+                } catch (e) {
+                  console.error("Error parsing existing image map:", e);
+                }
+              }
+              
+              // Add the new image to the map
+              imageMap[imageKey] = result.imageUrl;
+              
+              // Save the updated map back to localStorage
+              localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(imageMap));
+              console.log(`Saved image for analysis ${result.analysisId} to localStorage`);
             }
 
             return {
