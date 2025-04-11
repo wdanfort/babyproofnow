@@ -21,6 +21,7 @@ interface AnalysisResultProps {
   sessionId?: string;
   analysisId?: number;
   onImageLoaded?: (imageUrl: string) => void; // Callback for when image is loaded
+  onFeedbackSubmitted?: () => void; // Callback for when feedback is submitted (for refreshing)
 }
 
 const AnalysisResult: React.FC<AnalysisResultProps> = ({
@@ -32,6 +33,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   sessionId,
   analysisId,
   onImageLoaded,
+  onFeedbackSubmitted,
 }) => {
   const { toast } = useToast();
   // Track which hazards have received feedback
@@ -137,6 +139,14 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
         } else if (feedbackType === 'remove') {
           message = "This item will be removed from your final report.";
           title = "Item removed";
+          
+          // If it's a remove action, we need to refresh the product recommendations
+          if (onFeedbackSubmitted) {
+            console.log('Calling onFeedbackSubmitted to refresh recommendations');
+            setTimeout(() => {
+              onFeedbackSubmitted();
+            }, 500); // Small delay to allow the API to process
+          }
         }
         
         toast({

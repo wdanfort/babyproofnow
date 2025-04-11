@@ -210,6 +210,10 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                       imageUrl={(analysis as any).imageUrl || imagePreviewMap[`analysis_${analysis.id}`]}
                       sessionId={session.sessionId}
                       analysisId={analysis.id}
+                      onFeedbackSubmitted={() => {
+                        console.log('Feedback submitted, refreshing analyses to update recommendations');
+                        refetch(); // Refresh analyses when feedback is submitted
+                      }}
                       onImageLoaded={(imageUrl) => {
                         // Save the image URL to localStorage when it's loaded
                         if (imageUrl && session) {
