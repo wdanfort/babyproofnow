@@ -88,8 +88,12 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   
   // Function to handle feedback submissions
   const submitFeedback = async (hazardIndex: number, feedbackType: string) => {
+    console.log(`AnalysisResult: Submitting feedback for hazard ${hazardIndex}: ${feedbackType}`);
+    console.log(`AnalysisResult: Analysis ID: ${analysisId}, Session ID: ${sessionId}`);
+    
     // Can't submit feedback if we don't have a session ID or analysis ID
     if (!sessionId || !analysisId) {
+      console.error('Cannot submit feedback without sessionId and analysisId');
       toast({
         title: "Can't submit feedback",
         description: "Session information is missing. Try refreshing the page.",
