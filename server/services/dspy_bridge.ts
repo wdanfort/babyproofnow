@@ -1,0 +1,102 @@
+import { spawn } from 'child_process';
+import { RoomType, ROOM_TYPES, Hazard, HAZARD_CATEGORIES, HazardCategory } from "@shared/schema";
+import { findAffiliateProductForText } from "@shared/affiliate-links";
+import { ChildInfo, AnalysisResult } from './openai';
+
+/**
+ * Bridge function to call the DSPy Python module
+ * This executes the Python script as a child process and communicates via stdin/stdout
+ */
+export async function callDspyAnalyzeImage(
+  base64Image: string, 
+  childInfo?: ChildInfo
+): Promise<AnalysisResult> {
+  return new Promise((resolve, reject) => {
+    try {
+      // Prepare input data for the Python script
+      const inputData = {
+        base64Image,
+        roomTypes: ROOM_TYPES,
+        hazardCategories: HAZARD_CATEGORIES,
+        childInfo
+      };
+      
+      // Spawn the Python process
+      const pythonProcess = spawn('python3', ['server/services/dspy_modules.py', JSON.stringify(inputData)]);
+      
+      let dataString = '';
+      let errorString = '';
+      
+      // Collect data from stdout
+      pythonProcess.stdout.on('data', (data) => {
+        dataString += data.toString();
+      });
+      
+      // Collect any errors
+      pythonProcess.stderr.on('data', (data) => {
+        errorString += data.toString();
+        console.error(`Python stderr: ${data}`);
+      });
+      
+      // Handle process completion
+      pythonProcess.on('close', (code) => {
+        if (code !== 0) {
+          console.error(`Python process exited with code ${code}`);
+          console.error(`Error output: ${errorString}`);
+          reject(new Error(`Python process failed with code ${code}: ${errorString}`));
+          return;
+        }
+        
+        try {
+          // Parse the JSON output from the Python script
+          const result = JSON.parse(dataString);
+          
+          if (result.error) {
+            reject(new Error(result.error));
+            return;
+          }
+          
+          // Process hazards to add affiliate products
+          const processedHazards = result.hazards.map((hazard: any) => {
+            const description = String(hazard.description || "Unknown hazard");
+            const recommendation = String(hazard.recommendation || "No recommendation provided");
+            
+            // Look for matching affiliate products
+            const affiliateProduct = findAffiliateProductForText(description) || 
+                                   findAffiliateProductForText(recommendation);
+            
+            return {
+              description,
+              risk_level: Number(hazard.risk_level || 0),
+              recommendation,
+              ...(affiliateProduct ? { affiliate_product: affiliateProduct } : {})
+            };
+          });
+          
+          // Create the final analysis result
+          const analysisResult: AnalysisResult = {
+            roomType: result.roomType as RoomType,
+            hazards: processedHazards,
+            overallRiskLevel: result.overallRiskLevel
+          };
+          
+          resolve(analysisResult);
+        } catch (parseError) {
+          console.error('Error parsing Python output:', parseError);
+          console.error('Raw output:', dataString);
+          reject(parseError);
+        }
+      });
+      
+      // Handle process errors
+      pythonProcess.on('error', (err) => {
+        console.error('Failed to start Python process:', err);
+        reject(err);
+      });
+      
+    } catch (error) {
+      console.error('Error in callDspyAnalyzeImage:', error);
+      reject(error);
+    }
+  });
+}
