@@ -226,6 +226,7 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
     topHazards.forEach(hazard => {
       // Skip if the hazard is marked as "removed" via feedback
       if (hazard.feedback === 'remove') {
+        console.log(`Skipping product for removed hazard: ${hazard.description}`);
         return;
       }
       
@@ -280,10 +281,12 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
     return Array.from(productMap.values()).slice(0, 6);
   }, [topHazards, analyzed]);
 
-  // Consolidate top hazards with AI
+  // Consolidate top hazards with AI, filtering out removed hazards
   const consolidatedHazards = useMemo(() => {
-    console.log(`Consolidating ${topHazards.length} top hazards`);
-    return consolidateHazards(topHazards);
+    // Filter out hazards marked for removal
+    const filteredHazards = topHazards.filter(hazard => hazard.feedback !== 'remove');
+    console.log(`Consolidating ${filteredHazards.length} top hazards (${topHazards.length - filteredHazards.length} removed)`);
+    return consolidateHazards(filteredHazards);
   }, [topHazards]);
 
   // Prepare consolidated recommendations

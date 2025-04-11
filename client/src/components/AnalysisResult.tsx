@@ -204,10 +204,16 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
               const hazardRiskInfo = getRiskLevelInfo(hazard.risk_level);
               const isRemoved = hazardFeedback[index] === 'remove';
               
+              // Skip rendering hazards marked for removal
+              if (isRemoved && hazardFeedback[index] !== 'thumbs_up') {
+                console.log(`Skipping removed hazard in UI: ${hazard.description}`);
+                return null;
+              }
+              
               return (
                 <div 
                   key={index} 
-                  className={`border border-gray-200 rounded-lg p-4 bg-white ${isRemoved ? 'opacity-60' : ''}`}
+                  className="border border-gray-200 rounded-lg p-4 bg-white"
                 >
                   {/* Hazard */}
                   <div className="flex items-start gap-2 mb-3">
