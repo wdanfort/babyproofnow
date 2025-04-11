@@ -10,6 +10,7 @@ import Analysis from "@/pages/Analysis";
 import EmailReport from "@/pages/EmailReport";
 import Success from "@/pages/Success";
 import Privacy from "@/pages/Privacy";
+import Terms from "@/pages/Terms";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
@@ -141,6 +142,10 @@ function Router() {
           <Route
             path="/privacy"
             component={Privacy}
+          />
+          <Route
+            path="/terms"
+            component={Terms}
           />
           {/* Fallback to 404 */}
           <Route component={NotFound} />

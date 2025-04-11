@@ -14,13 +14,13 @@ const Footer: React.FC = () => {
           </div>
           <div className="mt-4 md:mt-0">
             <div className="flex space-x-6 justify-center md:justify-end">
-              <a href="#" className="text-gray-400 hover:text-gray-500">
+              <Link href="/terms" className="text-gray-400 hover:text-gray-500">
                 Terms
-              </a>
+              </Link>
               <Link href="/privacy" className="text-gray-400 hover:text-gray-500">
                 Privacy
               </Link>
-              <a href="#" className="text-gray-400 hover:text-gray-500">
+              <a href="mailto:info@babyproofnow.com" className="text-gray-400 hover:text-gray-500">
                 Contact
               </a>
             </div>
