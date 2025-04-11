@@ -349,7 +349,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
               <div className="card bg-warmBeige/10 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
                 <div className="h-48 overflow-hidden">
                   <img 
-                    src={grandparentsImage} 
+                    src={vacationTravelersImage} 
                     alt="Grandparents with visiting grandchild and safety hazards"
                     className="w-full h-full object-cover transition-transform hover:scale-105 duration-500"
                   />
@@ -368,7 +368,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
               <div className="card bg-warmBeige/10 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
                 <div className="h-48 overflow-hidden">
                   <img 
-                    src={vacationTravelersImage} 
+                    src={grandparentsImage} 
                     alt="Parents checking rental property for baby safety hazards"
                     className="w-full h-full object-cover transition-transform hover:scale-105 duration-500"
                   />
