@@ -176,14 +176,14 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
           {/* Sort hazards by risk level, highest first */}
           {[...hazards]
             .sort((a, b) => b.risk_level - a.risk_level)
-            .filter((hazard, index) => !hazardFeedback[index] || hazardFeedback[index] !== 'remove')
             .map((hazard, index) => {
               const hazardRiskInfo = getRiskLevelInfo(hazard.risk_level);
+              const isRemoved = hazardFeedback[index] === 'remove';
               
               return (
                 <div 
                   key={index} 
-                  className="border border-gray-200 rounded-lg p-4 bg-white"
+                  className={`border border-gray-200 rounded-lg p-4 bg-white ${isRemoved ? 'opacity-60' : ''}`}
                 >
                   {/* Hazard */}
                   <div className="flex items-start gap-2 mb-3">
@@ -285,7 +285,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                           onClick={() => submitFeedback(index, 'remove')}
                           className="p-1 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors"
                           aria-label="Remove"
-                          title="This is not applicable to my situation"
+                          title="Remove this from my final report - not applicable to my situation"
                         >
                           <Trash2 className="h-5 w-5" />
                         </button>
@@ -294,12 +294,20 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                   )}
                   
                   {/* Feedback confirmation */}
-                  {sessionId && analysisId && hazardFeedback[index] && hazardFeedback[index] !== 'remove' && (
+                  {sessionId && analysisId && hazardFeedback[index] && (
                     <div className="mt-3 pt-2 border-t border-gray-100 flex items-center justify-center">
-                      <div className="text-xs text-green-600 flex items-center">
-                        <CheckCircle2 className="h-4 w-4 mr-1" />
-                        Thank you for your feedback!
-                      </div>
+                      {hazardFeedback[index] === 'thumbs_up' && (
+                        <div className="text-xs text-green-600 flex items-center">
+                          <CheckCircle2 className="h-4 w-4 mr-1" />
+                          Thank you for your feedback!
+                        </div>
+                      )}
+                      {hazardFeedback[index] === 'remove' && (
+                        <div className="text-xs text-gray-600 flex items-center">
+                          <CheckCircle2 className="h-4 w-4 mr-1" />
+                          This item will be removed from your final report. Thank you!
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
