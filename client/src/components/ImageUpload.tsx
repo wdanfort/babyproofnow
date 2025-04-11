@@ -418,7 +418,8 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
       // Clear the timeout and any displayed toast
       clearTimeout(longUploadTimeoutId);
       if (timeoutToast) {
-        timeoutToast.dismiss();
+        // Use type assertion to access dismiss method
+        (timeoutToast as { dismiss: () => void }).dismiss();
       }
       setIsUploading(false);
     }
