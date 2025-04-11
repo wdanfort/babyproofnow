@@ -13,21 +13,6 @@ export async function callDspyAnalyzeImage(
 ): Promise<AnalysisResult> {
   return new Promise((resolve, reject) => {
     try {
-      // Set a timeout for the operation (90 seconds)
-      const timeoutMs = 90000;
-      const timeoutId = setTimeout(() => {
-        console.error(`DSPy analysis timed out after ${timeoutMs/1000} seconds`);
-        // If we have a process, try to kill it
-        if (pythonProcess) {
-          try {
-            pythonProcess.kill('SIGTERM');
-          } catch (e) {
-            console.error('Error killing pythonProcess:', e);
-          }
-        }
-        reject(new Error('Image analysis timed out. Please try again.'));
-      }, timeoutMs);
-      
       // Prepare input data for the Python script
       const inputData = {
         base64Image,
@@ -38,6 +23,19 @@ export async function callDspyAnalyzeImage(
       
       // Spawn the Python process
       const pythonProcess = spawn('python3', ['server/services/dspy_modules.py', JSON.stringify(inputData)]);
+      
+      // Set a timeout for the operation (90 seconds)
+      const timeoutMs = 90000;
+      const timeoutId = setTimeout(() => {
+        console.error(`DSPy analysis timed out after ${timeoutMs/1000} seconds`);
+        // If we have a process, try to kill it
+        try {
+          pythonProcess.kill('SIGTERM');
+        } catch (e) {
+          console.error('Error killing pythonProcess:', e);
+        }
+        reject(new Error('Image analysis timed out. Please try again.'));
+      }, timeoutMs);
       
       let dataString = '';
       let errorString = '';
