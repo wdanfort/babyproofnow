@@ -469,6 +469,11 @@ export async function sendSafetyReport({
                   analyses.forEach(analysis => {
                     const hazards = analysis.hazards || [];
                     hazards.forEach((hazard: any) => {
+                      // Skip hazards that are marked for removal
+                      if (hazard.feedback === 'remove') {
+                        return;
+                      }
+                      
                       if (hazard.affiliate_product) {
                         // Check if this hazard should have a product recommendation
                         const hazardText = (hazard.description + ' ' + hazard.recommendation).toLowerCase();
@@ -476,7 +481,7 @@ export async function sendSafetyReport({
                           hazardText.includes(keyword)
                         );
                         
-                        if (!shouldSkipRecommendation && (!hazard.feedback || hazard.feedback !== 'remove')) {
+                        if (!shouldSkipRecommendation) {
                           const { type } = hazard.affiliate_product;
                           if (productMap.has(type)) {
                             productMap.get(type).count += 1;

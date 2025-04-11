@@ -19,6 +19,7 @@ interface TopHazard {
   roomId?: number;   // Added to uniquely identify the room analysis
   affiliate_product?: AffiliateProduct; // Added for affiliate product links
   count?: number;    // Used for consolidated hazards to show occurrence count
+  feedback?: 'liked' | 'disliked' | 'remove'; // Added to track hazard feedback status
 }
 
 interface ChildInformation {
