@@ -84,6 +84,9 @@ export const analyses = pgTable("analyses", {
   hazards: jsonb("hazards").notNull().$type<Hazard[]>(),
   recommendations: jsonb("recommendations").notNull().$type<string[]>(),
   created_at: text("created_at").notNull(),
+  // Track which prompt version was used for this analysis
+  prompt_version: text("prompt_version"),
+  model_name: text("model_name"),
   // We no longer store image data in the database for privacy and performance reasons
   // Images are only processed in memory and the results are stored
 });

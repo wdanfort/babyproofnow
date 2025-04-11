@@ -1,9 +1,14 @@
 import OpenAI from "openai";
 import { RoomType, ROOM_TYPES, Hazard, HAZARD_CATEGORIES, HazardCategory } from "@shared/schema";
 import { findAffiliateProductForText } from "@shared/affiliate-links";
+import crypto from 'crypto';
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const DEFAULT_MODEL = "gpt-4o";
+
+// Version tracking for prompt templates
+// Increment this number when making substantive changes to the prompt template structure
+const PROMPT_VERSION = "1.0";
 
 if (!process.env.OPENAI_API_KEY) {
   console.warn("Warning: OPENAI_API_KEY environment variable is not set. AI features will not work.");
@@ -13,10 +18,26 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY || "missing-api-key"
 });
 
+/**
+ * Generates a SHA-256 hash of the provided prompt text
+ * @param promptText The prompt template text to hash
+ * @returns A shortened hash that uniquely identifies the prompt
+ */
+function generatePromptHash(promptText: string): string {
+  // Remove all whitespace and newlines to ensure consistent hashing
+  const normalizedText = promptText.replace(/\s+/g, ' ').trim();
+  const hash = crypto.createHash('sha256').update(normalizedText).digest('hex');
+  
+  // Return a shortened version of the hash for readability (first 10 characters)
+  return `${PROMPT_VERSION}-${hash.substring(0, 10)}`;
+}
+
 export interface AnalysisResult {
   roomType: RoomType;
   hazards: Hazard[];
   overallRiskLevel: number;
+  promptVersion?: string;
+  modelName?: string;
 }
 
 export interface ChildInfo {
@@ -341,11 +362,16 @@ NOTE: Do not provide different recommendations based on child's age - use only t
     const overallRiskLevel = typeof parsedResult.overall_risk_level === 'number' 
       ? Math.min(10, Math.max(0, parsedResult.overall_risk_level)) 
       : 0;
+    
+    // Generate a hash of the prompt for versioning
+    const promptHash = generatePromptHash(prompt);
 
     return {
       roomType,
       hazards,
-      overallRiskLevel
+      overallRiskLevel,
+      promptVersion: promptHash,
+      modelName: DEFAULT_MODEL
     };
   } catch (error) {
     console.error("Error analyzing image:", error);

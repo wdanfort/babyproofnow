@@ -218,6 +218,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           hazards: analysisResult.hazards,
           recommendations: analysisResult.hazards.map(h => h.recommendation),
           created_at: new Date().toISOString(),
+          prompt_version: analysisResult.promptVersion,
+          model_name: analysisResult.modelName,
           // No image_data stored in database
         });
         
