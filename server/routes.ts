@@ -5,6 +5,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs/promises";
 import { nanoid } from "nanoid";
+import rateLimit from 'express-rate-limit';
 import { 
   RoomType, 
   emailSchema, 
@@ -19,11 +20,29 @@ import { AffiliateProduct } from "@shared/affiliate-links";
 import { analyzeImage, categorizeHazard } from "./services/openai";
 import { sendSafetyReport } from "./services/sendgrid";
 
+// Rate limiters for security
+const sessionRateLimit = rateLimit({
+  windowMs: 24 * 60 * 60 * 1000, // 24 hours
+  max: 10, // 10 sessions per IP per day
+  message: { success: false, message: 'Too many sessions created from this IP, please try again tomorrow.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const uploadRateLimit = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 50, // 50 images per IP per hour
+  message: { success: false, message: 'Too many uploads from this IP, please try again in an hour.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // Set up multer for handling file uploads
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
     fileSize: 10 * 1024 * 1024, // 10MB limit
+    files: 30 // Maximum 30 files per batch upload
   },
   fileFilter: (_req: any, file: any, cb: (error: Error | null, acceptFile: boolean) => void) => {
     const allowedTypes = ['image/jpeg', 'image/png', 'image/heic', 'image/heif'];
@@ -68,8 +87,8 @@ const isSimilarRecommendation = (rec1: string, rec2: string): boolean => {
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // prefix all routes with /api
-  // Create a new session
-  app.post('/api/sessions', async (req: Request, res: Response) => {
+  // Create a new session (rate limited: 10 sessions per IP per day)
+  app.post('/api/sessions', sessionRateLimit, async (req: Request, res: Response) => {
     try {
       // Create a new session
       const session = await storage.createSession({
@@ -122,7 +141,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/upload', upload.single('image'), async (req: any, res: Response) => {
+  app.post('/api/upload', uploadRateLimit, upload.single('image'), async (req: any, res: Response) => {
     try {
       console.log('Upload request received');
       
