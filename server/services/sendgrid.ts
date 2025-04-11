@@ -166,9 +166,43 @@ export async function sendSafetyReport({
           // Generate affiliate product link if available
           let affiliateLink = '';
           if (hazard.affiliate_product) {
+            // Determine which Amazon link to use based on type
+            let amazonUrl = '';
+            switch(hazard.affiliate_product.type) {
+              case 'baby_gate_pressure':
+                amazonUrl = 'https://amzn.to/42n0IMP';
+                break;
+              case 'magnetic_cabinet_latch':
+                amazonUrl = 'https://amzn.to/3Yfykvd';
+                break;
+              case 'outlet_cover':
+                amazonUrl = 'https://amzn.to/4jqtljj';
+                break;
+              case 'corner_protector':
+                amazonUrl = 'https://amzn.to/4i9vBdO';
+                break;
+              case 'baby_gate_stairs':
+                amazonUrl = 'https://amzn.to/4cmiiVW';
+                break;
+              case 'appliance_lock':
+                amazonUrl = 'https://amzn.to/3Rv7cEJ';
+                break;
+              case 'toilet_lock':
+                amazonUrl = 'https://amzn.to/43Mh7wP';
+                break;
+              case 'stove_knob_lock':
+                amazonUrl = 'https://amzn.to/3YoL6Y1';
+                break;
+              case 'furniture_anchor':
+                amazonUrl = 'https://amzn.to/42n15XJ';
+                break;
+              default:
+                amazonUrl = 'https://amazon.com';
+            }
+            
             affiliateLink = `
             <div style="margin-top: 10px; display: block;">
-              <a href="${hazard.affiliate_product.link}" target="_blank" rel="notrack" style="display: inline-block; font-size: 13px; background-color: #fff7ed; text-decoration: none; color: #ea580c; padding: 5px 10px; border: 1px solid #fed7aa; border-radius: 4px;">
+              <a href="${amazonUrl}" target="_blank" rel="notrack" style="display: inline-block; font-size: 13px; background-color: #fff7ed; text-decoration: none; color: #ea580c; padding: 5px 10px; border: 1px solid #fed7aa; border-radius: 4px;">
                 <span style="display: flex; align-items: center;">
                   <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px;"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                   ${hazard.affiliate_product.description}
@@ -515,16 +549,52 @@ export async function sendSafetyReport({
                   <div style="margin-top: 20px; border-top: 1px solid #e5e7eb; padding-top: 12px;">
                     <p style="margin: 0 0 12px 0; font-weight: bold; font-size: 14px;">Recommended Safety Products:</p>
                     <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
-                      ${topProducts.map(({ product, count }) => `
+                      ${topProducts.map(({ product, count }) => {
+                        // Determine which Amazon link to use based on type
+                        let amazonUrl = '';
+                        switch(product.type) {
+                          case 'baby_gate_pressure':
+                            amazonUrl = 'https://amzn.to/42n0IMP';
+                            break;
+                          case 'magnetic_cabinet_latch':
+                            amazonUrl = 'https://amzn.to/3Yfykvd';
+                            break;
+                          case 'outlet_cover':
+                            amazonUrl = 'https://amzn.to/4jqtljj';
+                            break;
+                          case 'corner_protector':
+                            amazonUrl = 'https://amzn.to/4i9vBdO';
+                            break;
+                          case 'baby_gate_stairs':
+                            amazonUrl = 'https://amzn.to/4cmiiVW';
+                            break;
+                          case 'appliance_lock':
+                            amazonUrl = 'https://amzn.to/3Rv7cEJ';
+                            break;
+                          case 'toilet_lock':
+                            amazonUrl = 'https://amzn.to/43Mh7wP';
+                            break;
+                          case 'stove_knob_lock':
+                            amazonUrl = 'https://amzn.to/3YoL6Y1';
+                            break;
+                          case 'furniture_anchor':
+                            amazonUrl = 'https://amzn.to/42n15XJ';
+                            break;
+                          default:
+                            amazonUrl = 'https://amazon.com';
+                        }
+                        
+                        return `
                         <div style="flex: 1; min-width: 150px; border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden; background-color: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
                           <div style="background-color: #fff7ed; border-bottom: 1px solid #fed7aa; padding: 8px 10px;">
                             <h4 style="margin: 0; font-size: 14px; color: #f97316;">${product.description}</h4>
                           </div>
                           <div style="padding: 10px;">
-                            <a href="${product.link}" target="_blank" rel="notrack" style="display: block; background-color: #f97316; color: white; text-decoration: none; padding: 6px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; text-align: center;">Buy on Amazon</a>
+                            <a href="${amazonUrl}" target="_blank" rel="notrack" style="display: block; background-color: #f97316; color: white; text-decoration: none; padding: 6px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; text-align: center;">Buy on Amazon</a>
                           </div>
                         </div>
-                      `).join('')}
+                      `;
+                      }).join('')}
                     </div>
                     <p style="margin: 5px 0 0 0; font-size: 11px; color: #666; font-style: italic;">
                       As an Amazon Associate I earn from qualifying purchases
