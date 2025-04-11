@@ -305,6 +305,9 @@ def analyze_image(base64_image, room_types, hazard_categories, child_info=None):
         child_age = child_info.get('childAge')
         development_stage = child_info.get('developmentStage')
         home_type = child_info.get('homeType')
+        
+        # Add detailed logging for child info
+        print(f"Processing child info: age={child_age}, stage={development_stage}, home={home_type}")
     
     # Analyze the image
     result = image_analyzer(base64_image, child_age, development_stage, home_type)
