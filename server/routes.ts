@@ -851,7 +851,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         hazard_description: hazard.description,
         risk_level: hazard.risk_level,
         room_type: analysis.room_type,
-        model_version: 'gpt-4o' // Current model used for analysis
+        model_version: analysis.model_name || 'gpt-4o',
+        prompt_id: analysis.prompt_version || null // Include the prompt version if available
       });
       
       // Return the created feedback
