@@ -27,7 +27,7 @@ const Terms: React.FC = () => {
               <div>
                 <h2 className="text-lg font-bold text-red-800">Important Disclaimer</h2>
                 <p className="text-red-700">
-                  By using BabyProofNow, you acknowledge and agree that the safety of children is ultimately the responsibility of their parents or guardians. Our service is provided as an informational tool only, and does not replace proper supervision.
+                  By using the services of Babyproofnow LLC, you acknowledge and agree that the safety of children is ultimately the responsibility of their parents or guardians. Our service is provided as an informational tool only, and does not replace proper supervision.
                 </p>
               </div>
             </div>
@@ -39,7 +39,7 @@ const Terms: React.FC = () => {
               By accessing or using BabyProofNow ("the Service"), you agree to be bound by these Terms of Service. If you do not agree to all of these terms, you must not access or use the Service.
             </p>
             <p className="text-gray-700">
-              These Terms of Service constitute a legally binding agreement between you and BabyProofNow regarding your use of the Service. You must be at least 18 years old to use the Service.
+              These Terms of Service constitute a legally binding agreement between you and Babyproofnow LLC regarding your use of the Service. You must be at least 18 years old to use the Service.
             </p>
           </section>
 
@@ -49,7 +49,7 @@ const Terms: React.FC = () => {
               <div className="flex items-start">
                 <Shield className="h-5 w-5 text-warmOrange mr-2 flex-shrink-0 mt-1" />
                 <p className="text-gray-900 font-medium">
-                  TO THE MAXIMUM EXTENT PERMITTED BY LAW, BABYPROOFNOW AND ITS AFFILIATES, OFFICERS, EMPLOYEES, AGENTS, PARTNERS AND LICENSORS WILL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, INCLUDING WITHOUT LIMITATION, LOSS OF PROFITS, DATA, USE, GOODWILL, OR OTHER INTANGIBLE LOSSES, RESULTING FROM:
+                  TO THE MAXIMUM EXTENT PERMITTED BY LAW, BABYPROOFNOW LLC AND ITS AFFILIATES, OFFICERS, EMPLOYEES, AGENTS, PARTNERS AND LICENSORS WILL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, INCLUDING WITHOUT LIMITATION, LOSS OF PROFITS, DATA, USE, GOODWILL, OR OTHER INTANGIBLE LOSSES, RESULTING FROM:
                 </p>
               </div>
             </div>
@@ -70,7 +70,7 @@ const Terms: React.FC = () => {
           <section className="mb-8">
             <h2 className="text-xl font-bold text-warmBrown mb-4">3. Release of Claims</h2>
             <p className="text-gray-700 mb-3">
-              By using BabyProofNow, you hereby release and forever discharge BabyProofNow and its officers, directors, employees, agents, licensors, and affiliates from, and hereby waive and relinquish, any and all past, present or future claims, demands, obligations, causes of action, rights, damages, costs, expenses, and liabilities of any nature whatsoever, whether based on contract, tort, statute or other legal or equitable theory of recovery, arising from or in any way related to your use of the Service.
+              By using the Service, you hereby release and forever discharge Babproofnow LLC and its officers, directors, employees, agents, licensors, and affiliates from, and hereby waive and relinquish, any and all past, present or future claims, demands, obligations, causes of action, rights, damages, costs, expenses, and liabilities of any nature whatsoever, whether based on contract, tort, statute or other legal or equitable theory of recovery, arising from or in any way related to your use of the Service.
             </p>
             <div className="border-l-4 border-warmOrange p-4 bg-warmBeige/10">
               <p className="text-gray-800 font-medium">
@@ -82,7 +82,7 @@ const Terms: React.FC = () => {
           <section className="mb-8">
             <h2 className="text-xl font-bold text-warmBrown mb-4">4. Indemnification</h2>
             <p className="text-gray-700">
-              You agree to indemnify, defend, and hold harmless BabyProofNow, its officers, directors, employees, agents, licensors, and affiliates from and against any and all claims, losses, expenses, damages, and costs, including reasonable attorneys' fees, resulting from or arising out of your use of the Service, any violation of these Terms by you, or your violation of any rights of another.
+              You agree to indemnify, defend, and hold harmless Babyproofnow LLC, its officers, directors, employees, agents, licensors, and affiliates from and against any and all claims, losses, expenses, damages, and costs, including reasonable attorneys' fees, resulting from or arising out of your use of the Service, any violation of these Terms by you, or your violation of any rights of another.
             </p>
           </section>
 
@@ -92,14 +92,14 @@ const Terms: React.FC = () => {
               Our Service does not provide professional or licensed childproofing, home inspection, or safety services. The information provided is for general informational purposes only.
             </p>
             <p className="text-gray-700">
-              We strongly recommend consulting with certified childproofing experts, pediatricians, and other qualified professionals for comprehensive safety assessments and advice tailored to your specific situation.
+              We  recommend consulting with certified childproofing experts, pediatricians, and other qualified professionals for comprehensive safety assessments and advice tailored to your specific situation.
             </p>
           </section>
 
           <section className="mb-8">
             <h2 className="text-xl font-bold text-warmBrown mb-4">6. Affiliate Links</h2>
             <p className="text-gray-700">
-              BabyProofNow may recommend products through affiliate links. As an Amazon Associate, BabyProofNow earns from qualifying purchases. Product recommendations are provided for convenience only and do not constitute an endorsement or guarantee of any product's effectiveness, safety, or suitability for your specific needs.
+              Babyproofnow LLC may recommend products through affiliate links. As an Amazon Associate, Babyproofnow LLC earns from qualifying purchases. Product recommendations are provided for convenience only and do not constitute an endorsement or guarantee of any product's effectiveness, safety, or suitability for your specific needs.
             </p>
           </section>
 
@@ -113,13 +113,13 @@ const Terms: React.FC = () => {
           <section className="mb-4">
             <h2 className="text-xl font-bold text-warmBrown mb-4">8. Modification of Terms</h2>
             <p className="text-gray-700">
-              BabyProofNow reserves the right, at its sole discretion, to modify or replace these Terms at any time. It is your responsibility to check the Terms periodically for changes. Your continued use of the Service following the posting of any changes to the Terms constitutes acceptance of those changes.
+              Babyproofnow LLC reserves the right, at its sole discretion, to modify or replace these Terms at any time. It is your responsibility to check the Terms periodically for changes. Your continued use of the Service following the posting of any changes to the Terms constitutes acceptance of those changes.
             </p>
           </section>
 
           <div className="mt-8 bg-gray-50 p-4 rounded-md border border-gray-200">
             <p className="text-sm text-gray-600 italic">
-              By using BabyProofNow, you acknowledge that you have read and understood these Terms of Service and agree to be bound by them. If you do not agree to these terms, please do not use our Service.
+              By using the Service, you acknowledge that you have read and understood these Terms of Service and agree to be bound by them. If you do not agree to these terms, please do not use our Service.
             </p>
             <p className="text-sm text-gray-600 mt-2 italic">
               For questions about these Terms, please contact us at info@babyproofnow.com.

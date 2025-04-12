@@ -90,7 +90,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
 
           <div className="disclaimer-content max-h-60 overflow-y-auto pr-2 my-2">
             <p className="mb-4 text-gray-700">
-              By using BabyProofNow, you acknowledge and agree that this tool is
+              By using the services of Babyproofnow LLC, you acknowledge and agree that this tool is
               intended to provide general guidance and suggestions to support
               your babyproofing efforts. BabyProofNow does not guarantee
               complete safety or prevent all potential accidents or injuries.
@@ -102,7 +102,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
               consulting with certified child safety experts where appropriate.
             </p>
             <p className="mb-4 text-sm text-gray-600 italic border-t border-gray-200 pt-4">
-              To support this service, Babyproofnow.com may occasionally
+              To support this service, Babyproofnow LLC may occasionally
               recommend products through affiliate links in addition to standard
               recommendations. We stand by the quality of these recommendations,
               but as an Amazon Associate, I earn from qualifying purchases.
@@ -133,8 +133,8 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                   </span>
                 </h1>
                 <h2 className="mt-3 text-lg font-medium text-warmOrange sm:mt-4 sm:text-xl max-w-xl sm:mx-auto md:mt-4 lg:mx-0">
-                  Save hundreds on in-home consultants—just upload photos and
-                  get personalized safety tips as your baby grows.
+                  Get peace of mind in minutes.
+                  Rescan your home as often as you like, on your schedule.
                 </h2>
 
                 <div className="mt-3 flex items-center text-xs text-gray-600 sm:text-sm sm:mt-4 max-w-xl sm:mx-auto lg:mx-0">
@@ -150,7 +150,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                       className="w-full px-8 py-6 text-base bg-babyYellow text-warmBrown hover:bg-babyYellow/90 font-medium shadow-lg shadow-warmOrange/20 border border-warmOrange/10 transition-all duration-300 hover:scale-105"
                       onClick={handleGetStarted}
                     >
-                      Get Started Now
+                      Get Started Now — It’s Free!
                     </Button>
                   </div>
                   <div className="mt-3 sm:mt-0 sm:ml-3">
@@ -548,7 +548,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
             </p>
           </div>
           <p className="text-xs text-white/70 text-center italic">
-            To support this service, Babyproofnow.com may occasionally recommend
+            To support this service, Babyproofnow LLC may occasionally recommend
             products through affiliate links. As an Amazon Associate, we earn
             from qualifying purchases.
           </p>
