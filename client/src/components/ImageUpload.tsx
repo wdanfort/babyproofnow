@@ -272,6 +272,8 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
       "image/*": [".jpeg", ".jpg", ".png", ".heic"],
     },
     maxSize: 10 * 1024 * 1024, // 10MB
+    // Allow access to camera on mobile devices
+    useWebkitDirectory: false, // Set to false to ensure mobile camera access works correctly
   });
 
   const removeImage = (id: string) => {
@@ -464,11 +466,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
           isDragActive ? "border-primary bg-primary/5" : "border-gray-300"
         }`}
       >
-        <input {...getInputProps()} />
+        <input {...getInputProps()} capture="environment" accept="image/*" />
         <ImagePlus className="h-12 w-12 mx-auto text-gray-400" />
         <p className="mt-4 text-gray-700">Drag and drop your photos here</p>
         <p className="text-sm text-gray-500 mt-1">or</p>
-        <Button className="mt-4">Select Photos</Button>
+        <Button className="mt-4">Take/Select Photos</Button>
         <p className="text-xs text-gray-500 mt-4">
           Supports JPG, PNG, HEIC - Max 10MB per image
         </p>
