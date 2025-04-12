@@ -14,6 +14,8 @@ export const users = pgTable("users", {
   next_follow_up_date: text("next_follow_up_date"),
   subscribedToNewsletter: boolean("subscribed_to_newsletter").default(false),
   notification_preferences: boolean("notification_preferences").default(true),
+  zip_code: text("zip_code"), // Added for professional installation service
+  wants_professional_installation: boolean("wants_professional_installation").default(false), // For installation service opt-in
 });
 
 // Room types
@@ -121,6 +123,10 @@ export const emailSchema = z.object({
   last_name: z.string().optional(),
   subscribedToNewsletter: z.boolean().optional().default(false),
   notification_preferences: z.boolean().optional().default(true),
+  zip_code: z.string().optional().refine(val => !val || /^\d{5}(-\d{4})?$/.test(val), {
+    message: "Please enter a valid US ZIP code (e.g., 12345 or 12345-6789)"
+  }),
+  wants_professional_installation: z.boolean().optional().default(false),
 });
 
 export const uploadImageResponseSchema = z.object({

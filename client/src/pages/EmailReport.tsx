@@ -34,6 +34,10 @@ const formSchema = z.object({
   last_name: z.string().optional(),
   notification_preferences: z.boolean().default(true),
   subscribedToNewsletter: z.boolean().default(false),
+  zip_code: z.string().optional().refine(val => !val || /^\d{5}(-\d{4})?$/.test(val), {
+    message: "Please enter a valid US ZIP code (e.g., 12345 or 12345-6789)"
+  }),
+  wants_professional_installation: z.boolean().default(false),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -91,6 +95,8 @@ const EmailReport: React.FC<EmailReportProps> = ({
       last_name: "",
       notification_preferences: true,
       subscribedToNewsletter: false,
+      zip_code: "",
+      wants_professional_installation: false,
     },
   });
 
@@ -275,6 +281,52 @@ const EmailReport: React.FC<EmailReportProps> = ({
                   )}
                 />
                 
+                {/* ZIP Code Input */}
+                <FormField
+                  control={form.control}
+                  name="zip_code"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>ZIP Code <span className="text-sm font-normal text-gray-500">(optional)</span></FormLabel>
+                      <FormControl>
+                        <Input
+                          type="text"
+                          placeholder="12345"
+                          {...field}
+                          maxLength={10}
+                        />
+                      </FormControl>
+                      <p className="text-xs text-gray-500 mt-1">For connecting you with local professional installation services</p>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Professional Installation Checkbox */}
+                <FormField
+                  control={form.control}
+                  name="wants_professional_installation"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 bg-blue-50">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel className="font-medium text-blue-800">
+                          Connect me with professional installation services
+                        </FormLabel>
+                        <p className="text-sm text-blue-700">
+                          Our network of trusted professionals can help install safety products in your home. We'll connect you with local experts who can ensure everything is installed correctly.
+                        </p>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+                
+                {/* Growth-based safety updates checkbox */}
                 <FormField
                   control={form.control}
                   name="notification_preferences"
