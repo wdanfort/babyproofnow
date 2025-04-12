@@ -202,7 +202,7 @@ export async function sendSafetyReport({
             
             affiliateLink = `
             <div style="margin-top: 10px; display: block;">
-              <a href="${amazonUrl}" target="_blank" rel="notrack" style="display: inline-block; font-size: 13px; background-color: #fff7ed; text-decoration: none; color: #ea580c; padding: 5px 10px; border: 1px solid #fed7aa; border-radius: 4px;">
+              <a href="${amazonUrl}" target="_blank" style="display: inline-block; font-size: 13px; background-color: #fff7ed; text-decoration: none; color: #ea580c; padding: 5px 10px; border: 1px solid #fed7aa; border-radius: 4px;">
                 <span style="display: flex; align-items: center;">
                   <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px;"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                   ${hazard.affiliate_product.description}
@@ -590,7 +590,7 @@ export async function sendSafetyReport({
                             <h4 style="margin: 0; font-size: 14px; color: #f97316;">${product.description}</h4>
                           </div>
                           <div style="padding: 10px;">
-                            <a href="${amazonUrl}" target="_blank" rel="notrack" style="display: block; background-color: #f97316; color: white; text-decoration: none; padding: 6px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; text-align: center;">Buy on Amazon</a>
+                            <a href="${amazonUrl}" target="_blank" style="display: block; background-color: #f97316; color: white; text-decoration: none; padding: 6px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; text-align: center;">Buy on Amazon</a>
                           </div>
                         </div>
                       `;
