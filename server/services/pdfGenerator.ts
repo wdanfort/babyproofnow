@@ -219,13 +219,47 @@ export async function generateSafetyReportPdf(
              .text(`Recommended in ${count} locations`, { indent: 18 });
         }
         
-        // Add clickable link to Amazon
+        // Determine which Amazon link to use based on type
+        let amazonUrl = '';
+        switch(product.type) {
+          case 'baby_gate_pressure':
+            amazonUrl = 'https://amzn.to/42n0IMP';
+            break;
+          case 'magnetic_cabinet_latch':
+            amazonUrl = 'https://amzn.to/3Yfykvd';
+            break;
+          case 'outlet_cover':
+            amazonUrl = 'https://amzn.to/4jqtljj';
+            break;
+          case 'corner_protector':
+            amazonUrl = 'https://amzn.to/4i9vBdO';
+            break;
+          case 'baby_gate_stairs':
+            amazonUrl = 'https://amzn.to/4cmiiVW';
+            break;
+          case 'appliance_lock':
+            amazonUrl = 'https://amzn.to/3Rv7cEJ';
+            break;
+          case 'toilet_lock':
+            amazonUrl = 'https://amzn.to/43Mh7wP';
+            break;
+          case 'stove_knob_lock':
+            amazonUrl = 'https://amzn.to/3YoL6Y1';
+            break;
+          case 'furniture_anchor':
+            amazonUrl = 'https://amzn.to/42n15XJ';
+            break;
+          default:
+            amazonUrl = 'https://amazon.com';
+        }
+        
+        // Add clickable link to Amazon with hardcoded URL
         doc.font('Helvetica')
            .fillColor('#0000FF')
-           .text(`Buy on Amazon: ${product.link}`, { 
+           .text(`Buy on Amazon: ${amazonUrl}`, { 
              indent: 18, 
              underline: true,
-             link: product.link
+             link: amazonUrl
            })
            .moveDown(0.8);
       });
@@ -377,8 +411,42 @@ export async function generateSafetyReportPdf(
               doc.fillColor('#f97316')
                  .text(`Recommended product: ${hazard.affiliate_product.description}`, { indent: 23 });
               
+              // Use hardcoded Amazon links instead of dynamic variables
+              let amazonUrl = '';
+              switch(hazard.affiliate_product.type) {
+                case 'baby_gate_pressure':
+                  amazonUrl = 'https://amzn.to/42n0IMP';
+                  break;
+                case 'magnetic_cabinet_latch':
+                  amazonUrl = 'https://amzn.to/3Yfykvd';
+                  break;
+                case 'outlet_cover':
+                  amazonUrl = 'https://amzn.to/4jqtljj';
+                  break;
+                case 'corner_protector':
+                  amazonUrl = 'https://amzn.to/4i9vBdO';
+                  break;
+                case 'baby_gate_stairs':
+                  amazonUrl = 'https://amzn.to/4cmiiVW';
+                  break;
+                case 'appliance_lock':
+                  amazonUrl = 'https://amzn.to/3Rv7cEJ';
+                  break;
+                case 'toilet_lock':
+                  amazonUrl = 'https://amzn.to/43Mh7wP';
+                  break;
+                case 'stove_knob_lock':
+                  amazonUrl = 'https://amzn.to/3YoL6Y1';
+                  break;
+                case 'furniture_anchor':
+                  amazonUrl = 'https://amzn.to/42n15XJ';
+                  break;
+                default:
+                  amazonUrl = 'https://amazon.com';
+              }
+              
               doc.fillColor('#0000FF')
-                 .text(`Buy on Amazon: ${hazard.affiliate_product.link}`, { indent: 23, underline: true });
+                 .text(`Buy on Amazon: ${amazonUrl}`, { indent: 23, underline: true });
             }
             
             doc.moveDown(0.5);
