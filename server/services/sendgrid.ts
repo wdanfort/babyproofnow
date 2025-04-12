@@ -41,7 +41,7 @@ if (!hasSendGridKey) {
 if (hasSendGridKey) {
   try {
     sgMail.setApiKey(process.env.SENDGRID_API_KEY as string);
-    console.log("SendGrid API key configured successfully");
+    console.log("SendGrid API key configured successfully - tracking disabled per email");
   } catch (error) {
     console.error("Error configuring SendGrid API key:", error);
   }
@@ -839,7 +839,21 @@ export async function sendSafetyReport({
           type: 'application/pdf',
           disposition: 'attachment'
         }
-      ]
+      ],
+      // Disable tracking specifically for this email to ensure all links work properly
+      // This prevents SendGrid from rewriting our Amazon affiliate links
+      trackingSettings: {
+        clickTracking: {
+          enable: false,
+          enableText: false
+        },
+        openTracking: {
+          enable: false
+        },
+        subscriptionTracking: {
+          enable: false
+        }
+      }
     };
     
     const response = await sgMail.send(msg);
