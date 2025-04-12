@@ -272,8 +272,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
       "image/*": [".jpeg", ".jpg", ".png", ".heic"],
     },
     maxSize: 10 * 1024 * 1024, // 10MB
-    // Allow access to camera on mobile devices
-    useWebkitDirectory: false, // Set to false to ensure mobile camera access works correctly
+    // Using separate buttons for camera/gallery access instead of dropzone for better mobile support
   });
 
   const removeImage = (id: string) => {
@@ -466,11 +465,91 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
           isDragActive ? "border-primary bg-primary/5" : "border-gray-300"
         }`}
       >
-        <input {...getInputProps()} capture="environment" accept="image/*" />
+        <input 
+          {...getInputProps()} 
+          id="camera-input"
+          // Remove the fixed 'environment' capture to allow device's default camera choice
+          // This fixes black camera issues on some devices
+          accept="image/*" 
+        />
         <ImagePlus className="h-12 w-12 mx-auto text-gray-400" />
         <p className="mt-4 text-gray-700">Drag and drop your photos here</p>
         <p className="text-sm text-gray-500 mt-1">or</p>
-        <Button className="mt-4">Take/Select Photos</Button>
+        
+        <div className="flex flex-col sm:flex-row gap-2 justify-center mt-4">
+          <Button 
+            type="button" 
+            className="bg-blue-500 hover:bg-blue-600"
+            onClick={(e) => {
+              e.stopPropagation();
+              // Create a temporary input for camera access - try default camera
+              const tempInput = document.createElement('input');
+              tempInput.type = 'file';
+              tempInput.accept = 'image/*';
+              // No capture attribute = let browser/device choose best camera
+              tempInput.onchange = (event) => {
+                const files = (event.target as HTMLInputElement).files;
+                if (files && files.length > 0) {
+                  const fileArray = Array.from(files);
+                  onDrop(fileArray);
+                }
+              };
+              tempInput.click();
+            }}
+          >
+            Take Photo
+          </Button>
+          
+          <Button 
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              // Create a temporary input specifically for file selection
+              const tempInput = document.createElement('input');
+              tempInput.type = 'file';
+              tempInput.accept = 'image/*';
+              tempInput.multiple = true;
+              tempInput.onchange = (event) => {
+                const files = (event.target as HTMLInputElement).files;
+                if (files && files.length > 0) {
+                  const fileArray = Array.from(files);
+                  onDrop(fileArray);
+                }
+              };
+              tempInput.click();
+            }}
+          >
+            Select from Gallery
+          </Button>
+        </div>
+        
+        {/* Extra options for camera access problems */}
+        <div className="flex justify-center mt-2">
+          <Button 
+            type="button" 
+            variant="outline"
+            size="sm"
+            className="text-xs"
+            onClick={(e) => {
+              e.stopPropagation();
+              // Create a temporary input to force rear camera
+              const tempInput = document.createElement('input');
+              tempInput.type = 'file';
+              tempInput.accept = 'image/*';
+              tempInput.capture = 'environment'; // Force rear camera
+              tempInput.onchange = (event) => {
+                const files = (event.target as HTMLInputElement).files;
+                if (files && files.length > 0) {
+                  const fileArray = Array.from(files);
+                  onDrop(fileArray);
+                }
+              };
+              tempInput.click();
+            }}
+          >
+            ↺ Try Rear Camera
+          </Button>
+        </div>
         <p className="text-xs text-gray-500 mt-4">
           Supports JPG, PNG, HEIC - Max 10MB per image
         </p>
