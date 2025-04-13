@@ -9,7 +9,7 @@ const Footer: React.FC = () => {
           <div className="flex justify-center md:justify-start">
             <h2 className="text-base font-semibold text-gray-900">BabyProofNow</h2>
             <p className="ml-2 text-sm text-gray-500">
-              AI-Powered Babyproofing Consultant
+              No appointments. No guesswork.
             </p>
           </div>
           <div className="mt-4 md:mt-0">

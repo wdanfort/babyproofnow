@@ -129,18 +129,18 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                 <h1 className="text-4xl tracking-tight font-extrabold text-warmBrown sm:text-5xl md:text-6xl">
                   <span className="block"> Babyproof your home </span>{" "}
                   <span className="block text-warmOrange">
-                    O— without the stress.
+                    —without the stress.
                   </span>
                 </h1>
                 <h2 className="mt-3 text-lg font-medium text-warmOrange sm:mt-4 sm:text-xl max-w-xl sm:mx-auto md:mt-4 lg:mx-0">
-                  Get peace of mind in minutes. No appointments. No guesswork. Re-analyze your home anytime as your baby grows. 
+                  Get peace of mind in under 15 minutes.
+                  No appointments. No guesswork. Scan again anytime as your baby grows.
                 </h2>
 
                 <div className="mt-3 flex items-center text-xs text-gray-600 sm:text-sm sm:mt-4 max-w-xl sm:mx-auto lg:mx-0">
                   <ShieldCheck className="h-4 w-4 text-warmOrange mr-1 flex-shrink-0" />
                   <span>
-                    <strong>Your photos are never saved or shared</strong>—only
-                    used for instant analysis.
+                    <strong>Your photos are never saved or shared</strong>
                   </span>
                 </div>
                 <div className="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
@@ -186,7 +186,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
               Babyproofing made simple
             </p>
             <p className="mt-4 max-w-2xl text-xl text-gray-600 lg:mx-auto">
-              Our AI-powered system helps you identify and address potential
+              Our system helps you identify and address
               safety hazards in your home.
             </p>
             <p className="mt-2 max-w-2xl text-base text-warmBrown font-medium lg:mx-auto">
@@ -230,13 +230,12 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                     </div>
                     <div className="ml-4">
                       <h3 className="text-xl font-bold text-warmBrown">
-                        2. AI Analysis
+                        2. Analysis
                       </h3>
                     </div>
                   </div>
                   <p className="mt-4 text-gray-600">
-                    Our AI flags potential dangers using trusted child safety
-                    guidelines and your child's development stage.
+                    We flag dangers and hazards relevant to your child's development stage based on trusted safety standards.
                   </p>
                   <div className="mt-6 rounded-lg overflow-hidden">
                     <img
@@ -344,11 +343,11 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                   How our technology works
                 </h4>
                 <p className="text-gray-600">
-                  BabyProofNow relies on multimodal large language models to
+                  BabyProofNow relies on a multimodal large language model to
                   analyze your home environment and identify potential safety
-                  hazards. The AI recognizes common household dangers and
+                  hazards. This AI model recognizes common household dangers and
                   provides recommendations based on established child safety
-                  guidelines. While our technology is sophisticated, it's
+                  guidelines. While this technology is sophisticated, it's
                   designed to supplement, not replace, your own careful
                   assessment and professional advice.
                 </p>
