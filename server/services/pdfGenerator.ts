@@ -25,7 +25,6 @@ export async function generateSafetyReportPdf(
   },
   professionalInstallation?: {
     zipCode: string;
-    wantsInstallation: boolean;
   }
 ): Promise<string> {
   return new Promise((resolve, reject) => {
