@@ -189,7 +189,7 @@ export async function generateSafetyReportPdf(
         doc.font('Helvetica')
            .fontSize(10)
            .fillColor('#333')
-           .text('A local professional will review your safety report, discuss which products you'd like installed, and provide a quote before scheduling the installation.', { indent: 10, width: 480 });
+           .text('A local professional will review your safety report, discuss which products you would like installed, and provide a quote before scheduling the installation.', { indent: 10, width: 480 });
            
         const endY = doc.y + 10;
         doc.moveTo(doc.x, endY)
