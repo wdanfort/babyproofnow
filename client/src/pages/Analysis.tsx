@@ -7,7 +7,7 @@ import AnalysisResult from "@/components/AnalysisResult";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AppSession } from "@/App";
-import { ArrowLeft, ArrowRight, Plus, Camera, Bath, Utensils, Bed, Sofa, Palmtree } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus, Camera, Bath, Utensils, Bed, Sofa, Palmtree, Baby } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/hooks/use-toast";
 
@@ -324,6 +324,9 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                                   break;
                                 case 'bedroom':
                                   RoomIcon = Bed;
+                                  break;
+                                case 'nursery':
+                                  RoomIcon = Baby;
                                   break;
                                 case 'living_room':
                                   RoomIcon = Sofa;

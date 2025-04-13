@@ -24,6 +24,7 @@ export const ROOM_TYPES = [
   "bathroom",
   "living_room",
   "yard",
+  "nursery",
   "unknown",
   "not_relevant"
 ] as const;
