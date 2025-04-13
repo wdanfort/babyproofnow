@@ -283,10 +283,19 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
     return Array.from(productMap.values()).slice(0, 6);
   }, [topHazards, analyzed]);
 
-  // Consolidate top hazards with AI
+  // Consolidate top hazards with AI - first filter out any hazards marked for removal
   const consolidatedHazards = useMemo(() => {
-    console.log(`Consolidating ${topHazards.length} top hazards`);
-    return consolidateHazards(topHazards);
+    // Filter out hazards marked for removal
+    const filteredHazards = topHazards.filter(hazard => {
+      const isRemoved = hazard.feedback === 'remove';
+      if (isRemoved) {
+        console.log('Filtering out hazard from consolidation:', hazard.description);
+      }
+      return !isRemoved;
+    });
+    
+    console.log(`Consolidating ${filteredHazards.length} top hazards after filtering out ${topHazards.length - filteredHazards.length} removed hazards`);
+    return consolidateHazards(filteredHazards);
   }, [topHazards]);
 
   // Prepare consolidated recommendations

@@ -102,6 +102,19 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
         // Clean up old sessions first to prevent localStorage quota issues
         cleanupOldSessions();
         
+        // Check for deleted analyses to exclude them
+        const deletedAnalysesStr = localStorage.getItem(`deletedAnalyses_${sessionId}`);
+        let deletedAnalyses: number[] = [];
+        
+        if (deletedAnalysesStr) {
+          try {
+            deletedAnalyses = JSON.parse(deletedAnalysesStr);
+            console.log(`Found ${deletedAnalyses.length} deleted analyses to exclude:`, deletedAnalyses);
+          } catch (e) {
+            console.error("Error parsing deleted analyses:", e);
+          }
+        }
+        
         // Only fetch previous images if we don't already have any loaded
         if (images.length === 0) {
           // Then fetch the analysis metadata from the server
@@ -113,8 +126,15 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
           const analyses = await response.json();
           console.log(`Fetched ${analyses.length} analyses from server for initial load`);
           
+          // Filter out any deleted analyses
+          const filteredAnalyses = analyses.filter((analysis: any) => 
+            !deletedAnalyses.includes(analysis.id)
+          );
+          
+          console.log(`After filtering deleted analyses: ${filteredAnalyses.length} of ${analyses.length} remain`);
+          
           // Process server analyses if there are any
-          if (analyses.length > 0) {
+          if (filteredAnalyses.length > 0) {
             // Try to load image previews from localStorage next
             const savedImagePreviews = localStorage.getItem(`imagePreviewMap_${sessionId}`);
             let savedImages: Record<string, string> = {};
@@ -129,7 +149,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
             }
             
             // Convert the analyses to our UploadedImage format (with placeholder files)
-            const previousImages = await Promise.all(analyses.map(async (analysis: any) => {
+            const previousImages = await Promise.all(filteredAnalyses.map(async (analysis: any) => {
               // Check for images from API first (server memory), then fall back to localStorage
               let preview = analysis.imageUrl || savedImages[`analysis_${analysis.id}`] || "";
               
@@ -311,10 +331,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
         
         // 2. Send deletion request to server
         try {
-          console.log(`Sending deletion request for analysis ${analysisId}`);
+          console.log(`Tracking deletion for analysis ${analysisId}`);
           
-          // Add a flag to the "deleted_analyses" array in localStorage
-          const deletedAnalysesKey = `deleted_analyses_${sessionId}`;
+          // Add the deleted analysis ID to localStorage for consistent tracking
+          const deletedAnalysesKey = `deletedAnalyses_${sessionId}`;
           let deletedAnalyses: number[] = [];
           
           try {
@@ -330,11 +350,12 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
           if (!deletedAnalyses.includes(analysisId)) {
             deletedAnalyses.push(analysisId);
             localStorage.setItem(deletedAnalysesKey, JSON.stringify(deletedAnalyses));
+            console.log(`Added analysis ${analysisId} to deleted analyses list: ${deletedAnalysesKey}`);
+            console.log(`Current deleted analyses:`, deletedAnalyses);
           }
           
         } catch (serverError) {
-          console.error(`Error sending deletion request for analysis ${analysisId}:`, serverError);
-          // The local deletion will still work even if server request fails
+          console.error(`Error tracking deleted analysis ${analysisId}:`, serverError);
         }
       } catch (error) {
         console.error("Error removing image from localStorage:", error);
