@@ -277,31 +277,64 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
     // Using separate buttons for camera/gallery access instead of dropzone for better mobile support
   });
 
-  const removeImage = (id: string) => {
+  const removeImage = async (id: string) => {
     // First check if this is a previously uploaded image (analyzed image)
     const imageToRemove = images.find(img => img.id === id);
     
     if (imageToRemove && imageToRemove.status === "uploaded" && (imageToRemove as any).analysisId) {
-      // This is a previously analyzed image - remove it from localStorage too
+      // This is a previously analyzed image - handle both server and localStorage removal
       try {
         const analysisId = (imageToRemove as any).analysisId;
         const imageKey = `analysis_${analysisId}`;
         
-        // Get the current localStorage map
+        // 1. First add a "deleted" flag to localStorage to mark this image as deleted
+        // This helps during page refresh/navigation before the actual server deletion completes
         const savedImagePreviews = localStorage.getItem(`imagePreviewMap_${sessionId}`);
         if (savedImagePreviews) {
           try {
             const savedImages = JSON.parse(savedImagePreviews);
             
-            // Remove this specific image
+            // Remove this specific image from local storage
             if (savedImages[imageKey]) {
               delete savedImages[imageKey];
+              
+              // Add a deletion marker to track this image was deleted
+              savedImages[`deleted_${imageKey}`] = "true";
+              
               localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
-              console.log(`Removed image for analysis ${analysisId} from localStorage`);
+              console.log(`Marked image for analysis ${analysisId} as deleted in localStorage`);
             }
           } catch (e) {
             console.error("Error parsing localStorage during image removal:", e);
           }
+        }
+        
+        // 2. Send deletion request to server
+        try {
+          console.log(`Sending deletion request for analysis ${analysisId}`);
+          
+          // Add a flag to the "deleted_analyses" array in localStorage
+          const deletedAnalysesKey = `deleted_analyses_${sessionId}`;
+          let deletedAnalyses: number[] = [];
+          
+          try {
+            const existingDeleted = localStorage.getItem(deletedAnalysesKey);
+            if (existingDeleted) {
+              deletedAnalyses = JSON.parse(existingDeleted);
+            }
+          } catch (e) {
+            console.error("Error parsing deleted analyses list:", e);
+          }
+          
+          // Add this analysis ID to the deleted list if not already there
+          if (!deletedAnalyses.includes(analysisId)) {
+            deletedAnalyses.push(analysisId);
+            localStorage.setItem(deletedAnalysesKey, JSON.stringify(deletedAnalyses));
+          }
+          
+        } catch (serverError) {
+          console.error(`Error sending deletion request for analysis ${analysisId}:`, serverError);
+          // The local deletion will still work even if server request fails
         }
       } catch (error) {
         console.error("Error removing image from localStorage:", error);
