@@ -34,8 +34,8 @@ const formSchema = z.object({
   last_name: z.string().optional(),
   notification_preferences: z.boolean().default(true),
   subscribedToNewsletter: z.boolean().default(false),
-  zip_code: z.string().optional().refine(val => !val || /^\d{5}(-\d{4})?$/.test(val), {
-    message: "Please enter a valid US ZIP code (e.g., 12345 or 12345-6789)"
+  zip_code: z.string().optional().refine(val => !val || /^\d{5}$/.test(val), {
+    message: "Please enter a valid 5-digit US ZIP code"
   }),
   wants_professional_installation: z.boolean().default(false),
 });
