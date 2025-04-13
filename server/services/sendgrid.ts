@@ -773,18 +773,18 @@ export async function sendSafetyReport({
               </ol>
             </div>
             
-            ${notificationPreferences || subscribedToNewsletter || (professionalInstallation && professionalInstallation.wantsInstallation) ? `
+            ${notificationPreferences || subscribedToNewsletter || (professionalInstallation && professionalInstallation.zipCode) ? `
               <div style="background-color: #fff7ed; padding: 18px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #f97316; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
-                ${professionalInstallation && professionalInstallation.wantsInstallation ? `
+                ${professionalInstallation && professionalInstallation.zipCode ? `
                 <h3 style="margin-top: 0; color: #f97316; font-size: 16px; display: flex; align-items: center;">
                   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;"><path d="M14 6l-4.9 5L6 8.5 7.5 7l1.6 1.5L12.5 4.5 14 6z"></path><path d="M22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6z"></path></svg>
-                  Professional Installation Request
+                  Professional Installation Services <span style="font-size: 12px; background-color: #dbeafe; color: #2563eb; padding: 2px 8px; border-radius: 4px; font-weight: normal; margin-left: 5px;">Coming Soon</span>
                 </h3>
                 <p style="margin-bottom: 15px; font-size: 14px; line-height: 1.5;">
-                  We've received your request for professional installation services in the <strong>${professionalInstallation.zipCode}</strong> area. Our network of certified childproofing experts will contact you within 2 business days to discuss your needs and schedule an appointment.
+                  Thank you for your interest in professional installation services in the <strong>${professionalInstallation.zipCode}</strong> area. When this service launches, we'll connect you with trusted partners who can provide a second opinion or installation help for the safety products recommended in this report.
                 </p>
                 <div style="padding: 8px; background-color: #fef3c7; border-left: 3px solid #f97316; margin-bottom: 15px; font-size: 13px; color: #78350f;">
-                  <strong>What to expect:</strong> A local professional will review your safety report, discuss which products you'd like installed, and provide a quote before scheduling the installation.
+                  <strong>Why consider professional installation:</strong> Professional installers ensure proper mounting of gates, anchors, and other safety equipment. They can spot hazards you might miss and recommend additional safety measures based on their experience with many families.
                 </div>
                 ` : ''}
                 ${notificationPreferences ? `
