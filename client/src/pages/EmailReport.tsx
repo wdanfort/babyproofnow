@@ -37,7 +37,6 @@ const formSchema = z.object({
   zip_code: z.string().optional().refine(val => !val || /^\d{5}$/.test(val), {
     message: "Please enter a valid 5-digit US ZIP code"
   }),
-  wants_professional_installation: z.boolean().default(false),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -96,15 +95,8 @@ const EmailReport: React.FC<EmailReportProps> = ({
       notification_preferences: true,
       subscribedToNewsletter: false,
       zip_code: "",
-      wants_professional_installation: false,
     },
   });
-  
-  // Set professional installation based on zip code
-  const zipCode = form.watch("zip_code");
-  useEffect(() => {
-    form.setValue("wants_professional_installation", !!zipCode);
-  }, [zipCode, form]);
 
   const handleBackToAnalysis = () => {
     if (session) {
@@ -316,8 +308,7 @@ const EmailReport: React.FC<EmailReportProps> = ({
                   )}
                 />
                 
-                {/* We don't need a visible field for wants_professional_installation 
-                    as it's automatically set by the useEffect above */}
+                {/* Professional installation now only uses ZIP code without an additional checkbox */}
                 
                 {/* Growth-based safety updates checkbox */}
                 <FormField

@@ -61,7 +61,6 @@ interface SendReportParams {
   };
   professionalInstallation?: {
     zipCode: string;
-    wantsInstallation: boolean;
   };
 }
 
