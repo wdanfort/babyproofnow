@@ -73,6 +73,9 @@ You are an expert in child safety and babyproofing. Analyze this image of a room
 
 Provide the following information:
 1. Room type: Identify the type of room ({", ".join(self.room_types)})
+   IMPORTANT: When distinguishing between "bedroom" and "nursery":
+   - Classify as "nursery" if the room contains: cribs, changing tables, baby monitors, infant toys, or is specifically set up for a baby/infant
+   - Classify as "bedroom" for regular adult or older child bedrooms that lack specific infant/baby equipment
 2. Hazards: Identify up to 5 potential safety hazards in the room. For each hazard include:
    - description: Brief description of the hazard
    - risk_level: Risk level on a scale of 0-10 (0 being safe, 10 being extremely dangerous)

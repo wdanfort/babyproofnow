@@ -287,6 +287,9 @@ NOTE: Do not provide different recommendations based on child's age - use only t
 
     Provide the following information in JSON format:
     1. Room type: Identify the type of room (${ROOM_TYPES.join(", ")})
+       IMPORTANT: When distinguishing between "bedroom" and "nursery":
+       - Classify as "nursery" if the room contains: cribs, changing tables, baby monitors, infant toys, or is specifically set up for a baby/infant
+       - Classify as "bedroom" for regular adult or older child bedrooms that lack specific infant/baby equipment
     2. Hazards: Identify up to 5 potential safety hazards in the room. For each hazard include:
        - description: Brief description of the hazard
        - risk_level: Risk level on a scale of 0-10 (0 being safe, 10 being extremely dangerous)
