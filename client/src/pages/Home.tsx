@@ -127,14 +127,13 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
             <main className="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
               <div className="sm:text-center lg:text-left">
                 <h1 className="text-4xl tracking-tight font-extrabold text-warmBrown sm:text-5xl md:text-6xl">
-                  <span className="block">Introducing the world's first</span>{" "}
+                  <span className="block"> Babyproof your home </span>{" "}
                   <span className="block text-warmOrange">
-                    AI-powered babyproofing consultant
+                    O— without the stress.
                   </span>
                 </h1>
                 <h2 className="mt-3 text-lg font-medium text-warmOrange sm:mt-4 sm:text-xl max-w-xl sm:mx-auto md:mt-4 lg:mx-0">
-                  Get peace of mind in minutes.
-                  Rescan your home as often as you like, on your schedule.
+                  Get peace of mind in minutes. No appointments. No guesswork. Re-analyze your home anytime as your baby grows. 
                 </h2>
 
                 <div className="mt-3 flex items-center text-xs text-gray-600 sm:text-sm sm:mt-4 max-w-xl sm:mx-auto lg:mx-0">
