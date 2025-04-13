@@ -186,6 +186,30 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
     return null; // Will redirect in useEffect
   }
 
+  // Filter out deleted analyses
+  const getFilteredAnalyses = () => {
+    if (!analyses || !analyses.length) return [];
+    
+    const deletedAnalysesKey = `deleted_analyses_${session.sessionId}`;
+    const deletedAnalysesJson = localStorage.getItem(deletedAnalysesKey);
+    let deletedAnalyses: number[] = [];
+    
+    if (deletedAnalysesJson) {
+      try {
+        deletedAnalyses = JSON.parse(deletedAnalysesJson);
+        console.log(`Analysis filter: Filtering out ${deletedAnalyses.length} deleted photos`);
+      } catch (e) {
+        console.error('Error parsing deleted analyses:', e);
+      }
+    }
+    
+    return [...analyses]
+      .filter(analysis => !deletedAnalyses.includes(analysis.id))
+      .sort((a, b) => b.risk_level - a.risk_level);
+  };
+
+  const filteredAnalyses = getFilteredAnalyses();
+
   return (
     <>
       <ProgressBar currentStep="analysis" />
@@ -242,55 +266,58 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                   Safety Analysis Results
                 </h2>
 
-                {analyses && analyses.length > 0 ? (
-                  // Sort analyses by risk level (highest first)
-                  [...analyses].sort((a, b) => b.risk_level - a.risk_level).map((analysis) => (
-                    <AnalysisResult
-                      key={analysis.id}
-                      filename={analysis.filename}
-                      roomType={analysis.room_type}
-                      riskLevel={analysis.risk_level}
-                      hazards={analysis.hazards}
-                      imageUrl={(analysis as any).imageUrl || imagePreviewMap[`analysis_${analysis.id}`]}
-                      sessionId={session.sessionId}
-                      analysisId={analysis.id}
-                      onImageLoaded={(imageUrl) => {
-                        // Save the image URL to localStorage when it's loaded
-                        if (imageUrl && session) {
-                          const newMap = {
-                            ...imagePreviewMap,
-                            [`analysis_${analysis.id}`]: imageUrl
-                          };
-                          setImagePreviewMap(newMap);
-                          
-                          // Use try-catch to handle localStorage errors (quota exceeded)
-                          try {
-                            localStorage.setItem(`imagePreviewMap_${session.sessionId}`, JSON.stringify(newMap));
-                            console.log(`Saved compressed image for analysis ${analysis.id} to localStorage`);
-                          } catch (error) {
-                            console.error('Failed to save to localStorage:', error);
-                            // If quota exceeded, try to clear older entries
+                {filteredAnalyses.length > 0 ? (
+                  <div className="space-y-6">
+                    {filteredAnalyses.map((analysis) => (
+                      <AnalysisResult
+                        key={analysis.id}
+                        filename={analysis.filename}
+                        roomType={analysis.room_type}
+                        riskLevel={analysis.risk_level}
+                        hazards={analysis.hazards}
+                        imageUrl={(analysis as any).imageUrl || imagePreviewMap[`analysis_${analysis.id}`]}
+                        sessionId={session.sessionId}
+                        analysisId={analysis.id}
+                        onImageLoaded={(imageUrl) => {
+                          // Save the image URL to localStorage when it's loaded
+                          if (imageUrl && session) {
+                            const newMap = {
+                              ...imagePreviewMap,
+                              [`analysis_${analysis.id}`]: imageUrl
+                            };
+                            setImagePreviewMap(newMap);
+                            
+                            // Use try-catch to handle localStorage errors (quota exceeded)
                             try {
-                              // Only keep current session data
-                              Object.keys(localStorage).forEach(key => {
-                                if (!key.includes(session.sessionId)) {
-                                  localStorage.removeItem(key);
-                                }
-                              });
-                              // Try again with reduced data
                               localStorage.setItem(`imagePreviewMap_${session.sessionId}`, JSON.stringify(newMap));
-                            } catch (secondError) {
-                              console.error('Still cannot save to localStorage after cleanup:', secondError);
+                              console.log(`Saved compressed image for analysis ${analysis.id} to localStorage`);
+                            } catch (error) {
+                              console.error('Failed to save to localStorage:', error);
+                              // If quota exceeded, try to clear older entries
+                              try {
+                                // Only keep current session data
+                                Object.keys(localStorage).forEach(key => {
+                                  if (!key.includes(session.sessionId)) {
+                                    localStorage.removeItem(key);
+                                  }
+                                });
+                                // Try again with reduced data
+                                localStorage.setItem(`imagePreviewMap_${session.sessionId}`, JSON.stringify(newMap));
+                              } catch (secondError) {
+                                console.error('Still cannot save to localStorage after cleanup:', secondError);
+                              }
                             }
                           }
-                        }
-                      }}
-                    />
-                  ))
+                        }}
+                      />
+                    ))}
+                  </div>
                 ) : (
                   <div className="text-center py-8">
                     <p className="text-gray-500">
-                      No analysis results available yet. Please upload some photos first.
+                      {analyses && analyses.length > 0 
+                        ? "All photos have been removed. Please upload new photos to analyze." 
+                        : "No analysis results available yet. Please upload some photos first."}
                     </p>
                   </div>
                 )}
