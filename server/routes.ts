@@ -403,16 +403,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .filter((h, index) => {
             const key = `${a.id}_${index}`;
             const feedback = feedbackMap.get(key);
-            return !feedback || feedback.feedback_type !== 'remove';
+            const isRemoved = feedback && feedback.feedback_type === 'remove';
+            
+            if (isRemoved) {
+              console.log(`Excluding hazard ${a.id}_${index} from summary due to removal feedback`);
+            }
+            
+            return !isRemoved;
           })
           .map(h => ({
             ...h,
             roomType: a.room_type,
-            roomId: a.id
+            roomId: a.id,
+            // Add feedback type for proper tracking in UI
+            feedback: (function() {
+              const key = `${a.id}_${a.hazards.indexOf(h)}`;
+              const feedback = feedbackMap.get(key);
+              return feedback ? feedback.feedback_type : undefined;
+            })()
           }))
       );
       const sortedHazards = [...allHazards].sort((a, b) => b.risk_level - a.risk_level);
-      const topHazards = sortedHazards.slice(0, 3);
+      const topHazards = sortedHazards.slice(0, 8);
       
       // Consolidate similar recommendations
       const allRecommendations = allHazards.map(h => ({

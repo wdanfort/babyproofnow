@@ -68,6 +68,22 @@ const Upload: React.FC<UploadProps> = ({
         .catch(error => console.error("Error updating session:", error));
     }
   };
+  
+  // On mount, check if we need to migrate deletedAnalyses key format
+  useEffect(() => {
+    if (session) {
+      // Check for old format
+      const oldFormatKey = `deleted_analyses_${session.sessionId}`;
+      const newFormatKey = `deletedAnalyses_${session.sessionId}`;
+      
+      const oldData = localStorage.getItem(oldFormatKey);
+      if (oldData && !localStorage.getItem(newFormatKey)) {
+        // Migrate data to new format
+        localStorage.setItem(newFormatKey, oldData);
+        console.log(`Migrated deleted analyses from ${oldFormatKey} to ${newFormatKey}`);
+      }
+    }
+  }, [session]);
 
   const handleUploadComplete = (_images: UploadedImage[]) => {
     // Save child information before proceeding
