@@ -158,7 +158,47 @@ export async function generateSafetyReportPdf(
       doc.font('Helvetica')
          .fillColor('#333')
          .text('As your child grows and develops new abilities, their safety needs will change. We recommend re-running this analysis in 3-6 months to get updated safety recommendations tailored to your child\'s development stage.', { width: 500 });
-         
+      
+      // Add professional installation info if requested
+      if (professionalInstallation && professionalInstallation.wantsInstallation) {
+        doc.moveDown(1.0);
+        
+        doc.font('Helvetica-Bold')
+           .fillColor('#f97316')
+           .text('Professional Installation Service:')
+           .moveDown(0.3);
+           
+        doc.font('Helvetica')
+           .fillColor('#333')
+           .text(`We've received your request for professional installation services in the ${professionalInstallation.zipCode} area. Our network of certified childproofing experts will contact you within 2 business days to discuss your needs and schedule an appointment.`, { width: 500 });
+           
+        // Add bordered callout box for installation info
+        const y = doc.y + 10;
+        doc.moveTo(doc.x, y)
+           .lineTo(doc.x + 500, y)
+           .strokeColor('#fed7aa')
+           .lineWidth(1)
+           .stroke();
+           
+        doc.font('Helvetica-Bold')
+           .fontSize(10)
+           .fillColor('#c2410c')
+           .text('What to expect:', { continued: false, indent: 10 })
+           .moveDown(0.2);
+           
+        doc.font('Helvetica')
+           .fontSize(10)
+           .fillColor('#333')
+           .text('A local professional will review your safety report, discuss which products you'd like installed, and provide a quote before scheduling the installation.', { indent: 10, width: 480 });
+           
+        const endY = doc.y + 10;
+        doc.moveTo(doc.x, endY)
+           .lineTo(doc.x + 500, endY)
+           .strokeColor('#fed7aa')
+           .lineWidth(1)
+           .stroke();
+      }
+      
       doc.moveDown(1.0);
       
       // Add recommended safety products within Safety Snapshot section

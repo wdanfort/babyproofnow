@@ -131,7 +131,7 @@ export async function sendSafetyReport({
     
     // Generate PDF report
     console.log('Generating PDF report...');
-    const pdfFilePath = await generateSafetyReportPdf(analyses, './tmp', childInfo);
+    const pdfFilePath = await generateSafetyReportPdf(analyses, './tmp', childInfo, professionalInstallation);
     console.log(`PDF report generated successfully at: ${pdfFilePath}`);
     
     // Group analyses by room type
