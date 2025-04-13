@@ -22,6 +22,10 @@ export async function generateSafetyReportPdf(
     childAge?: string | null;
     developmentStage?: string | null;
     homeType?: string | null;
+  },
+  professionalInstallation?: {
+    zipCode: string;
+    wantsInstallation: boolean;
   }
 ): Promise<string> {
   return new Promise((resolve, reject) => {
