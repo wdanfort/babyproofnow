@@ -610,7 +610,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      const { email, subscribedToNewsletter, first_name, last_name, notification_preferences = true } = validation.data;
+      const { 
+        email, 
+        subscribedToNewsletter, 
+        first_name, 
+        last_name, 
+        notification_preferences = true,
+        zip_code,
+        wants_professional_installation = false
+      } = validation.data;
       const { sessionId } = req.body;
       
       if (!sessionId) {
@@ -704,7 +712,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             first_name: first_name,
             last_name: last_name,
             subscribedToNewsletter,
-            notification_preferences
+            notification_preferences,
+            zip_code: zip_code || null,
+            wants_professional_installation
           };
           
           // Store user with child information for follow-up emails
@@ -774,7 +784,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             subscribedToNewsletter,
             firstName: first_name,
             lastName: last_name,
-            notificationPreferences: notification_preferences
+            notificationPreferences: notification_preferences,
+            professionalInstallation: {
+              zipCode: zip_code || '',
+              wantsInstallation: wants_professional_installation
+            }
           }).then(() => {
             console.log(`Email successfully sent to ${email}`);
           }).catch(err => {

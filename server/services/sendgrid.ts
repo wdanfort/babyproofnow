@@ -59,6 +59,10 @@ interface SendReportParams {
     developmentStage?: string | null;
     homeType?: string | null;
   };
+  professionalInstallation?: {
+    zipCode: string;
+    wantsInstallation: boolean;
+  };
 }
 
 // Helper function to format room type strings
@@ -114,7 +118,8 @@ export async function sendSafetyReport({
   firstName = '',
   lastName = '',
   notificationPreferences = true,
-  childInfo
+  childInfo,
+  professionalInstallation
 }: SendReportParams): Promise<boolean> {
   try {
     if (!hasSendGridKey) {
