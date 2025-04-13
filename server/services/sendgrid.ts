@@ -18,6 +18,9 @@ export function getRoomSafetyContext(roomType: string): string {
     case 'bedroom':
       return 'Bedrooms can harbor furniture tip-over risks, strangulation hazards from window cords, and choking hazards from small objects. The Consumer Product Safety Commission (CPSC) reports that a child is injured every 46 minutes from furniture tip-overs in the US. Furniture anchors and cord-free window coverings are recommended.';
     
+    case 'nursery':
+      return 'Nurseries require special attention to sleep safety, furniture stability, and choking hazards. According to the American Academy of Pediatrics, sleep-related issues are the leading cause of death for infants 1-12 months. Proper crib setup, furniture anchoring, and removing strangulation hazards like window cords are essential for nursery safety.';
+    
     case 'living_room':
       return 'Living rooms often contain multiple tip-over hazards (TVs, bookshelves), choking hazards, and potential fall areas. According to SafeKids Worldwide, TVs tip over every 30 minutes in the US, causing injuries. Corner guards on furniture, anchoring heavy items, and covering electrical outlets are important safety measures.';
     
