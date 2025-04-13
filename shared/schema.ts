@@ -15,7 +15,6 @@ export const users = pgTable("users", {
   subscribedToNewsletter: boolean("subscribed_to_newsletter").default(false),
   notification_preferences: boolean("notification_preferences").default(true),
   zip_code: text("zip_code"), // Added for professional installation service
-  wants_professional_installation: boolean("wants_professional_installation").default(false), // For installation service opt-in
 });
 
 // Room types
