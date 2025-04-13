@@ -334,10 +334,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Get analyses from storage
-      const analyses = await storage.getAnalysesBySessionId(sessionId);
+      let analyses = await storage.getAnalysesBySessionId(sessionId);
       
       if (analyses.length === 0) {
         return res.status(404).json({ message: 'No analyses found for this session' });
+      }
+      
+      // Check for deleted_analyses in the query params
+      const deletedAnalysesParam = req.query.deleted_analyses;
+      if (typeof deletedAnalysesParam === 'string' && deletedAnalysesParam) {
+        try {
+          const deletedAnalyses = JSON.parse(deletedAnalysesParam);
+          if (Array.isArray(deletedAnalyses) && deletedAnalyses.length > 0) {
+            console.log(`Filtering out ${deletedAnalyses.length} deleted analyses from summary`);
+            analyses = analyses.filter(analysis => !deletedAnalyses.includes(analysis.id));
+          }
+        } catch (e) {
+          console.error('Error parsing deleted_analyses query param:', e);
+        }
       }
       
       // Get all hazard feedback for this session to filter out removed hazards
@@ -629,11 +643,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       try {
         // Get analyses from storage
-        const analyses = await storage.getAnalysesBySessionId(sessionId);
+        let analyses = await storage.getAnalysesBySessionId(sessionId);
         
         if (analyses.length === 0) {
           console.log('No analyses found for email report');
           return res.status(400).json({ message: 'No analyses found for this session. Please upload and analyze at least one photo first.' });
+        }
+
+        // Check for deleted_analyses in the query params
+        const deletedAnalysesParam = req.query.deleted_analyses;
+        if (typeof deletedAnalysesParam === 'string' && deletedAnalysesParam) {
+          try {
+            const deletedAnalyses = JSON.parse(deletedAnalysesParam);
+            if (Array.isArray(deletedAnalyses) && deletedAnalyses.length > 0) {
+              console.log(`Filtering out ${deletedAnalyses.length} deleted analyses from email report`);
+              analyses = analyses.filter(analysis => !deletedAnalyses.includes(analysis.id));
+            }
+          } catch (e) {
+            console.error('Error parsing deleted_analyses query param:', e);
+          }
         }
         
         // Get all hazard feedback for this session to filter out removed hazards

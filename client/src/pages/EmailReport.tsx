@@ -62,7 +62,26 @@ const EmailReport: React.FC<EmailReportProps> = ({
   useEffect(() => {
     if (session) {
       setIsSummaryLoading(true);
-      fetch(`/api/summary/${session.sessionId}`)
+
+      // Get deleted analyses from localStorage to filter them out
+      const deletedAnalysesKey = `deleted_analyses_${session.sessionId}`;
+      const deletedAnalysesJson = localStorage.getItem(deletedAnalysesKey);
+      let queryParams = '';
+      
+      if (deletedAnalysesJson) {
+        try {
+          const deletedAnalyses = JSON.parse(deletedAnalysesJson);
+          if (Array.isArray(deletedAnalyses) && deletedAnalyses.length > 0) {
+            // Add deleted analyses as a query parameter
+            queryParams = `?deleted_analyses=${encodeURIComponent(deletedAnalysesJson)}`;
+            console.log(`Found ${deletedAnalyses.length} deleted analyses to filter out from summary`);
+          }
+        } catch (e) {
+          console.error('Error parsing deleted analyses from localStorage:', e);
+        }
+      }
+
+      fetch(`/api/summary/${session.sessionId}${queryParams}`)
         .then(response => {
           if (!response.ok) {
             throw new Error("Failed to fetch summary data");
@@ -124,7 +143,25 @@ const EmailReport: React.FC<EmailReportProps> = ({
         description: "We're preparing and sending your safety report.",
       });
       
-      const response = await apiRequest("POST", "/api/email-report", {
+      // Get deleted analyses from localStorage to filter them out
+      const deletedAnalysesKey = `deleted_analyses_${session.sessionId}`;
+      const deletedAnalysesJson = localStorage.getItem(deletedAnalysesKey);
+      let requestUrl = '/api/email-report';
+      
+      if (deletedAnalysesJson) {
+        try {
+          const deletedAnalyses = JSON.parse(deletedAnalysesJson);
+          if (Array.isArray(deletedAnalyses) && deletedAnalyses.length > 0) {
+            // Add deleted analyses as a query parameter
+            requestUrl = `/api/email-report?deleted_analyses=${encodeURIComponent(deletedAnalysesJson)}`;
+            console.log(`Including ${deletedAnalyses.length} deleted analyses in email report request`);
+          }
+        } catch (e) {
+          console.error('Error parsing deleted analyses from localStorage:', e);
+        }
+      }
+      
+      const response = await apiRequest("POST", requestUrl, {
         ...data,
         sessionId: session.sessionId
       });
