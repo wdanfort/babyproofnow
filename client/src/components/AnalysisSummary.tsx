@@ -495,7 +495,7 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
             ))}
           </div>
           <div className="mt-2 text-xs text-gray-500 italic">
-            As an Amazon Associate I earn from qualifying purchases
+            As an Amazon Associate, we earn from qualifying purchases
           </div>
         </div>
 

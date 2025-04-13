@@ -100,15 +100,15 @@ const Upload: React.FC<UploadProps> = ({
               Upload Photos to Begin
             </h2>
             <p className="text-gray-600 mb-6">
-              Our AI will analyze your photos of your home, identify potential hazards, and
+              We'll analyze your home to identify potential hazards and
               provide babyproofing recommendations. Take some time to photograph the spaces that you expect your child will access (intentionally or accidentally).
             </p>
             <div className="bg-blue-50 p-4 rounded-lg mb-6">
               <h3 className="font-medium text-gray-900 mb-2">We recommend starting with these:</h3>
               <ul className="list-disc pl-5 space-y-1 text-gray-700">
-                <li>Kitchens</li>
-                <li>Nurseries</li>
-                <li>Hallways or areas with Staircases</li>
+                <li>Kitchen</li>
+                <li>Nursery</li>
+                <li>Areas with stairs</li>
                 <li>Bedrooms</li>
                 <li>Bathrooms</li>
                 <li>Outdoor areas</li>

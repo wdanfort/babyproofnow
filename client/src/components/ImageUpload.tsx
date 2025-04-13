@@ -455,8 +455,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
   return (
     <div>
       <div className="mb-2">
-        <p className="text-sm font-medium text-blue-600 mb-1">Recommendation: Upload 3-5 photos for a comprehensive safety analysis</p>
-        <p className="text-xs text-gray-600 mb-2">Parents typically uncover 5+ hidden hazards in their first report!</p>
+        <p className="text-sm font-medium text-blue-600 mb-1"> 4 to 6 full-room view photos are a good starting point. You can always add more.</p>
       </div>
       
       <div

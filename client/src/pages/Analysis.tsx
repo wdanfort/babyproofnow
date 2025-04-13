@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { Analysis } from "@shared/schema";
+import { Analysis, ROOM_TYPES } from "@shared/schema";
 import ProgressBar from "@/components/ProgressBar";
 import AnalysisResult from "@/components/AnalysisResult";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AppSession } from "@/App";
-import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus, Camera } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/hooks/use-toast";
 
@@ -153,7 +153,7 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
               <div className="flex items-center justify-center mb-8">
                 <Spinner className="h-12 w-12" />
                 <p className="ml-4 text-lg font-medium text-gray-700">
-                  Analyzing your photos with AI...
+                  Analyzing your photos...
                 </p>
               </div>
             )}
@@ -231,7 +231,56 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                   </div>
                 )}
 
-                <div className="flex flex-col items-center mb-8">
+                {/* Room type recommendations */}
+                {analyses && analyses.length > 0 && (
+                  <div className="bg-blue-50 rounded-lg p-4 mt-8 mb-6">
+                    <h3 className="text-lg font-semibold text-blue-800 flex items-center mb-2">
+                      <Camera className="h-5 w-5 mr-2" />
+                      Recommended rooms to photograph
+                    </h3>
+                    
+                    {(() => {
+                      // Get the room types that have already been analyzed
+                      const analyzedRoomTypes = analyses.map(a => a.room_type);
+                      // Filter out "unknown" and "not_relevant" room types
+                      const validRoomTypes = ROOM_TYPES.filter(
+                        rt => rt !== "unknown" && rt !== "not_relevant"
+                      );
+                      // Get room types that haven't been analyzed yet
+                      const recommendedRoomTypes = validRoomTypes.filter(
+                        rt => !analyzedRoomTypes.includes(rt)
+                      );
+
+                      if (recommendedRoomTypes.length === 0) {
+                        return (
+                          <p className="text-blue-700">
+                            Great job! You've photographed all the important areas of your home.
+                          </p>
+                        );
+                      }
+
+                      return (
+                        <>
+                          <p className="text-blue-700 mb-3">
+                            For a more comprehensive safety assessment, consider taking photos of these areas:
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {recommendedRoomTypes.map(roomType => (
+                              <span 
+                                key={roomType} 
+                                className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800"
+                              >
+                                {roomType.replace('_', ' ')}
+                              </span>
+                            ))}
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                )}
+                
+                <div className="flex flex-wrap justify-between gap-4 mt-6">
                   <Button
                     variant="outline"
                     onClick={handleBackToUpload}
@@ -240,20 +289,7 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                     <Plus className="h-4 w-4 mr-2" />
                     Upload More Photos
                   </Button>
-                  <p className="text-xs text-gray-500 mt-2">
-                    Add more rooms to get a more comprehensive safety report
-                  </p>
-                </div>
-                
-                <div className="flex flex-wrap justify-between gap-4 mt-8">
-                  <Button 
-                    variant="outline" 
-                    onClick={handleBackToUpload}
-                    className="flex-shrink-0"
-                  >
-                    <ArrowLeft className="h-4 w-4 mr-1" />
-                    Back to Upload
-                  </Button>
+                 
                   <Button
                     onClick={handleContinueToEmail}
                     disabled={!analyses || analyses.length === 0}
