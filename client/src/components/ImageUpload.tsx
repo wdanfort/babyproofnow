@@ -92,6 +92,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
   const { toast } = useToast();
   
   // Fetch previously uploaded images for this session when component mounts
+  // Only run this once when the component mounts
   useEffect(() => {
     const fetchPreviousImages = async () => {
       if (!sessionId) return;
@@ -101,105 +102,106 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
         // Clean up old sessions first to prevent localStorage quota issues
         cleanupOldSessions();
         
-        // Try to load image previews from localStorage first
-        const savedImagePreviews = localStorage.getItem(`imagePreviewMap_${sessionId}`);
-        let savedImages: Record<string, string> = {};
-        
-        if (savedImagePreviews) {
-          try {
-            savedImages = JSON.parse(savedImagePreviews);
-            console.log("Loaded saved image previews from localStorage:", Object.keys(savedImages).length);
-          } catch (e) {
-            console.error("Error parsing localStorage image previews:", e);
+        // Only fetch previous images if we don't already have any loaded
+        if (images.length === 0) {
+          // Then fetch the analysis metadata from the server
+          const response = await fetch(`/api/analyses/${sessionId}`);
+          if (!response.ok) {
+            throw new Error("Failed to fetch previous images");
           }
-        }
-        
-        // Then fetch the analysis metadata from the server
-        const response = await fetch(`/api/analyses/${sessionId}`);
-        if (!response.ok) {
-          throw new Error("Failed to fetch previous images");
-        }
-        
-        const analyses = await response.json();
-        console.log(`Fetched ${analyses.length} analyses from server, current images: ${images.length}`);
-        
-        // Only populate if we have analyses and no images are already loaded
-        if (analyses.length > 0 && images.length === 0) {
-          // Convert the analyses to our UploadedImage format (with placeholder files)
-          const previousImages = await Promise.all(analyses.map(async (analysis: any) => {
-            // Check for images from API first (server memory), then fall back to localStorage
-            let preview = analysis.imageUrl || savedImages[`analysis_${analysis.id}`] || "";
-            console.log(`Analysis ${analysis.id}: Has server image: ${!!analysis.imageUrl}, Has localStorage image: ${!!savedImages[`analysis_${analysis.id}`]}`);
+          
+          const analyses = await response.json();
+          console.log(`Fetched ${analyses.length} analyses from server for initial load`);
+          
+          // Process server analyses if there are any
+          if (analyses.length > 0) {
+            // Try to load image previews from localStorage next
+            const savedImagePreviews = localStorage.getItem(`imagePreviewMap_${sessionId}`);
+            let savedImages: Record<string, string> = {};
             
-            // If no preview exists, skip this image
-            if (!preview) {
-              console.log(`No preview found for analysis ${analysis.id}`);
-              return null;
-            }
-            
-            // Save the server image to localStorage if it exists but is not yet in localStorage
-            if (analysis.imageUrl && !savedImages[`analysis_${analysis.id}`]) {
+            if (savedImagePreviews) {
               try {
-                // Compress the image before storing it
-                const compressedImage = await compressImage(analysis.imageUrl);
-                savedImages[`analysis_${analysis.id}`] = compressedImage;
-                localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
-                console.log(`Saved compressed server image for analysis ${analysis.id} to localStorage`);
-              } catch (compressionError) {
-                console.error(`Error compressing server image for analysis ${analysis.id}:`, compressionError);
-                // Fall back to original image if compression fails
-                savedImages[`analysis_${analysis.id}`] = analysis.imageUrl;
-                localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
-                console.log(`Saved uncompressed server image for analysis ${analysis.id} to localStorage due to compression error`);
+                savedImages = JSON.parse(savedImagePreviews);
+                console.log("Loaded saved image previews from localStorage:", Object.keys(savedImages).length);
+              } catch (e) {
+                console.error("Error parsing localStorage image previews:", e);
               }
             }
             
-            // Create a file object from the preview if possible
-            let file: File;
-            try {
-              // Create a placeholder file first
-              file = new File([], analysis.filename, { type: 'image/jpeg' });
+            // Convert the analyses to our UploadedImage format (with placeholder files)
+            const previousImages = await Promise.all(analyses.map(async (analysis: any) => {
+              // Check for images from API first (server memory), then fall back to localStorage
+              let preview = analysis.imageUrl || savedImages[`analysis_${analysis.id}`] || "";
               
-              // Try to fetch the actual file asynchronously if we have a preview
-              if (preview.startsWith('data:')) {
-                // For data URLs, we can extract directly
-                const matches = preview.match(/^data:([^;]+);base64,(.+)$/);
-                if (matches && matches.length >= 3) {
-                  const type = matches[1];
-                  const base64 = matches[2];
-                  const binary = atob(base64);
-                  const array = new Uint8Array(binary.length);
-                  for (let i = 0; i < binary.length; i++) {
-                    array[i] = binary.charCodeAt(i);
-                  }
-                  file = new File([array], analysis.filename, { type });
+              // If no preview exists, skip this image
+              if (!preview) {
+                console.log(`No preview found for analysis ${analysis.id}`);
+                return null;
+              }
+              
+              // Save the server image to localStorage if it exists but is not yet in localStorage
+              if (analysis.imageUrl && !savedImages[`analysis_${analysis.id}`]) {
+                try {
+                  // Compress the image before storing it
+                  const compressedImage = await compressImage(analysis.imageUrl);
+                  savedImages[`analysis_${analysis.id}`] = compressedImage;
+                  localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
+                  console.log(`Saved compressed server image for analysis ${analysis.id} to localStorage`);
+                } catch (compressionError) {
+                  console.error(`Error compressing server image for analysis ${analysis.id}:`, compressionError);
+                  // Fall back to original image if compression fails
+                  savedImages[`analysis_${analysis.id}`] = analysis.imageUrl;
+                  localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
                 }
               }
-            } catch (error) {
-              console.error(`Error creating file from image preview for analysis ${analysis.id}:`, error);
-              file = new File([], analysis.filename, { type: 'image/jpeg' });
-            }
+              
+              // Create a file object from the preview if possible
+              let file: File;
+              try {
+                // Create a placeholder file first
+                file = new File([], analysis.filename, { type: 'image/jpeg' });
+                
+                // Try to fetch the actual file asynchronously if we have a preview
+                if (preview.startsWith('data:')) {
+                  // For data URLs, we can extract directly
+                  const matches = preview.match(/^data:([^;]+);base64,(.+)$/);
+                  if (matches && matches.length >= 3) {
+                    const type = matches[1];
+                    const base64 = matches[2];
+                    const binary = atob(base64);
+                    const array = new Uint8Array(binary.length);
+                    for (let i = 0; i < binary.length; i++) {
+                      array[i] = binary.charCodeAt(i);
+                    }
+                    file = new File([array], analysis.filename, { type });
+                  }
+                }
+              } catch (error) {
+                console.error(`Error creating file from preview for analysis ${analysis.id}:`, error);
+                file = new File([], analysis.filename, { type: 'image/jpeg' });
+              }
+              
+              return {
+                file,
+                preview,
+                name: analysis.filename,
+                id: `prev-image-${analysis.id}`,
+                status: "uploaded" as const,
+                analysisId: analysis.id,
+              };
+            }));
             
-            return {
-              file,
-              preview,
-              name: analysis.filename,
-              id: `prev-image-${analysis.id}`,
-              status: "uploaded" as const,
-              analysisId: analysis.id,
-            };
-          }));
-          
-          // Filter out any null entries (skipped images) or images without previews
-          const validImages = previousImages.filter((img): img is UploadedImage => 
-            img !== null && !!img.preview
-          );
-          
-          if (validImages.length > 0) {
-            setImages(validImages);
-            console.log(`Loaded ${validImages.length} previously uploaded images`);
-          } else {
-            console.log("No valid images found in analyses");
+            // Filter out any null entries (skipped images) or images without previews
+            const validImages = previousImages.filter((img): img is UploadedImage => 
+              img !== null && !!img.preview
+            );
+            
+            if (validImages.length > 0) {
+              setImages(validImages);
+              console.log(`Loaded ${validImages.length} previously uploaded images`);
+            } else {
+              console.log("No valid images found in analyses");
+            }
           }
         }
       } catch (error) {
@@ -211,7 +213,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
     };
     
     fetchPreviousImages();
-  }, [sessionId, images.length]);
+  }, [sessionId]); // Only depend on sessionId, not images.length
 
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
@@ -276,6 +278,37 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
   });
 
   const removeImage = (id: string) => {
+    // First check if this is a previously uploaded image (analyzed image)
+    const imageToRemove = images.find(img => img.id === id);
+    
+    if (imageToRemove && imageToRemove.status === "uploaded" && (imageToRemove as any).analysisId) {
+      // This is a previously analyzed image - remove it from localStorage too
+      try {
+        const analysisId = (imageToRemove as any).analysisId;
+        const imageKey = `analysis_${analysisId}`;
+        
+        // Get the current localStorage map
+        const savedImagePreviews = localStorage.getItem(`imagePreviewMap_${sessionId}`);
+        if (savedImagePreviews) {
+          try {
+            const savedImages = JSON.parse(savedImagePreviews);
+            
+            // Remove this specific image
+            if (savedImages[imageKey]) {
+              delete savedImages[imageKey];
+              localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(savedImages));
+              console.log(`Removed image for analysis ${analysisId} from localStorage`);
+            }
+          } catch (e) {
+            console.error("Error parsing localStorage during image removal:", e);
+          }
+        }
+      } catch (error) {
+        console.error("Error removing image from localStorage:", error);
+      }
+    }
+    
+    // Now remove from the UI state
     setImages((prevImages) => {
       const updatedImages = prevImages.filter((image) => image.id !== id);
       return updatedImages;
