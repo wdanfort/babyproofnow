@@ -123,10 +123,9 @@ export const emailSchema = z.object({
   last_name: z.string().optional(),
   subscribedToNewsletter: z.boolean().optional().default(false),
   notification_preferences: z.boolean().optional().default(true),
-  zip_code: z.string().optional().refine(val => !val || /^\d{5}(-\d{4})?$/.test(val), {
-    message: "Please enter a valid US ZIP code (e.g., 12345 or 12345-6789)"
+  zip_code: z.string().optional().refine(val => !val || /^\d{5}$/.test(val), {
+    message: "Please enter a valid 5-digit US ZIP code"
   }),
-  wants_professional_installation: z.boolean().optional().default(false),
 });
 
 export const uploadImageResponseSchema = z.object({
