@@ -307,7 +307,7 @@ const EmailReport: React.FC<EmailReportProps> = ({
                           type="text"
                           placeholder="Enter ZIP code"
                           {...field}
-                          maxLength={10}
+                          maxLength={5}
                           className="bg-white"
                         />
                       </FormControl>

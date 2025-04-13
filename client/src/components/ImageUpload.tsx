@@ -482,11 +482,12 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
             className="bg-blue-500 hover:bg-blue-600"
             onClick={(e) => {
               e.stopPropagation();
-              // Create a temporary input for camera access - try default camera
+              // Create a temporary input for camera access with environment capture (rear camera)
+              // This gives better results on most devices
               const tempInput = document.createElement('input');
               tempInput.type = 'file';
               tempInput.accept = 'image/*';
-              // No capture attribute = let browser/device choose best camera
+              tempInput.capture = 'environment'; // Use rear camera by default 
               tempInput.onchange = (event) => {
                 const files = (event.target as HTMLInputElement).files;
                 if (files && files.length > 0) {
@@ -520,34 +521,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
             }}
           >
             Select from Gallery
-          </Button>
-        </div>
-        
-        {/* Extra options for camera access problems */}
-        <div className="flex justify-center mt-2">
-          <Button 
-            type="button" 
-            variant="outline"
-            size="sm"
-            className="text-xs"
-            onClick={(e) => {
-              e.stopPropagation();
-              // Create a temporary input to force rear camera
-              const tempInput = document.createElement('input');
-              tempInput.type = 'file';
-              tempInput.accept = 'image/*';
-              tempInput.capture = 'environment'; // Force rear camera
-              tempInput.onchange = (event) => {
-                const files = (event.target as HTMLInputElement).files;
-                if (files && files.length > 0) {
-                  const fileArray = Array.from(files);
-                  onDrop(fileArray);
-                }
-              };
-              tempInput.click();
-            }}
-          >
-            ↺ Try Rear Camera
           </Button>
         </div>
         <p className="text-xs text-gray-500 mt-4">
