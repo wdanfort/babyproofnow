@@ -7,7 +7,7 @@ import AnalysisResult from "@/components/AnalysisResult";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AppSession } from "@/App";
-import { ArrowLeft, ArrowRight, Plus, Camera } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus, Camera, Bath, Utensils, Bed, Sofa, Palmtree } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/hooks/use-toast";
 
@@ -49,53 +49,80 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
       // Load any saved image previews from localStorage
       const sessionId = session?.sessionId;
       if (sessionId) {
-        const savedPreviews = localStorage.getItem(`imagePreviewMap_${sessionId}`);
-        if (savedPreviews) {
-          try {
-            const parsedPreviews = JSON.parse(savedPreviews);
-            setImagePreviewMap(parsedPreviews);
-            console.log(`Loaded ${Object.keys(parsedPreviews).length} image previews from localStorage`);
-            
-            // Check if any server-provided images are missing from localStorage and add them
-            let updatedPreviewMap = false;
-            const updatedPreviews = { ...parsedPreviews };
+        try {
+          const savedPreviews = localStorage.getItem(`imagePreviewMap_${sessionId}`);
+          if (savedPreviews) {
+            try {
+              const parsedPreviews = JSON.parse(savedPreviews);
+              setImagePreviewMap(parsedPreviews);
+              console.log(`Loaded ${Object.keys(parsedPreviews).length} image previews from localStorage`);
+              
+              // Check if any server-provided images are missing from localStorage and add them
+              let updatedPreviewMap = false;
+              const updatedPreviews = { ...parsedPreviews };
+              
+              analysisData.forEach((analysis: any) => {
+                const key = `analysis_${analysis.id}`;
+                if (analysis.imageUrl && !parsedPreviews[key]) {
+                  console.log(`Adding missing image for analysis ${analysis.id} to localStorage`);
+                  updatedPreviews[key] = analysis.imageUrl;
+                  updatedPreviewMap = true;
+                }
+              });
+              
+              // Save updated map if we added any server images
+              if (updatedPreviewMap) {
+                try {
+                  localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(updatedPreviews));
+                  setImagePreviewMap(updatedPreviews);
+                  console.log('Updated localStorage with missing server images');
+                } catch (storageError) {
+                  console.error('Error saving to localStorage:', storageError);
+                  // If quota exceeded, try clearing some space
+                  try {
+                    // Only keep current session data
+                    Object.keys(localStorage).forEach(key => {
+                      if (!key.includes(sessionId)) {
+                        localStorage.removeItem(key);
+                      }
+                    });
+                    // Try again with reduced data
+                    localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(updatedPreviews));
+                  } catch (retryError) {
+                    console.error('Still cannot save to localStorage after cleanup:', retryError);
+                  }
+                }
+              }
+            } catch (e) {
+              console.error('Error parsing localStorage image previews:', e);
+            }
+          } else {
+            // No localStorage data found, check if we can create it from server data
+            const newPreviews: Record<string, string> = {};
+            let hasServerImages = false;
             
             analysisData.forEach((analysis: any) => {
-              const key = `analysis_${analysis.id}`;
-              if (analysis.imageUrl && !parsedPreviews[key]) {
-                console.log(`Adding missing image for analysis ${analysis.id} to localStorage`);
-                updatedPreviews[key] = analysis.imageUrl;
-                updatedPreviewMap = true;
+              if (analysis.imageUrl) {
+                const key = `analysis_${analysis.id}`;
+                newPreviews[key] = analysis.imageUrl;
+                hasServerImages = true;
               }
             });
             
-            // Save updated map if we added any server images
-            if (updatedPreviewMap) {
-              localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(updatedPreviews));
-              setImagePreviewMap(updatedPreviews);
-              console.log('Updated localStorage with missing server images');
+            if (hasServerImages) {
+              console.log(`Saving ${Object.keys(newPreviews).length} server images to localStorage`);
+              try {
+                localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(newPreviews));
+                setImagePreviewMap(newPreviews);
+              } catch (storageError) {
+                console.error('Error saving new previews to localStorage:', storageError);
+                // We'll still use the previews in memory, just won't persist them
+                setImagePreviewMap(newPreviews);
+              }
             }
-          } catch (e) {
-            console.error('Error parsing localStorage image previews:', e);
           }
-        } else {
-          // No localStorage data found, check if we can create it from server data
-          const newPreviews: Record<string, string> = {};
-          let hasServerImages = false;
-          
-          analysisData.forEach((analysis: any) => {
-            if (analysis.imageUrl) {
-              const key = `analysis_${analysis.id}`;
-              newPreviews[key] = analysis.imageUrl;
-              hasServerImages = true;
-            }
-          });
-          
-          if (hasServerImages) {
-            console.log(`Saving ${Object.keys(newPreviews).length} server images to localStorage`);
-            localStorage.setItem(`imagePreviewMap_${sessionId}`, JSON.stringify(newPreviews));
-            setImagePreviewMap(newPreviews);
-          }
+        } catch (mainError) {
+          console.error('Error accessing localStorage:', mainError);
         }
       }
       
@@ -218,7 +245,27 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                             [`analysis_${analysis.id}`]: imageUrl
                           };
                           setImagePreviewMap(newMap);
-                          localStorage.setItem(`imagePreviewMap_${session.sessionId}`, JSON.stringify(newMap));
+                          
+                          // Use try-catch to handle localStorage errors (quota exceeded)
+                          try {
+                            localStorage.setItem(`imagePreviewMap_${session.sessionId}`, JSON.stringify(newMap));
+                            console.log(`Saved compressed image for analysis ${analysis.id} to localStorage`);
+                          } catch (error) {
+                            console.error('Failed to save to localStorage:', error);
+                            // If quota exceeded, try to clear older entries
+                            try {
+                              // Only keep current session data
+                              Object.keys(localStorage).forEach(key => {
+                                if (!key.includes(session.sessionId)) {
+                                  localStorage.removeItem(key);
+                                }
+                              });
+                              // Try again with reduced data
+                              localStorage.setItem(`imagePreviewMap_${session.sessionId}`, JSON.stringify(newMap));
+                            } catch (secondError) {
+                              console.error('Still cannot save to localStorage after cleanup:', secondError);
+                            }
+                          }
                         }
                       }}
                     />
@@ -265,14 +312,41 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
                             For a more comprehensive safety assessment, consider taking photos of these areas:
                           </p>
                           <div className="flex flex-wrap gap-2">
-                            {recommendedRoomTypes.map(roomType => (
-                              <span 
-                                key={roomType} 
-                                className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800"
-                              >
-                                {roomType.replace('_', ' ')}
-                              </span>
-                            ))}
+                            {recommendedRoomTypes.map(roomType => {
+                              // Get the appropriate icon for each room type
+                              let RoomIcon;
+                              switch(roomType) {
+                                case 'kitchen':
+                                  RoomIcon = Utensils;
+                                  break;
+                                case 'bathroom':
+                                  RoomIcon = Bath;
+                                  break;
+                                case 'bedroom':
+                                  RoomIcon = Bed;
+                                  break;
+                                case 'living_room':
+                                  RoomIcon = Sofa;
+                                  break;
+                                case 'yard':
+                                  RoomIcon = Palmtree;
+                                  break;
+                                default:
+                                  RoomIcon = Camera;
+                              }
+                              
+                              return (
+                                <span 
+                                  key={roomType} 
+                                  className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800"
+                                >
+                                  <RoomIcon className="h-4 w-4 mr-1.5" />
+                                  {roomType.split('_').map(word => 
+                                    word.charAt(0).toUpperCase() + word.slice(1)
+                                  ).join(' ')}
+                                </span>
+                              );
+                            })}
                           </div>
                         </>
                       );
