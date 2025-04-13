@@ -44,7 +44,24 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
       // Include removed hazards in the UI view so we can show them as grayed out
       const response = await fetch(`${queryKey[0]}?includeRemoved=true`);
       if (!response.ok) throw new Error('Failed to fetch analyses');
-      const analysisData = await response.json();
+      let analysisData = await response.json();
+      
+      // Check for deleted images in localStorage and filter them out
+      if (session) {
+        const deletedAnalysesKey = `deleted_analyses_${session.sessionId}`;
+        try {
+          const deletedAnalysesJson = localStorage.getItem(deletedAnalysesKey);
+          if (deletedAnalysesJson) {
+            const deletedAnalyses = JSON.parse(deletedAnalysesJson) as number[];
+            if (deletedAnalyses.length > 0) {
+              console.log(`Filtering out ${deletedAnalyses.length} deleted analyses`);
+              analysisData = analysisData.filter((analysis: any) => !deletedAnalyses.includes(analysis.id));
+            }
+          }
+        } catch (e) {
+          console.error("Error filtering deleted analyses:", e);
+        }
+      }
       
       // Load any saved image previews from localStorage
       const sessionId = session?.sessionId;
