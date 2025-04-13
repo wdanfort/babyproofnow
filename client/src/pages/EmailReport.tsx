@@ -99,6 +99,12 @@ const EmailReport: React.FC<EmailReportProps> = ({
       wants_professional_installation: false,
     },
   });
+  
+  // Set professional installation based on zip code
+  const zipCode = form.watch("zip_code");
+  useEffect(() => {
+    form.setValue("wants_professional_installation", !!zipCode);
+  }, [zipCode, form]);
 
   const handleBackToAnalysis = () => {
     if (session) {
@@ -281,50 +287,37 @@ const EmailReport: React.FC<EmailReportProps> = ({
                   )}
                 />
                 
-                {/* ZIP Code Input */}
+                {/* ZIP Code Input with Professional Installation Info */}
                 <FormField
                   control={form.control}
                   name="zip_code"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>ZIP Code <span className="text-sm font-normal text-gray-500">(optional)</span></FormLabel>
+                    <FormItem className="rounded-md border p-4 bg-blue-50">
+                      <FormLabel className="font-medium text-blue-800">
+                        Interested in professional help for a second opinion or installation help?
+                      </FormLabel>
+                      <p className="text-sm text-blue-700 mb-3">
+                        Add your ZIP code and we'll connect you with a trusted partner
+                        <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                          Coming Soon
+                        </span>
+                      </p>
                       <FormControl>
                         <Input
                           type="text"
-                          placeholder="12345"
+                          placeholder="Enter ZIP code"
                           {...field}
                           maxLength={10}
+                          className="bg-white"
                         />
                       </FormControl>
-                      <p className="text-xs text-gray-500 mt-1">For connecting you with local professional installation services</p>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-
-                {/* Professional Installation Checkbox */}
-                <FormField
-                  control={form.control}
-                  name="wants_professional_installation"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 bg-blue-50">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel className="font-medium text-blue-800">
-                          Connect me with professional installation services
-                        </FormLabel>
-                        <p className="text-sm text-blue-700">
-                          Our network of trusted professionals can help install safety products in your home. We'll connect you with local experts who can ensure everything is installed correctly.
-                        </p>
-                      </div>
-                    </FormItem>
-                  )}
-                />
+                
+                {/* We don't need a visible field for wants_professional_installation 
+                    as it's automatically set by the useEffect above */}
                 
                 {/* Growth-based safety updates checkbox */}
                 <FormField
