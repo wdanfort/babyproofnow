@@ -510,6 +510,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const feedback = feedbackMap.get(key);
             const isRemoved = feedback && feedback.feedback_type === 'remove';
             
+            if (isRemoved) {
+              console.log(`Filtering out hazard ${a.id}_${index} from affiliate products due to removal feedback`);
+            }
+            
             // Only keep if has affiliate product and is not removed
             return h && h.affiliate_product && !isRemoved;
           })

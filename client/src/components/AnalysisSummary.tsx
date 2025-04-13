@@ -226,6 +226,7 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
     topHazards.forEach(hazard => {
       // Skip if the hazard is marked as "removed" via feedback
       if (hazard.feedback === 'remove') {
+        console.log('Skipping hazard marked for removal:', hazard.description);
         return;
       }
       
@@ -240,8 +241,10 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
           const { type } = hazard.affiliate_product;
           if (productMap.has(type)) {
             productMap.get(type)!.count += 1;
+            console.log(`Incremented count for product type ${type}`);
           } else {
             productMap.set(type, { product: hazard.affiliate_product, count: 1 });
+            console.log(`Added product ${type} to recommendations`);
           }
         }
       }
