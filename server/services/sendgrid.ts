@@ -249,6 +249,15 @@ export async function sendSafetyReport({
               </div>
               <p style="margin: 8px 0 10px 0; color: #4b5563; font-size: 13px; line-height: 1.5;">
                 <strong>Action needed:</strong> ${hazard.recommendation}
+                ${hazard.gate_width_inches ? `<br><br><strong style="color: #f97316;">Gate width:</strong> ${hazard.gate_width_inches} inches (${
+                  hazard.gate_width_inches < 24 
+                    ? 'You may need an extra-narrow gate' 
+                    : hazard.gate_width_inches <= 48 
+                    ? 'Standard pressure gate will fit' 
+                    : hazard.gate_width_inches <= 60 
+                    ? 'Extra-wide gate recommended' 
+                    : 'Custom solution may be needed'
+                })` : ''}
               </p>
               ${affiliateLink}
             </div>
