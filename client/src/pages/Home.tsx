@@ -134,7 +134,7 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                 </h1>
                 <h2 className="mt-3 text-lg font-medium text-warmOrange sm:mt-4 sm:text-xl max-w-xl sm:mx-auto md:mt-4 lg:mx-0">
                   Get peace of mind in under 15 minutes.
-                  No appointments. No guesswork. Scan again and again as your baby grows.
+                  No appointments. No guesswork. Scan again anytime as your baby grows.
                 </h2>
 
                 <div className="mt-3 flex items-center text-xs text-gray-600 sm:text-sm sm:mt-4 max-w-xl sm:mx-auto lg:mx-0">

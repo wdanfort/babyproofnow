@@ -24,7 +24,6 @@ import {
 import { AffiliateProduct } from "@shared/affiliate-links";
 import { analyzeImage, categorizeHazard } from "./services/openai";
 import { sendSafetyReport } from "./services/sendgrid";
-import { AnalyticsService, createAnalyticsEndpoint } from "./services/analytics";
 
 // Rate limiters for security
 const sessionRateLimit = rateLimit({
@@ -952,33 +951,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         error: error instanceof Error ? error.message : 'Unknown error'
       });
     }
-  });
-
-  // Analytics endpoint for data export to Google Sheets
-  app.get('/api/analytics/export', async (req: Request, res: Response) => {
-    // Check if the analytics service is initialized with all required environment variables
-    if (!process.env.GOOGLE_SHEETS_ID || 
-        !process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL || 
-        !process.env.GOOGLE_PRIVATE_KEY || 
-        !process.env.ANALYTICS_API_KEY) {
-      return res.status(400).json({
-        success: false,
-        message: 'Analytics export is not configured. Missing required environment variables.'
-      });
-    }
-
-    // Create analytics service
-    const analyticsService = new AnalyticsService({
-      spreadsheetId: process.env.GOOGLE_SHEETS_ID,
-      credentials: {
-        client_email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-        private_key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n')
-      }
-    });
-
-    // Use the analytics endpoint handler
-    const analyticsHandler = createAnalyticsEndpoint(analyticsService);
-    return analyticsHandler(req, res);
   });
 
   const httpServer = createServer(app);

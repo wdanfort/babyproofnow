@@ -15,7 +15,7 @@ import {
   type FeedbackType
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, sql } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 // Storage interface
@@ -42,12 +42,6 @@ export interface IStorage {
   getHazardFeedback(analysisId: number, hazardIndex: number): Promise<HazardFeedback | undefined>;
   getHazardFeedbackBySession(sessionId: string): Promise<HazardFeedback[]>;
   getHazardsByFeedbackType(feedbackType: FeedbackType): Promise<HazardFeedback[]>;
-  
-  // Analytics methods (for data export)
-  getAllUsers(): Promise<User[]>;
-  getAllAnalyses(): Promise<Analysis[]>;
-  getAllSessions(): Promise<Session[]>;
-  getAllHazardFeedback(): Promise<HazardFeedback[]>;
 }
 
 // Database implementation of storage
@@ -184,17 +178,18 @@ export class DatabaseStorage implements IStorage {
       }
     }
     
+    // Handle image data
+    let image_data: string | null = null;
+    if (typeof insertAnalysis.image_data === 'string') {
+      image_data = insertAnalysis.image_data;
+    }
+    
     // Create analysis with properly typed data
     const [analysis] = await db.insert(analyses).values({
-      session_id: insertAnalysis.session_id,
-      filename: insertAnalysis.filename,
-      room_type: insertAnalysis.room_type,
-      risk_level: insertAnalysis.risk_level,
+      ...insertAnalysis,
       hazards: typedHazards,
       recommendations: recommendations,
-      created_at: insertAnalysis.created_at,
-      prompt_version: insertAnalysis.prompt_version,
-      model_name: insertAnalysis.model_name
+      image_data
     }).returning();
     
     return analysis;
@@ -385,8 +380,15 @@ export class DatabaseStorage implements IStorage {
         console.error('Error inserting feedback:', insertError);
         
         // Try extracting what's actually different between our schema and table
-        // Schema definition is available in shared/schema.ts
-        console.log('Hint: Check hazardFeedback schema in shared/schema.ts for column definitions');
+        try {
+          const tableInfo = await db.execute(
+            sql`SELECT column_name, data_type FROM information_schema.columns 
+                WHERE table_name = 'hazard_feedback'`
+          );
+          console.log('Available columns in hazard_feedback table:', tableInfo);
+        } catch (err) {
+          console.error('Error getting table info:', err);
+        }
         
         throw insertError;
       }
@@ -422,55 +424,6 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(hazardFeedback)
       .where(eq(hazardFeedback.feedback_type, feedbackType));
-  }
-  
-  // Analytics methods
-  async getAllUsers(): Promise<User[]> {
-    // Get all users for analytics purposes
-    try {
-      const allUsers = await db.select().from(users);
-      console.log(`Found ${allUsers.length} users for analytics`);
-      return allUsers;
-    } catch (error) {
-      console.error('Error getting all users:', error);
-      return [];
-    }
-  }
-  
-  async getAllAnalyses(): Promise<Analysis[]> {
-    // Get all analyses for analytics purposes
-    try {
-      const allAnalyses = await db.select().from(analyses);
-      console.log(`Found ${allAnalyses.length} analyses for analytics`);
-      return allAnalyses;
-    } catch (error) {
-      console.error('Error getting all analyses:', error);
-      return [];
-    }
-  }
-  
-  async getAllSessions(): Promise<Session[]> {
-    // Get all sessions for analytics purposes
-    try {
-      const allSessions = await db.select().from(sessions);
-      console.log(`Found ${allSessions.length} sessions for analytics`);
-      return allSessions;
-    } catch (error) {
-      console.error('Error getting all sessions:', error);
-      return [];
-    }
-  }
-  
-  async getAllHazardFeedback(): Promise<HazardFeedback[]> {
-    // Get all hazard feedback for analytics purposes
-    try {
-      const allFeedback = await db.select().from(hazardFeedback);
-      console.log(`Found ${allFeedback.length} feedback entries for analytics`);
-      return allFeedback;
-    } catch (error) {
-      console.error('Error getting all feedback:', error);
-      return [];
-    }
   }
 }
 
