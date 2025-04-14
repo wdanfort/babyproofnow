@@ -47,18 +47,11 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
     }
   }, [session, setLocation]);
 
-  const handleGetStarted = async () => {
-    try {
-      // Open the disclaimer dialog with a small delay to ensure it works on Safari mobile
-      setTimeout(() => {
-        setDisclaimerOpen(true);
-      }, 10);
-      
-      // Also log user interaction for debugging
-      console.log("Get Started button clicked");
-    } catch (error) {
-      console.error("Failed to open disclaimer:", error);
-    }
+  // Direct, non-async approach to improve Safari compatibility
+  const handleGetStarted = () => {
+    // Directly set state without setTimeout for immediate UI feedback
+    setDisclaimerOpen(true);
+    console.log("Get Started button clicked");
   };
 
   const confirmStart = async () => {
@@ -101,6 +94,9 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
             <DialogTitle className="text-xl font-semibold text-center text-warmBrown">
               Disclaimer
             </DialogTitle>
+            <DialogDescription className="sr-only">
+              Terms and conditions for using BabyProofNow
+            </DialogDescription>
           </DialogHeader>
 
           <div className="disclaimer-content max-h-60 overflow-y-auto pr-2 my-2">
