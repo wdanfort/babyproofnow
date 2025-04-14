@@ -72,6 +72,7 @@ export const hazardSchema = z.object({
     link: z.string(),
   }).optional(),
   feedback: z.enum(FEEDBACK_TYPES).optional(), // Added to track user feedback
+  gate_width_inches: z.number().positive().optional(), // For storing gate width measurements
 });
 
 export type Hazard = z.infer<typeof hazardSchema>;
