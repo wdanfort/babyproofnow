@@ -158,12 +158,14 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                 </div>
                 <div className="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
                   <div className="rounded-md shadow">
-                    <Button
-                      className="w-full px-8 py-6 text-base bg-babyYellow text-warmBrown hover:bg-babyYellow/90 font-medium shadow-lg shadow-warmOrange/20 border border-warmOrange/10 transition-all duration-300 hover:scale-105"
+                    {/* Using native HTML button for better Safari compatibility */}
+                    <button
+                      className="w-full px-8 py-6 rounded-md text-base bg-babyYellow text-warmBrown hover:bg-babyYellow/90 font-medium shadow-lg shadow-warmOrange/20 border border-warmOrange/10 transition-all duration-300 hover:scale-105"
                       onClick={handleGetStarted}
+                      type="button"
                     >
-                      Get Started Now — It’s Free!
-                    </Button>
+                      Get Started Now — It's Free!
+                    </button>
                   </div>
                   <div className="mt-3 sm:mt-0 sm:ml-3">
                     <Button
@@ -409,8 +411,8 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
               <div className="card bg-warmBeige/10 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
                 <div className="h-48 overflow-hidden">
                   <img
-                    src={vacationTravelersImage}
-                    alt="Grandparents with visiting grandchild and safety hazards"
+                    src={grandparentsImage}
+                    alt="Grandparents making home safe for visiting grandbaby"
                     className="w-full h-full object-cover transition-transform hover:scale-105 duration-500"
                   />
                 </div>
@@ -419,19 +421,19 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                     Grandparents & Caregivers
                   </h3>
                   <p className="text-gray-600">
-                    Watching your grandchild or someone else's kids for the
-                    weekend? We'll help you make your home safer for little
-                    visitors—even if it's been years since a baby's been around.
+                    Create a safe visit environment for the little ones in your
+                    care. Our tips focus on temporary safety measures that don't
+                    require permanent changes to your home.
                   </p>
                 </div>
               </div>
 
-              {/* Vacation Travelers */}
+              {/* Vacation & Travel */}
               <div className="card bg-warmBeige/10 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
                 <div className="h-48 overflow-hidden">
                   <img
-                    src={grandparentsImage}
-                    alt="Parents checking rental property for baby safety hazards"
+                    src={vacationTravelersImage}
+                    alt="Family making vacation rental safe for baby"
                     className="w-full h-full object-cover transition-transform hover:scale-105 duration-500"
                   />
                 </div>
@@ -440,74 +442,12 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
                     Vacation Travelers
                   </h3>
                   <p className="text-gray-600">
-                    Headed to a short-term rental like Airbnb or Vrbo? Just
-                    upload photos or listing screenshots, and we'll flag the
-                    potential risks before you even finish booking.
+                    Quickly assess vacation rentals and hotel rooms for
+                    potential dangers. Get targeted guidance for unfamiliar
+                    spaces and temporary solutions you can pack in your
+                    suitcase.
                   </p>
                 </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Contact Us Section */}
-          <div className="mt-16">
-            <div className="lg:text-center mb-8">
-              <h2 className="text-base text-warmOrange font-semibold tracking-wide uppercase">
-                Contact Us
-              </h2>
-              <p className="mt-2 text-2xl leading-8 font-bold tracking-tight text-warmBrown sm:text-3xl">
-                Have Questions or Feedback?
-              </p>
-              <p className="mt-4 max-w-2xl text-lg text-gray-600 lg:mx-auto">
-                We're here to make infant safety accessible.
-              </p>
-            </div>
-
-            <div className="card bg-white p-6 max-w-3xl mx-auto">
-              <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                <div className="flex-1">
-                  <div className="flex items-center mb-2">
-                    <img
-                      src={mascotImage}
-                      alt="BabyProofNow mascot"
-                      className="h-8 w-8 mr-3"
-                    />
-                    <h3 className="text-lg font-bold text-warmBrown">
-                      Get in Touch
-                    </h3>
-                  </div>
-                  <p className="text-gray-600 mb-4">
-                    Have questions about our service? Want to provide feedback
-                    or suggestions? Our team is ready to assist you.
-                  </p>
-                  <div className="flex items-center mb-3">
-                    <Mail className="h-5 w-5 text-warmOrange mr-2" />
-                    <a
-                      href="mailto:info@babyproofnow.com"
-                      className="text-warmOrange hover:text-warmOrange/80 font-medium"
-                    >
-                      info@babyproofnow.com
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex-shrink-0">
-                  <a
-                    href="mailto:info@babyproofnow.com"
-                    className="inline-flex items-center justify-center px-5 py-3 bg-warmOrange text-white hover:bg-warmOrange/90 font-medium rounded-md shadow-md transition-all duration-200 hover:shadow-lg"
-                  >
-                    <Mail className="h-5 w-5 mr-2" />
-                    Contact Us
-                  </a>
-                </div>
-              </div>
-
-              <div className="mt-6 pt-6 border-t border-warmBeige/50">
-                <p className="text-sm text-gray-500 italic">
-                  We value your feedback and are committed to continually
-                  improving our service. Your suggestions help us enhance the
-                  safety recommendations for all families.
-                </p>
               </div>
             </div>
           </div>
@@ -515,34 +455,19 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
       </div>
 
       {/* CTA Section */}
-      <div className="bg-gradient-to-br from-warmOrange to-warmOrange/80 mt-10">
-        <div className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:py-20 lg:px-8 lg:flex lg:items-center lg:justify-between">
-          <div className="flex items-start">
-            <div className="hidden md:block mr-6">
-              <img
-                src={mascotImage}
-                alt="BabyProofNow mascot"
-                className="h-24 w-24 drop-shadow-md"
-              />
-            </div>
-            <div>
-              <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                <span className="block">Ready to babyproof your home?</span>
-                <span className="block text-babyYellow">
-                  Start analyzing your space today.
-                </span>
-              </h2>
-              <p className="mt-4 text-lg text-white/90">
-                It's fast, free, and gives you{" "}
-                <span className="font-bold text-babyYellow">peace of mind</span>{" "}
-                as a parent.
-              </p>
-            </div>
-          </div>
-          <div className="mt-8 flex lg:mt-0 lg:flex-shrink-0">
-            <div className="inline-flex rounded-md shadow">
+      <div className="bg-warmBeige py-12 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h2 className="text-3xl font-bold text-warmBrown tracking-tight sm:text-4xl">
+              Ready to create a safer space for your little one?
+            </h2>
+            <p className="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
+              It takes just minutes to identify hazards in your home and get a
+              personalized action plan.
+            </p>
+            <div className="mt-8 flex justify-center">
               <Button
-                className="w-full px-8 py-4 text-lg bg-babyYellow text-warmBrown hover:bg-babyYellow/90 font-bold shadow-lg shadow-warmOrange/20 border border-white/20 transition-all duration-300 hover:scale-105"
+                className="px-8 py-3 text-lg bg-babyYellow text-warmBrown hover:bg-babyYellow/90 shadow-lg shadow-warmOrange/20"
                 onClick={handleGetStarted}
               >
                 Get Started Now
@@ -550,21 +475,50 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="max-w-7xl mx-auto pb-6 px-4 sm:px-6">
-          <div className="flex justify-center items-center mb-4">
-            <ShieldCheck className="h-5 w-5 text-babyYellow mr-2" />
-            <p className="text-sm text-white font-medium">
-              We worry about hazards so you don't have to.
+      {/* Footer */}
+      <footer className="bg-gray-50 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row justify-between items-center">
+            <div className="flex items-center mb-6 md:mb-0">
+              <img
+                src={mascotImage}
+                alt="BabyProofNow mascot"
+                className="h-8 w-8 mr-2"
+              />
+              <span className="text-warmBrown font-bold text-lg">
+                BabyProofNow
+              </span>
+            </div>
+            <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-600">
+              <a
+                href="mailto:info@babyproofnow.com"
+                className="hover:text-warmOrange transition-colors"
+              >
+                Contact
+              </a>
+              <a href="#" className="hover:text-warmOrange transition-colors">
+                Terms & Conditions
+              </a>
+              <a href="#" className="hover:text-warmOrange transition-colors">
+                Privacy Policy
+              </a>
+              <a href="#" className="hover:text-warmOrange transition-colors">
+                Affiliate Disclosure
+              </a>
+            </div>
+          </div>
+          <div className="mt-8 pt-6 border-t border-gray-200">
+            <p className="text-center text-xs text-gray-500">
+              © 2025 BabyProofNow LLC. All rights reserved.
+              <br />
+              The information provided is for general guidance only and does not
+              replace the need for careful supervision.
             </p>
           </div>
-          <p className="text-xs text-white/70 text-center italic">
-            To support this service, Babyproofnow LLC may occasionally recommend
-            products through affiliate links. As an Amazon Associate, we earn
-            from qualifying purchases.
-          </p>
         </div>
-      </div>
+      </footer>
     </div>
   );
 };
