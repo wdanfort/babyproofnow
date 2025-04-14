@@ -341,10 +341,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Check for deleted_analyses in the query params
-      const deletedAnalysesParam = req.query.deleted_analyses;
-      if (typeof deletedAnalysesParam === 'string' && deletedAnalysesParam) {
+      const deletedAnalysesForSummaryParam = req.query.deleted_analyses;
+      if (typeof deletedAnalysesForSummaryParam === 'string' && deletedAnalysesForSummaryParam) {
         try {
-          const deletedAnalyses = JSON.parse(deletedAnalysesParam);
+          const deletedAnalyses = JSON.parse(deletedAnalysesForSummaryParam);
           if (Array.isArray(deletedAnalyses) && deletedAnalyses.length > 0) {
             console.log(`Filtering out ${deletedAnalyses.length} deleted analyses from summary`);
             analyses = analyses.filter(analysis => !deletedAnalyses.includes(analysis.id));
@@ -511,8 +511,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       // Extract all affiliate products for the summary page
-      // Also filter out products from hazards marked for removal
-      const allAffiliateProducts = analyses.flatMap(a => {
+      // First filter analyses that should be excluded
+      const filteredAnalyses = [...analyses];
+      
+      // Check for deleted_analyses in the query params again specifically for affiliate products
+      // This ensures consistency between what's shown in UI and what's included in reports
+      const deletedAnalysesForAffiliateParam = req.query.deleted_analyses;
+      if (typeof deletedAnalysesForAffiliateParam === 'string' && deletedAnalysesForAffiliateParam) {
+        try {
+          const deletedAnalyses = JSON.parse(deletedAnalysesForAffiliateParam);
+          if (Array.isArray(deletedAnalyses) && deletedAnalyses.length > 0) {
+            console.log(`Filtering out ${deletedAnalyses.length} deleted analyses from affiliate products`);
+            // Filter deleted analyses
+            const filteredByDeleted = filteredAnalyses.filter(analysis => !deletedAnalyses.includes(analysis.id));
+            // Only change if filtering actually did something
+            if (filteredByDeleted.length !== filteredAnalyses.length) {
+              console.log(`Removed ${filteredAnalyses.length - filteredByDeleted.length} analyses for affiliate products`);
+              filteredAnalyses.length = 0; // Clear array
+              filteredAnalyses.push(...filteredByDeleted); // Replace with filtered version
+            }
+          }
+        } catch (e) {
+          console.error('Error parsing deleted_analyses for affiliate filtering:', e);
+        }
+      }
+      
+      // Now filter out hazards marked for removal
+      const allAffiliateProducts = filteredAnalyses.flatMap(a => {
         if (!a.hazards || !Array.isArray(a.hazards)) return [];
         
         return a.hazards
@@ -673,7 +698,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const deletedAnalyses = JSON.parse(deletedAnalysesParam);
             if (Array.isArray(deletedAnalyses) && deletedAnalyses.length > 0) {
               console.log(`Filtering out ${deletedAnalyses.length} deleted analyses from email report`);
+              const prevCount = analyses.length;
               analyses = analyses.filter(analysis => !deletedAnalyses.includes(analysis.id));
+              const removedCount = prevCount - analyses.length;
+              console.log(`Removed ${removedCount} analyses from email report that were marked as deleted`);
             }
           } catch (e) {
             console.error('Error parsing deleted_analyses query param:', e);

@@ -64,9 +64,24 @@ const EmailReport: React.FC<EmailReportProps> = ({
       setIsSummaryLoading(true);
 
       // Get deleted analyses from localStorage to filter them out
-      const deletedAnalysesKey = `deleted_analyses_${session.sessionId}`;
-      const deletedAnalysesJson = localStorage.getItem(deletedAnalysesKey);
+      // Check both old and new format keys
+      const oldFormatKey = `deleted_analyses_${session.sessionId}`;
+      const newFormatKey = `deletedAnalyses_${session.sessionId}`;
       let queryParams = '';
+      
+      // First try the new format key
+      let deletedAnalysesJson = localStorage.getItem(newFormatKey);
+      
+      // If not found, try the old format
+      if (!deletedAnalysesJson) {
+        deletedAnalysesJson = localStorage.getItem(oldFormatKey);
+        
+        // If found in old format, migrate it to new format
+        if (deletedAnalysesJson) {
+          localStorage.setItem(newFormatKey, deletedAnalysesJson);
+          console.log(`Migrated deleted analyses from ${oldFormatKey} to ${newFormatKey}`);
+        }
+      }
       
       if (deletedAnalysesJson) {
         try {
@@ -144,9 +159,24 @@ const EmailReport: React.FC<EmailReportProps> = ({
       });
       
       // Get deleted analyses from localStorage to filter them out
-      const deletedAnalysesKey = `deleted_analyses_${session.sessionId}`;
-      const deletedAnalysesJson = localStorage.getItem(deletedAnalysesKey);
+      // Check both old and new format keys
+      const oldFormatKey = `deleted_analyses_${session.sessionId}`;
+      const newFormatKey = `deletedAnalyses_${session.sessionId}`;
       let requestUrl = '/api/email-report';
+      
+      // First try the new format key
+      let deletedAnalysesJson = localStorage.getItem(newFormatKey);
+      
+      // If not found, try the old format
+      if (!deletedAnalysesJson) {
+        deletedAnalysesJson = localStorage.getItem(oldFormatKey);
+        
+        // If found in old format, migrate it to new format
+        if (deletedAnalysesJson) {
+          localStorage.setItem(newFormatKey, deletedAnalysesJson);
+          console.log(`Migrated deleted analyses from ${oldFormatKey} to ${newFormatKey}`);
+        }
+      }
       
       if (deletedAnalysesJson) {
         try {
