@@ -36,21 +36,34 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   const { toast } = useToast();
   // Track which hazards have received feedback
   const [hazardFeedback, setHazardFeedback] = useState<Record<number, string>>({});
+  // Track gate width measurements for baby gates
+  const [gateWidths, setGateWidths] = useState<Record<number, number>>({});
   
-  // Initialize feedback from hazards that already have feedback
+  // Initialize feedback and gate width measurements from hazards
   useEffect(() => {
-    // Check if hazards have feedback property (it would be added by the API)
+    // Check if hazards have feedback or gate width properties
     const initialFeedback: Record<number, string> = {};
+    const initialGateWidths: Record<number, number> = {};
     
     hazards.forEach((hazard, index) => {
+      // Initialize feedback
       if (hazard.feedback) {
         initialFeedback[index] = hazard.feedback;
       }
+      
+      // Initialize gate widths if they exist
+      if (hazard.gate_width_inches) {
+        initialGateWidths[index] = hazard.gate_width_inches;
+      }
     });
     
-    // Only update state if we have initial feedback
+    // Only update states if we have initial values
     if (Object.keys(initialFeedback).length > 0) {
       setHazardFeedback(initialFeedback);
+    }
+    
+    if (Object.keys(initialGateWidths).length > 0) {
+      setGateWidths(initialGateWidths);
     }
   }, [hazards]);
   // Helper function to format room type
@@ -151,6 +164,73 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
       const updatedFeedback = { ...hazardFeedback };
       delete updatedFeedback[hazardIndex];
       setHazardFeedback(updatedFeedback);
+    }
+  };
+  
+  // Function to handle gate width measurements
+  const updateGateWidth = async (hazardIndex: number, width: number) => {
+    // Can't update if we don't have a session ID or analysis ID
+    if (!sessionId || !analysisId) {
+      toast({
+        title: "Can't save measurement",
+        description: "Session information is missing. Try refreshing the page.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    try {
+      // First, update the UI state
+      setGateWidths({
+        ...gateWidths,
+        [hazardIndex]: width
+      });
+      
+      // Then, update the hazard in the database with the gate width
+      const response = await fetch('/api/hazard-update', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          sessionId,
+          analysisId,
+          hazardIndex,
+          gateWidthInches: width
+        }),
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (response.ok) {
+        toast({
+          title: "Measurement saved",
+          description: "Gate width measurement has been saved.",
+          variant: "default"
+        });
+      } else {
+        console.error('Failed to save measurement:', await response.text());
+        toast({
+          title: "Failed to save measurement",
+          description: "Something went wrong. Please try again.",
+          variant: "destructive"
+        });
+        
+        // Remove from UI state on failure
+        const updatedWidths = { ...gateWidths };
+        delete updatedWidths[hazardIndex];
+        setGateWidths(updatedWidths);
+      }
+    } catch (error) {
+      console.error('Error saving measurement:', error);
+      toast({
+        title: "Error",
+        description: "Failed to save measurement. Please try again.",
+        variant: "destructive"
+      });
+      
+      // Remove from UI state on error
+      const updatedWidths = { ...gateWidths };
+      delete updatedWidths[hazardIndex];
+      setGateWidths(updatedWidths);
     }
   };
 
@@ -287,6 +367,76 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                     // No fallback recommendations - if we can't find a relevant product, 
                     // just don't show one rather than suggesting something irrelevant
                     return null;
+                  })()}
+                  
+                  {/* Gate Width Measurement - only shown for gate recommendations */}
+                  {(() => {
+                    // Check if this is a baby gate recommendation
+                    const isGateRecommendation = (
+                      (hazard.affiliate_product?.type === 'baby_gate_pressure' || 
+                       hazard.affiliate_product?.type === 'baby_gate_stairs') ||
+                      hazard.recommendation.toLowerCase().includes('gate') ||
+                      hazard.description.toLowerCase().includes('gate')
+                    );
+                    
+                    if (!isGateRecommendation) {
+                      return null;
+                    }
+                    
+                    return (
+                      <div className="ml-7 mt-3 mb-2">
+                        <div className="bg-orange-50 rounded-lg border border-orange-100 p-3">
+                          <p className="text-xs font-medium text-orange-700 mb-2">
+                            Measure your opening for the best gate fit
+                          </p>
+                          <div className="flex items-center gap-3">
+                            <input
+                              type="number"
+                              min="1"
+                              max="72"
+                              step="0.5"
+                              placeholder="Width"
+                              value={gateWidths[index] || hazard.gate_width_inches || ''}
+                              onChange={(e) => {
+                                const value = parseFloat(e.target.value);
+                                if (!isNaN(value) && value > 0) {
+                                  setGateWidths({
+                                    ...gateWidths,
+                                    [index]: value
+                                  });
+                                }
+                              }}
+                              className="w-20 px-2 py-1 text-sm border border-orange-200 rounded"
+                            />
+                            <span className="text-xs text-orange-700">inches</span>
+                            <button
+                              onClick={() => updateGateWidth(index, gateWidths[index] || 0)}
+                              className="ml-auto text-xs bg-orange-500 hover:bg-orange-600 text-white px-3 py-1 rounded transition-colors"
+                              disabled={!gateWidths[index] && !hazard.gate_width_inches}
+                            >
+                              Save
+                            </button>
+                          </div>
+                          {(gateWidths[index] || hazard.gate_width_inches) && (
+                            <p className="text-xs text-orange-700 mt-2">
+                              {gateWidths[index] || hazard.gate_width_inches} inch opening. 
+                              {(() => {
+                                const width = gateWidths[index] || hazard.gate_width_inches || 0;
+                                if (width < 24) {
+                                  return " Most pressure gates fit openings 24-48 inches.";
+                                } else if (width <= 48) {
+                                  return " Standard pressure gates will fit this opening.";
+                                } else if (width <= 60) {
+                                  return " You'll need an extra-wide gate for this opening.";
+                                } else {
+                                  return " This opening may be too wide for a standard gate. Consider a custom solution.";
+                                }
+                              })()}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    );
                   })()}
                   
                   {/* Simplified Feedback buttons */}

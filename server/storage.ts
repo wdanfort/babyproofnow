@@ -31,6 +31,7 @@ export interface IStorage {
   // Analysis methods
   createAnalysis(analysis: InsertAnalysis): Promise<Analysis>;
   getAnalysesBySessionId(sessionId: string): Promise<Analysis[]>;
+  updateHazardProperty(analysisId: number, hazardIndex: number, property: string, value: any): Promise<boolean>;
   
   // Session methods
   createSession(session: InsertSession): Promise<Session>;
@@ -208,6 +209,48 @@ export class DatabaseStorage implements IStorage {
     }
     
     return results;
+  }
+  
+  async updateHazardProperty(analysisId: number, hazardIndex: number, property: string, value: any): Promise<boolean> {
+    try {
+      // Get the analysis to update
+      const [analysis] = await db
+        .select()
+        .from(analyses)
+        .where(eq(analyses.id, analysisId));
+      
+      if (!analysis) {
+        console.error(`Analysis with ID ${analysisId} not found`);
+        return false;
+      }
+      
+      // Check if hazards array exists and hazard index is valid
+      if (!analysis.hazards || !Array.isArray(analysis.hazards) || hazardIndex >= analysis.hazards.length) {
+        console.error(`Hazard at index ${hazardIndex} not found in analysis ${analysisId}`);
+        return false;
+      }
+      
+      // Create a deep copy of the hazards array
+      const updatedHazards = JSON.parse(JSON.stringify(analysis.hazards));
+      
+      // Update the specified property for the hazard
+      updatedHazards[hazardIndex][property] = value;
+      
+      // Update the analysis with the modified hazards array
+      const [updatedAnalysis] = await db
+        .update(analyses)
+        .set({
+          hazards: updatedHazards
+        })
+        .where(eq(analyses.id, analysisId))
+        .returning();
+      
+      console.log(`Updated hazard property '${property}' for analysis ${analysisId}, hazard ${hazardIndex}`);
+      return true;
+    } catch (error) {
+      console.error('Error updating hazard property:', error);
+      return false;
+    }
   }
 
   // Session methods
