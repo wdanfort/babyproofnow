@@ -49,17 +49,32 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
 
   const handleGetStarted = async () => {
     try {
-      setDisclaimerOpen(true);
+      // Open the disclaimer dialog with a small delay to ensure it works on Safari mobile
+      setTimeout(() => {
+        setDisclaimerOpen(true);
+      }, 10);
+      
+      // Also log user interaction for debugging
+      console.log("Get Started button clicked");
     } catch (error) {
-      console.error("Failed to create session:", error);
+      console.error("Failed to open disclaimer:", error);
     }
   };
 
   const confirmStart = async () => {
     try {
+      // Close dialog first
       setDisclaimerOpen(false);
-      await createSession();
-      setLocation("/upload");
+      
+      console.log("Creating new session...");
+      // Wait for the session to be created
+      const newSession = await createSession();
+      console.log("Session created successfully:", newSession.sessionId);
+      
+      // Use a small delay before navigation to ensure dialog closing completes first
+      setTimeout(() => {
+        setLocation("/upload");
+      }, 50);
     } catch (error) {
       console.error("Failed to create session:", error);
     }
