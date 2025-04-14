@@ -449,6 +449,21 @@ export async function generateSafetyReportPdf(
             doc.fillColor('#333')
                .text(`Action needed: ${hazard.recommendation}`, { indent: 23 });
             
+            // Add gate width information if available
+            if (hazard.gate_width_inches) {
+              const gateWidthRecommendation = 
+                hazard.gate_width_inches < 24 
+                  ? 'You may need an extra-narrow gate' 
+                  : hazard.gate_width_inches <= 48 
+                  ? 'Standard pressure gate will fit' 
+                  : hazard.gate_width_inches <= 60 
+                  ? 'Extra-wide gate recommended' 
+                  : 'Custom solution may be needed';
+                
+              doc.fillColor('#f97316')
+                 .text(`Gate width: ${hazard.gate_width_inches} inches (${gateWidthRecommendation})`, { indent: 23 });
+            }
+            
             // Add affiliate product if available
             if (hazard.affiliate_product) {
               doc.fillColor('#f97316')
