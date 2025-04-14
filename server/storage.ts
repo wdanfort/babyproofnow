@@ -385,13 +385,8 @@ export class DatabaseStorage implements IStorage {
         console.error('Error inserting feedback:', insertError);
         
         // Try extracting what's actually different between our schema and table
-        try {
-          // Raw SQL queries not needed - table schema is defined in shared/schema.ts
-          console.log('Hint: Check hazardFeedback schema in shared/schema.ts for column definitions');
-          console.log('Available columns in hazard_feedback table:', tableInfo);
-        } catch (err) {
-          console.error('Error getting table info:', err);
-        }
+        // Schema definition is available in shared/schema.ts
+        console.log('Hint: Check hazardFeedback schema in shared/schema.ts for column definitions');
         
         throw insertError;
       }
