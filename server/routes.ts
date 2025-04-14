@@ -692,10 +692,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         // Check for deleted_analyses in the query params
-        const deletedAnalysesParam = req.query.deleted_analyses;
-        if (typeof deletedAnalysesParam === 'string' && deletedAnalysesParam) {
+        const deletedAnalysesForEmailParam = req.query.deleted_analyses;
+        if (typeof deletedAnalysesForEmailParam === 'string' && deletedAnalysesForEmailParam) {
           try {
-            const deletedAnalyses = JSON.parse(deletedAnalysesParam);
+            const deletedAnalyses = JSON.parse(deletedAnalysesForEmailParam);
             if (Array.isArray(deletedAnalyses) && deletedAnalyses.length > 0) {
               console.log(`Filtering out ${deletedAnalyses.length} deleted analyses from email report`);
               const prevCount = analyses.length;
