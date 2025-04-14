@@ -96,9 +96,9 @@ export class AnalyticsService {
         uniqueEmails: uniqueEmails.size,
         estimatedUniqueIPs: uniqueIPsCount
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error exporting user summary:', error);
-      return { error: error.message };
+      return { error: error?.message || 'Unknown error' };
     }
   }
   
@@ -179,9 +179,9 @@ export class AnalyticsService {
         totalHazards: hazardData.length - 1,
         totalProducts: productData.length - 1
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error exporting analysis summary:', error);
-      return { error: error.message };
+      return { error: error?.message || 'Unknown error' };
     }
   }
   
@@ -221,7 +221,7 @@ export class AnalyticsService {
         const dislikes = roomFeedback.filter(f => f.feedback_type === 'disliked').length;
         const removals = roomFeedback.filter(f => f.feedback_type === 'remove').length;
         
-        roomFeedbackData.push([roomType, likes, dislikes, removals]);
+        roomFeedbackData.push([roomType, String(likes), String(dislikes), String(removals)]);
       });
       
       // Update room feedback sheet
@@ -245,7 +245,7 @@ export class AnalyticsService {
         const dislikes = categoryFeedback.filter(f => f.feedback_type === 'disliked').length;
         const removals = categoryFeedback.filter(f => f.feedback_type === 'remove').length;
         
-        categoryFeedbackData.push([category, likes, dislikes, removals]);
+        categoryFeedbackData.push([category, String(likes), String(dislikes), String(removals)]);
       });
       
       // Update category feedback sheet
@@ -255,9 +255,9 @@ export class AnalyticsService {
         totalFeedback: feedback.length,
         feedbackTypes: feedbackTypeCounts
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error exporting feedback summary:', error);
-      return { error: error.message };
+      return { error: error?.message || 'Unknown error' };
     }
   }
   
@@ -339,9 +339,9 @@ export class AnalyticsService {
         developmentStages,
         homeTypes
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error exporting demographics summary:', error);
-      return { error: error.message };
+      return { error: error?.message || 'Unknown error' };
     }
   }
   
@@ -395,7 +395,7 @@ export class AnalyticsService {
       
       // Add zip code counts to data
       Object.entries(zipCodeCounts).forEach(([zipCode, count]) => {
-        zipCodeData.push([zipCode, count]);
+        zipCodeData.push([zipCode, String(count)]);
       });
       
       // Update zip code sheet
@@ -405,9 +405,9 @@ export class AnalyticsService {
         totalUsersWithZipCodes: usersWithZipCodes.length,
         regionCounts
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error exporting installation data:', error);
-      return { error: error.message };
+      return { error: error?.message || 'Unknown error' };
     }
   }
   
@@ -563,12 +563,12 @@ export function createAnalyticsEndpoint(analyticsService: AnalyticsService) {
         message: 'Analytics data exported successfully',
         results
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error in analytics endpoint:', error);
       res.status(500).json({
         success: false,
         message: 'Failed to export analytics data',
-        error: error.message
+        error: error?.message || 'Unknown error'
       });
     }
   };
