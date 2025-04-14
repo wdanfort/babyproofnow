@@ -48,13 +48,29 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
       
       // Check for deleted images in localStorage and filter them out
       if (session) {
-        const deletedAnalysesKey = `deleted_analyses_${session.sessionId}`;
+        // Check both old and new format keys for backward compatibility
+        const oldFormatKey = `deleted_analyses_${session.sessionId}`;
+        const newFormatKey = `deletedAnalyses_${session.sessionId}`;
+        
         try {
-          const deletedAnalysesJson = localStorage.getItem(deletedAnalysesKey);
+          // Try the new format key first
+          let deletedAnalysesJson = localStorage.getItem(newFormatKey);
+          
+          // If not found, try the old format key
+          if (!deletedAnalysesJson) {
+            deletedAnalysesJson = localStorage.getItem(oldFormatKey);
+            
+            // If we found data in the old format, migrate it to the new format
+            if (deletedAnalysesJson) {
+              localStorage.setItem(newFormatKey, deletedAnalysesJson);
+              console.log(`Migrated deleted analyses from ${oldFormatKey} to ${newFormatKey}`);
+            }
+          }
+          
           if (deletedAnalysesJson) {
             const deletedAnalyses = JSON.parse(deletedAnalysesJson) as number[];
             if (deletedAnalyses.length > 0) {
-              console.log(`Filtering out ${deletedAnalyses.length} deleted analyses`);
+              console.log(`Filtering out ${deletedAnalyses.length} deleted analyses from view`);
               analysisData = analysisData.filter((analysis: any) => !deletedAnalyses.includes(analysis.id));
             }
           }
@@ -190,9 +206,24 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({
   const getFilteredAnalyses = () => {
     if (!analyses || !analyses.length) return [];
     
-    const deletedAnalysesKey = `deleted_analyses_${session.sessionId}`;
-    const deletedAnalysesJson = localStorage.getItem(deletedAnalysesKey);
+    // Check both old and new format keys for backward compatibility
+    const oldFormatKey = `deleted_analyses_${session.sessionId}`;
+    const newFormatKey = `deletedAnalyses_${session.sessionId}`;
     let deletedAnalyses: number[] = [];
+    
+    // Try the new format key first
+    let deletedAnalysesJson = localStorage.getItem(newFormatKey);
+    
+    // If not found, try the old format key
+    if (!deletedAnalysesJson) {
+      deletedAnalysesJson = localStorage.getItem(oldFormatKey);
+      
+      // If we found data in the old format, migrate it to the new format
+      if (deletedAnalysesJson) {
+        localStorage.setItem(newFormatKey, deletedAnalysesJson);
+        console.log(`Migrated deleted analyses from ${oldFormatKey} to ${newFormatKey}`);
+      }
+    }
     
     if (deletedAnalysesJson) {
       try {
