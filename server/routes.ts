@@ -954,6 +954,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Analytics endpoint for data export to Google Sheets
+  app.get('/api/analytics/export', async (req: Request, res: Response) => {
+    // Check if the analytics service is initialized
+    if (!process.env.GOOGLE_SHEETS_ID || !process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL || !process.env.GOOGLE_PRIVATE_KEY) {
+      return res.status(400).json({
+        success: false,
+        message: 'Analytics export is not configured. Missing required environment variables.'
+      });
+    }
+
+    // Create analytics service
+    const analyticsService = new AnalyticsService({
+      spreadsheetId: process.env.GOOGLE_SHEETS_ID,
+      credentials: {
+        client_email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+        private_key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n')
+      }
+    });
+
+    // Use the analytics endpoint handler
+    const analyticsHandler = createAnalyticsEndpoint(analyticsService);
+    return analyticsHandler(req, res);
+  });
+
   const httpServer = createServer(app);
   
   return httpServer;

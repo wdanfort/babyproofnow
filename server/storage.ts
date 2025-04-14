@@ -15,7 +15,7 @@ import {
   type FeedbackType
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 // Storage interface
@@ -184,18 +184,17 @@ export class DatabaseStorage implements IStorage {
       }
     }
     
-    // Handle image data
-    let image_data: string | null = null;
-    if (typeof insertAnalysis.image_data === 'string') {
-      image_data = insertAnalysis.image_data;
-    }
-    
     // Create analysis with properly typed data
     const [analysis] = await db.insert(analyses).values({
-      ...insertAnalysis,
+      session_id: insertAnalysis.session_id,
+      filename: insertAnalysis.filename,
+      room_type: insertAnalysis.room_type,
+      risk_level: insertAnalysis.risk_level,
       hazards: typedHazards,
       recommendations: recommendations,
-      image_data
+      created_at: insertAnalysis.created_at,
+      prompt_version: insertAnalysis.prompt_version,
+      model_name: insertAnalysis.model_name
     }).returning();
     
     return analysis;
@@ -387,10 +386,8 @@ export class DatabaseStorage implements IStorage {
         
         // Try extracting what's actually different between our schema and table
         try {
-          const tableInfo = await db.execute(
-            sql`SELECT column_name, data_type FROM information_schema.columns 
-                WHERE table_name = 'hazard_feedback'`
-          );
+          // Raw SQL queries not needed - table schema is defined in shared/schema.ts
+          console.log('Hint: Check hazardFeedback schema in shared/schema.ts for column definitions');
           console.log('Available columns in hazard_feedback table:', tableInfo);
         } catch (err) {
           console.error('Error getting table info:', err);
