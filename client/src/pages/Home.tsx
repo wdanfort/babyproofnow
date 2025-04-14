@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { AppSession } from "@/App";
-import { ShieldCheck, Camera, Mail, AlertTriangle, Brain } from "lucide-react";
+import { ShieldCheck, Camera, Mail, AlertTriangle, Brain, X } from "lucide-react";
 import heroImage from "../assets/HeroBabyProofNow.png";
 import nurseryImage from "../assets/nursery.png";
 import livingroomImage from "../assets/livingroom.png";
@@ -10,13 +10,6 @@ import mascotImage from "../assets/faviconBabyproofnow.png";
 import newParentsImage from "../assets/new-parents.png";
 import grandparentsImage from "../assets/grandparents.png";
 import vacationTravelersImage from "../assets/vacation-travelers.png";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
 interface HomeProps {
   createSession: () => Promise<AppSession>;
@@ -82,54 +75,63 @@ const Home: React.FC<HomeProps> = ({ createSession, session }) => {
 
   return (
     <div className="bg-gray-50">
-      {/* Disclaimer Dialog */}
-      <Dialog open={disclaimerOpen} onOpenChange={setDisclaimerOpen}>
-        <DialogContent className="max-w-md mx-auto p-6 pb-0 overflow-hidden">
-          <DialogHeader className="flex flex-col items-center">
-            <img
-              src={mascotImage}
-              alt="BabyProofNow mascot"
-              className="h-16 w-16 mb-2"
-            />
-            <DialogTitle className="text-xl font-semibold text-center text-warmBrown">
-              Disclaimer
-            </DialogTitle>
-            <DialogDescription className="sr-only">
-              Terms and conditions for using BabyProofNow
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="disclaimer-content max-h-60 overflow-y-auto pr-2 my-2">
-            <p className="mb-4 text-gray-700">
-              By using the services of Babyproofnow LLC, you acknowledge and agree that this tool is
-              intended to provide general guidance and suggestions to support
-              your babyproofing efforts. BabyProofNow does not guarantee
-              complete safety or prevent all potential accidents or injuries.
-            </p>
-            <p className="mb-4 text-gray-700">
-              We strongly recommend using BabyProofNow in conjunction with other
-              trusted resources, such as the U.S. Consumer Product Safety
-              Commission's guide to childproofing your home, as well as
-              consulting with certified child safety experts where appropriate.
-            </p>
-            <p className="mb-4 text-sm text-gray-600 italic border-t border-gray-200 pt-4">
-              To support this service, Babyproofnow LLC may occasionally
-              recommend products through affiliate links in addition to standard
-              recommendations. We stand by the quality of these recommendations,
-              but as an Amazon Associate, I earn from qualifying purchases.
-            </p>
-          </div>
-
-          <div className="flex justify-center sticky bottom-0 mt-0 -mb-6 -mx-6 px-0 pt-0 pb-0 bg-gradient-to-b from-white/80 to-white">
-            <Button
-              onClick={confirmStart}
-              className="w-full rounded-none rounded-b-lg shadow-none bg-warmOrange hover:bg-warmOrange/90 text-white font-medium py-4"
+      {/* Custom Disclaimer Modal - more compatible with Safari */}
+      {disclaimerOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+          <div className="relative bg-white rounded-lg max-w-md w-full max-h-[90vh] overflow-hidden">
+            <button 
+              onClick={() => setDisclaimerOpen(false)}
+              className="absolute right-4 top-4 text-gray-500 hover:text-gray-700"
+              aria-label="Close modal"
             >
-              I Understand & Accept
-            </Button>
+              <X size={20} />
+            </button>
+            
+            <div className="p-6">
+              <div className="flex flex-col items-center">
+                <img
+                  src={mascotImage}
+                  alt="BabyProofNow mascot"
+                  className="h-16 w-16 mb-2"
+                />
+                <h2 className="text-xl font-semibold text-center text-warmBrown">
+                  Disclaimer
+                </h2>
+              </div>
+
+              <div className="disclaimer-content max-h-60 overflow-y-auto pr-2 my-4">
+                <p className="mb-4 text-gray-700">
+                  By using the services of Babyproofnow LLC, you acknowledge and agree that this tool is
+                  intended to provide general guidance and suggestions to support
+                  your babyproofing efforts. BabyProofNow does not guarantee
+                  complete safety or prevent all potential accidents or injuries.
+                </p>
+                <p className="mb-4 text-gray-700">
+                  We strongly recommend using BabyProofNow in conjunction with other
+                  trusted resources, such as the U.S. Consumer Product Safety
+                  Commission's guide to childproofing your home, as well as
+                  consulting with certified child safety experts where appropriate.
+                </p>
+                <p className="mb-4 text-sm text-gray-600 italic border-t border-gray-200 pt-4">
+                  To support this service, Babyproofnow LLC may occasionally
+                  recommend products through affiliate links in addition to standard
+                  recommendations. We stand by the quality of these recommendations,
+                  but as an Amazon Associate, I earn from qualifying purchases.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-center bg-gradient-to-b from-white/80 to-white">
+              <button
+                onClick={confirmStart}
+                className="w-full py-4 bg-warmOrange hover:bg-warmOrange/90 text-white font-medium rounded-b-lg"
+              >
+                I Understand & Accept
+              </button>
+            </div>
           </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+      )}
 
       {/* Hero Section */}
       <div className="hero-section relative overflow-hidden">
