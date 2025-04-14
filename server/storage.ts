@@ -42,6 +42,12 @@ export interface IStorage {
   getHazardFeedback(analysisId: number, hazardIndex: number): Promise<HazardFeedback | undefined>;
   getHazardFeedbackBySession(sessionId: string): Promise<HazardFeedback[]>;
   getHazardsByFeedbackType(feedbackType: FeedbackType): Promise<HazardFeedback[]>;
+  
+  // Analytics methods (for data export)
+  getAllUsers(): Promise<User[]>;
+  getAllAnalyses(): Promise<Analysis[]>;
+  getAllSessions(): Promise<Session[]>;
+  getAllHazardFeedback(): Promise<HazardFeedback[]>;
 }
 
 // Database implementation of storage
@@ -424,6 +430,55 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(hazardFeedback)
       .where(eq(hazardFeedback.feedback_type, feedbackType));
+  }
+  
+  // Analytics methods
+  async getAllUsers(): Promise<User[]> {
+    // Get all users for analytics purposes
+    try {
+      const allUsers = await db.select().from(users);
+      console.log(`Found ${allUsers.length} users for analytics`);
+      return allUsers;
+    } catch (error) {
+      console.error('Error getting all users:', error);
+      return [];
+    }
+  }
+  
+  async getAllAnalyses(): Promise<Analysis[]> {
+    // Get all analyses for analytics purposes
+    try {
+      const allAnalyses = await db.select().from(analyses);
+      console.log(`Found ${allAnalyses.length} analyses for analytics`);
+      return allAnalyses;
+    } catch (error) {
+      console.error('Error getting all analyses:', error);
+      return [];
+    }
+  }
+  
+  async getAllSessions(): Promise<Session[]> {
+    // Get all sessions for analytics purposes
+    try {
+      const allSessions = await db.select().from(sessions);
+      console.log(`Found ${allSessions.length} sessions for analytics`);
+      return allSessions;
+    } catch (error) {
+      console.error('Error getting all sessions:', error);
+      return [];
+    }
+  }
+  
+  async getAllHazardFeedback(): Promise<HazardFeedback[]> {
+    // Get all hazard feedback for analytics purposes
+    try {
+      const allFeedback = await db.select().from(hazardFeedback);
+      console.log(`Found ${allFeedback.length} feedback entries for analytics`);
+      return allFeedback;
+    } catch (error) {
+      console.error('Error getting all feedback:', error);
+      return [];
+    }
   }
 }
 
