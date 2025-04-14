@@ -952,6 +952,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+  
+  // New endpoint for updating hazard properties (like gate_width_inches)
+  app.patch('/api/hazard-update', async (req: Request, res: Response) => {
+    try {
+      // Create a schema for validating the request
+      const updateHazardSchema = z.object({
+        sessionId: z.string(),
+        analysisId: z.number(),
+        hazardIndex: z.number().int().min(0),
+        gateWidthInches: z.number().positive().optional()
+      });
+      
+      // Validate the request
+      const validation = updateHazardSchema.safeParse(req.body);
+      if (!validation.success) {
+        return res.status(400).json({ 
+          message: 'Invalid request data',
+          errors: validation.error.errors
+        });
+      }
+      
+      const { sessionId, analysisId, hazardIndex, gateWidthInches } = validation.data;
+      
+      // Get the analysis to verify it exists and belongs to the session
+      const analyses = await storage.getAnalysesBySessionId(sessionId);
+      const analysis = analyses.find(a => a.id === analysisId);
+      
+      if (!analysis) {
+        return res.status(404).json({ 
+          message: 'Analysis not found'
+        });
+      }
+      
+      if (!analysis.hazards || !Array.isArray(analysis.hazards) || !analysis.hazards[hazardIndex]) {
+        return res.status(404).json({ 
+          message: 'Hazard not found in the specified analysis'
+        });
+      }
+      
+      // If gate width is provided, update it
+      if (gateWidthInches !== undefined) {
+        const success = await storage.updateHazardProperty(
+          analysisId, 
+          hazardIndex, 
+          'gate_width_inches', 
+          gateWidthInches
+        );
+        
+        if (!success) {
+          return res.status(500).json({ 
+            message: 'Failed to update gate width'
+          });
+        }
+        
+        return res.status(200).json({
+          success: true,
+          message: 'Gate width updated successfully',
+          gateWidthInches
+        });
+      } else {
+        return res.status(400).json({ 
+          message: 'No properties to update were provided'
+        });
+      }
+    } catch (error) {
+      console.error('Error updating hazard properties:', error);
+      res.status(500).json({ 
+        message: 'Failed to update hazard properties',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
 
   const httpServer = createServer(app);
   
