@@ -956,8 +956,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Analytics endpoint for data export to Google Sheets
   app.get('/api/analytics/export', async (req: Request, res: Response) => {
-    // Check if the analytics service is initialized
-    if (!process.env.GOOGLE_SHEETS_ID || !process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL || !process.env.GOOGLE_PRIVATE_KEY) {
+    // Check if the analytics service is initialized with all required environment variables
+    if (!process.env.GOOGLE_SHEETS_ID || 
+        !process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL || 
+        !process.env.GOOGLE_PRIVATE_KEY || 
+        !process.env.ANALYTICS_API_KEY) {
       return res.status(400).json({
         success: false,
         message: 'Analytics export is not configured. Missing required environment variables.'

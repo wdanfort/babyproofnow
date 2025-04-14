@@ -3,7 +3,26 @@ import { storage } from '../storage';
 import { Analysis, User, HazardFeedback, Session } from '@shared/schema';
 import { Request, Response } from 'express';
 
-// We'll need to get a Google API key
+/**
+ * Google Sheets Analytics Integration
+ * 
+ * This module exports application analytics data to Google Sheets for reporting.
+ * 
+ * Required environment variables:
+ * - GOOGLE_SHEETS_ID: The ID of the Google Sheet (found in the URL)
+ * - GOOGLE_SERVICE_ACCOUNT_EMAIL: Service account email from Google Cloud Console
+ * - GOOGLE_PRIVATE_KEY: Private key for the service account
+ * - ANALYTICS_API_KEY: API key to protect the analytics endpoint
+ * 
+ * To set up:
+ * 1. Create a Google Cloud project
+ * 2. Enable Google Sheets API
+ * 3. Create a service account with permission to edit sheets
+ * 4. Create a key for the service account and download the JSON file
+ * 5. Share the Google Sheet with the service account email (with edit permission)
+ * 6. Set the environment variables
+ */
+
 interface AnalyticsParams {
   spreadsheetId: string;
   credentials: {
@@ -545,6 +564,17 @@ export class AnalyticsService {
 
 /**
  * Create an HTTP endpoint handler for the analytics service
+ * 
+ * This function creates an Express handler for the analytics endpoint.
+ * It requires an ANALYTICS_API_KEY in the X-API-Key header for security.
+ * 
+ * Usage:
+ * 1. Make a GET request to /api/analytics/export
+ * 2. Include the X-API-Key header with the ANALYTICS_API_KEY
+ * 3. The response will be a JSON object with analytics data and Google Sheets update status
+ * 
+ * Example:
+ * curl -H "X-API-Key: your_api_key" http://localhost:5000/api/analytics/export
  */
 export function createAnalyticsEndpoint(analyticsService: AnalyticsService) {
   return async (req: Request, res: Response) => {
