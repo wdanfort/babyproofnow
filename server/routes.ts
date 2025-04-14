@@ -24,6 +24,7 @@ import {
 import { AffiliateProduct } from "@shared/affiliate-links";
 import { analyzeImage, categorizeHazard } from "./services/openai";
 import { sendSafetyReport } from "./services/sendgrid";
+import { AnalyticsService, createAnalyticsEndpoint } from "./services/analytics";
 
 // Rate limiters for security
 const sessionRateLimit = rateLimit({

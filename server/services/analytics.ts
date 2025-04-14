@@ -136,7 +136,7 @@ export class AnalyticsService {
             hazardData.push([
               analysis.room_type,
               hazard.description,
-              hazard.risk_level,
+              String(hazard.risk_level),
               hazard.recommendation,
               new Date(analysis.created_at).toISOString(),
               analysis.model_name || 'gpt-4o'
@@ -295,7 +295,7 @@ export class AnalyticsService {
       
       const ageGroupData = [
         ['Age Group', 'Count'],
-        ...Object.entries(ageGroups).map(([group, count]) => [group, count])
+        ...Object.entries(ageGroups).map(([group, count]) => [group, String(count)])
       ];
       
       // Update age group sheet
@@ -311,7 +311,7 @@ export class AnalyticsService {
       
       const stageData = [
         ['Development Stage', 'Count'],
-        ...Object.entries(developmentStages).map(([stage, count]) => [stage, count])
+        ...Object.entries(developmentStages).map(([stage, count]) => [stage, String(count)])
       ];
       
       // Update development stage sheet
@@ -327,7 +327,7 @@ export class AnalyticsService {
       
       const homeTypeData = [
         ['Home Type', 'Count'],
-        ...Object.entries(homeTypes).map(([type, count]) => [type, count])
+        ...Object.entries(homeTypes).map(([type, count]) => [type, String(count)])
       ];
       
       // Update home type sheet
@@ -365,16 +365,16 @@ export class AnalyticsService {
       
       const regionData = [
         ['Region', 'Count', 'Description'],
-        ['0', regionCounts['0'] || 0, 'Northeast (CT, MA, ME, NH, NJ, RI, VT, Puerto Rico, Virgin Islands)'],
-        ['1', regionCounts['1'] || 0, 'Northeast (DE, NY, PA)'],
-        ['2', regionCounts['2'] || 0, 'Mid-Atlantic (DC, MD, NC, SC, VA, WV)'],
-        ['3', regionCounts['3'] || 0, 'Southeast (AL, FL, GA, MS, TN)'],
-        ['4', regionCounts['4'] || 0, 'Midwest (IN, KY, MI, OH)'],
-        ['5', regionCounts['5'] || 0, 'Midwest (IA, MN, MT, ND, SD, WI)'],
-        ['6', regionCounts['6'] || 0, 'South Central (IL, KS, MO, NE)'],
-        ['7', regionCounts['7'] || 0, 'South Central (AR, LA, OK, TX)'],
-        ['8', regionCounts['8'] || 0, 'Mountain (AZ, CO, ID, NM, NV, UT, WY)'],
-        ['9', regionCounts['9'] || 0, 'West Coast (AK, CA, HI, OR, WA)']
+        ['0', String(regionCounts['0'] || 0), 'Northeast (CT, MA, ME, NH, NJ, RI, VT, Puerto Rico, Virgin Islands)'],
+        ['1', String(regionCounts['1'] || 0), 'Northeast (DE, NY, PA)'],
+        ['2', String(regionCounts['2'] || 0), 'Mid-Atlantic (DC, MD, NC, SC, VA, WV)'],
+        ['3', String(regionCounts['3'] || 0), 'Southeast (AL, FL, GA, MS, TN)'],
+        ['4', String(regionCounts['4'] || 0), 'Midwest (IN, KY, MI, OH)'],
+        ['5', String(regionCounts['5'] || 0), 'Midwest (IA, MN, MT, ND, SD, WI)'],
+        ['6', String(regionCounts['6'] || 0), 'South Central (IL, KS, MO, NE)'],
+        ['7', String(regionCounts['7'] || 0), 'South Central (AR, LA, OK, TX)'],
+        ['8', String(regionCounts['8'] || 0), 'Mountain (AZ, CO, ID, NM, NV, UT, WY)'],
+        ['9', String(regionCounts['9'] || 0), 'West Coast (AK, CA, HI, OR, WA)']
       ];
       
       // Update region sheet
