@@ -999,7 +999,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         sessionId: z.string(),
         analysisId: z.number(),
         hazardIndex: z.number().int().min(0),
-        gateWidthInches: z.number().positive().optional()
+        gateWidthInches: z.number().nullable().optional()
       });
       
       // Validate the request

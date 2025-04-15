@@ -349,7 +349,7 @@ export async function sendSafetyReport({
             <div style="padding-left: 15px;">
         `;
         
-        gates.forEach(gate => {
+        gates.forEach((gate: any) => {
           const location = gate.description.replace(/gate/i, '').trim() || 'Gate opening';
           let gateTypeRecommendation = '';
           

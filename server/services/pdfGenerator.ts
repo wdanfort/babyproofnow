@@ -190,13 +190,13 @@ export async function generateSafetyReportPdf(
         
         // Add gate measurements by room
         Array.from(roomGateMap.entries()).forEach(([roomType, gates]) => {
-          const roomTypeFormatted = roomType.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+          const roomTypeFormatted = roomType.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase());
           
           doc.font('Helvetica-Bold')
              .fillColor('#333')
              .text(`${roomTypeFormatted}:`, { continued: false });
              
-          gates.forEach((gate, index) => {
+          gates.forEach((gate: any, index: number) => {
             const location = gate.description.replace(/gate/i, '').trim() || 'Gate opening';
             let gateTypeRecommendation = '';
             
