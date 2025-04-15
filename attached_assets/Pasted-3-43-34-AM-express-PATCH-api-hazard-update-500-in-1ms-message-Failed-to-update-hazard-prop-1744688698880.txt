@@ -1,0 +1,88 @@
+3:43:34 AM [express] PATCH /api/hazard-update 500 in 1ms :: {"message":"Failed to update hazard prop…
+Error updating hazard properties: ReferenceError: z is not defined
+    at <anonymous> (/home/runner/workspace/server/routes.ts:960:34)
+    at Layer.handle [as handle_request] (/home/runner/workspace/node_modules/express/lib/router/layer.js:95:5)
+    at next (/home/runner/workspace/node_modules/express/lib/router/route.js:149:13)
+    at Route.dispatch (/home/runner/workspace/node_modules/express/lib/router/route.js:119:3)
+    at Layer.handle [as handle_request] (/home/runner/workspace/node_modules/express/lib/router/layer.js:95:5)
+    at /home/runner/workspace/node_modules/express/lib/router/index.js:284:15
+    at Function.process_params (/home/runner/workspace/node_modules/express/lib/router/index.js:346:12)
+    at next (/home/runner/workspace/node_modules/express/lib/router/index.js:280:10)
+    at <anonymous> (/home/runner/workspace/server/index.ts:39:3)
+    at Layer.handle [as handle_request] (/home/runner/workspace/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/home/runner/workspace/node_modules/express/lib/router/index.js:328:13)
+    at /home/runner/workspace/node_modules/express/lib/router/index.js:286:9
+    at Function.process_params (/home/runner/workspace/node_modules/express/lib/router/index.js:346:12)
+    at next (/home/runner/workspace/node_modules/express/lib/router/index.js:280:10)
+    at urlencodedParser (/home/runner/workspace/node_modules/body-parser/lib/types/urlencoded.js:85:7)
+    at Layer.handle [as handle_request] (/home/runner/workspace/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/home/runner/workspace/node_modules/express/lib/router/index.js:328:13)
+    at /home/runner/workspace/node_modules/express/lib/router/index.js:286:9
+    at Function.process_params (/home/runner/workspace/node_modules/express/lib/router/index.js:346:12)
+    at next (/home/runner/workspace/node_modules/express/lib/router/index.js:280:10)
+    at /home/runner/workspace/node_modules/body-parser/lib/read.js:137:5
+    at AsyncResource.runInAsyncScope (node:async_hooks:206:9)
+    at invokeCallback (/home/runner/workspace/node_modules/raw-body/index.js:238:16)
+    at done (/home/runner/workspace/node_modules/raw-body/index.js:227:7)
+    at IncomingMessage.onEnd (/home/runner/workspace/node_modules/raw-body/index.js:287:7)
+    at IncomingMessage.emit (node:events:518:28)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)
+3:43:38 AM [express] PATCH /api/hazard-update 500 in 1ms :: {"message":"Failed to update hazard prop…
+Error updating hazard properties: ReferenceError: z is not defined
+    at <anonymous> (/home/runner/workspace/server/routes.ts:960:34)
+    at Layer.handle [as handle_request] (/home/runner/workspace/node_modules/express/lib/router/layer.js:95:5)
+    at next (/home/runner/workspace/node_modules/express/lib/router/route.js:149:13)
+    at Route.dispatch (/home/runner/workspace/node_modules/express/lib/router/route.js:119:3)
+    at Layer.handle [as handle_request] (/home/runner/workspace/node_modules/express/lib/router/layer.js:95:5)
+    at /home/runner/workspace/node_modules/express/lib/router/index.js:284:15
+    at Function.process_params (/home/runner/workspace/node_modules/express/lib/router/index.js:346:12)
+    at next (/home/runner/workspace/node_modules/express/lib/router/index.js:280:10)
+    at <anonymous> (/home/runner/workspace/server/index.ts:39:3)
+    at Layer.handle [as handle_request] (/home/runner/workspace/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/home/runner/workspace/node_modules/express/lib/router/index.js:328:13)
+    at /home/runner/workspace/node_modules/express/lib/router/index.js:286:9
+    at Function.process_params (/home/runner/workspace/node_modules/express/lib/router/index.js:346:12)
+    at next (/home/runner/workspace/node_modules/express/lib/router/index.js:280:10)
+    at urlencodedParser (/home/runner/workspace/node_modules/body-parser/lib/types/urlencoded.js:85:7)
+    at Layer.handle [as handle_request] (/home/runner/workspace/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/home/runner/workspace/node_modules/express/lib/router/index.js:328:13)
+    at /home/runner/workspace/node_modules/express/lib/router/index.js:286:9
+    at Function.process_params (/home/runner/workspace/node_modules/express/lib/router/index.js:346:12)
+    at next (/home/runner/workspace/node_modules/express/lib/router/index.js:280:10)
+    at /home/runner/workspace/node_modules/body-parser/lib/read.js:137:5
+    at AsyncResource.runInAsyncScope (node:async_hooks:206:9)
+    at invokeCallback (/home/runner/workspace/node_modules/raw-body/index.js:238:16)
+    at done (/home/runner/workspace/node_modules/raw-body/index.js:227:7)
+    at IncomingMessage.onEnd (/home/runner/workspace/node_modules/raw-body/index.js:287:7)
+    at IncomingMessage.emit (node:events:518:28)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)
+3:43:47 AM [express] PATCH /api/hazard-update 500 in 1ms :: {"message":"Failed to update hazard prop…
+Analysis 355, Hazard 0: Staircase without a barrier. Has affiliate_product: true
+Analysis 355, Hazard 1: Console table with decorative items. Has affiliate_product: false
+Analysis 355, Hazard 2: Mirror on the wall. Has affiliate_product: false
+Analysis 355, Hazard 3: Plants on console table. Has affiliate_product: false
+Analysis 355, Hazard 4: Open electrical outlets. Has affiliate_product: true
+Found 0 feedback entries for summary of session ZNQ6hCtFTKPjm190
+Analysis 355, Hazard 0: Staircase without a barrier Has affiliate_product: true
+Analysis 355, Hazard 1: Console table with decorative items Has affiliate_product: false
+Analysis 355, Hazard 2: Mirror on the wall Has affiliate_product: false
+Analysis 355, Hazard 3: Plants on console table Has affiliate_product: false
+Analysis 355, Hazard 4: Open electrical outlets Has affiliate_product: true
+Retrieved session for ID ZNQ6hCtFTKPjm190: found
+Analyses count: 1
+Analysis 1 room type: unknown
+Analysis 1 hazards count: 5
+Hazard 1.1: Staircase without a barrier Has affiliate product: true
+Affiliate product for 1.1: baby_gate_stairs Wall-mounted baby gate for top of stairs
+Hazard 1.2: Console table with decorative items Has affiliate product: false
+Hazard 1.3: Mirror on the wall Has affiliate product: false
+Hazard 1.4: Plants on console table Has affiliate product: false
+Hazard 1.5: Open electrical outlets Has affiliate product: true
+Affiliate product for 1.5: outlet_cover Electrical outlet covers
+Filtered affiliate products count after removing feedback: 2
+Found affiliate products for summary: 2
+Product 1: baby_gate_stairs - Wall-mounted baby gate for top of stairs
+Product 2: outlet_cover - Electrical outlet covers
+3:44:06 AM [express] GET /api/summary/ZNQ6hCtFTKPjm190 200 in 470ms :: {"analyzed":{"roomCount":1,"p…

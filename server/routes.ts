@@ -11,6 +11,7 @@ import path from "path";
 import fs from "fs/promises";
 import { nanoid } from "nanoid";
 import rateLimit from 'express-rate-limit';
+import { z } from "zod";
 import { 
   RoomType, 
   emailSchema, 
