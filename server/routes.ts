@@ -573,6 +573,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log(`Product ${index + 1}: ${product.type} - ${product.description}`);
         });
       
+      // Extract gate measurements from hazards
+      const gateHazards = allHazards.filter(h => {
+        // Check if this is a gate-related hazard
+        const isGateHazard = (
+          (h.affiliate_product?.type === 'baby_gate_pressure' || 
+           h.affiliate_product?.type === 'baby_gate_stairs') ||
+          h.recommendation?.toLowerCase().includes('gate') ||
+          h.description?.toLowerCase().includes('gate')
+        );
+        
+        // Only include if it has gate_width_inches measurement
+        return isGateHazard && h.gate_width_inches;
+      });
+      
+      // Organize measured gates by room type
+      const gateMeasurements = {
+        totalGates: gateHazards.length,
+        measurementsByRoom: {} as Record<string, { roomType: string, gates: Array<{width: number, description: string, location?: string}> }>
+      };
+      
+      gateHazards.forEach(hazard => {
+        const roomType = hazard.roomType || 'unknown';
+        if (!gateMeasurements.measurementsByRoom[roomType]) {
+          gateMeasurements.measurementsByRoom[roomType] = {
+            roomType,
+            gates: []
+          };
+        }
+        
+        gateMeasurements.measurementsByRoom[roomType].gates.push({
+          width: hazard.gate_width_inches,
+          description: hazard.description,
+          location: hazard.description.replace(/gate/i, '').trim() // Extract location from description
+        });
+      });
+      
       res.status(200).json({
         analyzed: {
           roomCount: roomTypes.length,
@@ -584,6 +620,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         overallRiskLevel: totalRiskLevel,
         topHazards,
         topRecommendations,
+        gateMeasurements,
         childInfo
       });
     } catch (error) {
