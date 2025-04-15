@@ -192,20 +192,27 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
     }
     
     try {
-      // First, update the UI state
-      setGateWidths({
-        ...gateWidths,
-        [hazardIndex]: width
-      });
+      // First, update the UI state - for zero/reset case, we want to remove the value
+      if (width <= 0) {
+        const updatedWidths = { ...gateWidths };
+        delete updatedWidths[hazardIndex];
+        setGateWidths(updatedWidths);
+      } else {
+        setGateWidths({
+          ...gateWidths,
+          [hazardIndex]: width
+        });
+      }
       
       // Then, update the hazard in the database with the gate width
+      // For width = 0, we'll send a special null value to indicate removal
       const response = await fetch('/api/hazard-update', {
         method: 'PATCH',
         body: JSON.stringify({
           sessionId,
           analysisId,
           hazardIndex,
-          gateWidthInches: width
+          gateWidthInches: width <= 0 ? null : width
         }),
         headers: {
           'Content-Type': 'application/json'
@@ -412,8 +419,28 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                               placeholder="Width"
                               value={gateWidths[index] || hazard.gate_width_inches || ''}
                               onChange={(e) => {
+                                // Handle empty string input case
+                                if (e.target.value === '') {
+                                  // Update local state to remove the measurement
+                                  const updatedWidths = { ...gateWidths };
+                                  delete updatedWidths[index];
+                                  setGateWidths(updatedWidths);
+                                  
+                                  // Clear any existing timeout for this hazard
+                                  if (saveTimeouts.current[index]) {
+                                    clearTimeout(saveTimeouts.current[index]);
+                                  }
+                                  
+                                  // Set gate width to null/0 in database
+                                  saveTimeouts.current[index] = setTimeout(() => {
+                                    updateGateWidth(index, 0);
+                                  }, 800);
+                                  
+                                  return;
+                                }
+                                
                                 const value = parseFloat(e.target.value);
-                                if (!isNaN(value) && value > 0) {
+                                if (!isNaN(value) && value >= 0) {
                                   // Update local state
                                   setGateWidths({
                                     ...gateWidths,
@@ -435,12 +462,14 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                             />
                             <span className="text-xs text-orange-700">inches</span>
                           </div>
-                          {(gateWidths[index] || hazard.gate_width_inches) && (
+                          {(typeof gateWidths[index] === 'number' || hazard.gate_width_inches) && (
                             <p className="text-xs text-orange-700 mt-2">
-                              {gateWidths[index] || hazard.gate_width_inches} inch opening. 
+                              {typeof gateWidths[index] === 'number' ? gateWidths[index] : hazard.gate_width_inches} inch opening. 
                               {(() => {
-                                const width = gateWidths[index] || hazard.gate_width_inches || 0;
-                                if (width < 24) {
+                                const width = typeof gateWidths[index] === 'number' ? gateWidths[index] : (hazard.gate_width_inches || 0);
+                                if (width <= 0) {
+                                  return "";
+                                } else if (width < 24) {
                                   return " Most pressure gates fit openings 24-48 inches.";
                                 } else if (width <= 48) {
                                   return " Standard pressure gates will fit this opening.";
