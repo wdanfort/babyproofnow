@@ -603,7 +603,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         gateMeasurements.measurementsByRoom[roomType].gates.push({
-          width: hazard.gate_width_inches,
+          width: hazard.gate_width_inches || 0,
           description: hazard.description,
           location: hazard.description.replace(/gate/i, '').trim() // Extract location from description
         });

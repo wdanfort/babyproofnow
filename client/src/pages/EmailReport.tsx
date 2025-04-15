@@ -243,6 +243,7 @@ const EmailReport: React.FC<EmailReportProps> = ({
             topHazards={[]}
             topRecommendations={[]}
             childInfo={null}
+            gateMeasurements={undefined}
             isLoading={true}
           />
         ) : summaryData && (

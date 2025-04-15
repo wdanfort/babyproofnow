@@ -28,12 +28,29 @@ interface ChildInformation {
   homeType: string | null;
 }
 
+interface GateMeasurement {
+  width: number;
+  description: string;
+  location?: string;
+}
+
+interface RoomGateMeasurements {
+  roomType: string;
+  gates: GateMeasurement[];
+}
+
+interface GateMeasurements {
+  totalGates: number;
+  measurementsByRoom: Record<string, RoomGateMeasurements>;
+}
+
 interface AnalysisSummaryProps {
   analyzed: AnalyzedData;
   overallRiskLevel: number;
   topHazards: TopHazard[];
   topRecommendations: string[];
   childInfo: ChildInformation | null;
+  gateMeasurements?: GateMeasurements;
   isLoading: boolean;
 }
 
@@ -190,6 +207,7 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
   topHazards,
   topRecommendations,
   childInfo,
+  gateMeasurements,
   isLoading,
 }) => {
   if (isLoading) {
@@ -510,6 +528,48 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
             As an Amazon Associate, we earn from qualifying purchases
           </div>
         </div>
+
+        {gateMeasurements && gateMeasurements.totalGates > 0 && (
+          <div className="mt-4 bg-orange-50 p-4 rounded-lg border border-orange-100">
+            <h4 className="font-bold text-gray-800 flex items-center mb-2">
+              <Home className="h-5 w-5 mr-2 text-orange-500" />
+              Gate Measurements
+            </h4>
+            <div className="space-y-3">
+              {Object.values(gateMeasurements.measurementsByRoom).map((roomData, roomIndex) => (
+                <div key={roomIndex} className="border-b border-orange-100 pb-2 last:border-b-0 last:pb-0">
+                  <div className="font-medium text-gray-700 mb-1">{formatRoomType(roomData.roomType)}</div>
+                  <div className="space-y-2">
+                    {roomData.gates.map((gate, gateIndex) => {
+                      let gateTypeRecommendation = '';
+                      if (gate.width < 24) {
+                        gateTypeRecommendation = 'You need an extra-narrow gate';
+                      } else if (gate.width <= 48) {
+                        gateTypeRecommendation = 'Standard pressure gate will fit';
+                      } else if (gate.width <= 60) {
+                        gateTypeRecommendation = 'Extra-wide gate recommended';
+                      } else {
+                        gateTypeRecommendation = 'Custom solution may be needed';
+                      }
+                      
+                      return (
+                        <div key={gateIndex} className="flex items-start pl-3 border-l-2 border-orange-200">
+                          <div>
+                            <div className="flex items-center text-sm">
+                              <span className="font-semibold text-orange-600 mr-1">{gate.width} inches</span> 
+                              <span className="text-gray-600">- {gate.location || 'Gate opening'}</span>
+                            </div>
+                            <div className="text-xs text-gray-600 mt-0.5">{gateTypeRecommendation}</div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="mt-4 text-center border-t border-gray-200 pt-4">
           <p className="text-sm text-gray-600 italic">
