@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -38,6 +38,8 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
   const [hazardFeedback, setHazardFeedback] = useState<Record<number, string>>({});
   // Track gate width measurements for baby gates
   const [gateWidths, setGateWidths] = useState<Record<number, number>>({});
+  // Store timeout references for debouncing
+  const saveTimeouts = useRef<Record<number, NodeJS.Timeout>>({});
   
   // Initialize feedback and gate width measurements from hazards
   useEffect(() => {
@@ -66,6 +68,16 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
       setGateWidths(initialGateWidths);
     }
   }, [hazards]);
+  
+  // Cleanup timeouts when component unmounts
+  useEffect(() => {
+    return () => {
+      // Clear all pending timeouts
+      Object.values(saveTimeouts.current).forEach(timeout => {
+        clearTimeout(timeout);
+      });
+    };
+  }, []);
   // Helper function to format room type
   const formatRoomType = (type: string) => {
     return type
@@ -201,10 +213,12 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
       });
       
       if (response.ok) {
+        // More subtle toast for auto-save
         toast({
           title: "Measurement saved",
-          description: "Gate width measurement has been saved.",
-          variant: "default"
+          description: "Gate width measurement updated automatically",
+          variant: "default",
+          duration: 2000 // shorter display time for better UX
         });
       } else {
         console.error('Failed to save measurement:', await response.text());
@@ -400,22 +414,26 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                               onChange={(e) => {
                                 const value = parseFloat(e.target.value);
                                 if (!isNaN(value) && value > 0) {
+                                  // Update local state
                                   setGateWidths({
                                     ...gateWidths,
                                     [index]: value
                                   });
+                                  
+                                  // Clear any existing timeout for this hazard
+                                  if (saveTimeouts.current[index]) {
+                                    clearTimeout(saveTimeouts.current[index]);
+                                  }
+                                  
+                                  // Auto-save to database after a short delay (debounce)
+                                  saveTimeouts.current[index] = setTimeout(() => {
+                                    updateGateWidth(index, value);
+                                  }, 800); // Increased delay for better UX
                                 }
                               }}
                               className="w-20 px-2 py-1 text-sm border border-orange-200 rounded"
                             />
                             <span className="text-xs text-orange-700">inches</span>
-                            <button
-                              onClick={() => updateGateWidth(index, gateWidths[index] || 0)}
-                              className="ml-auto text-xs bg-orange-500 hover:bg-orange-600 text-white px-3 py-1 rounded transition-colors"
-                              disabled={!gateWidths[index] && !hazard.gate_width_inches}
-                            >
-                              Save
-                            </button>
                           </div>
                           {(gateWidths[index] || hazard.gate_width_inches) && (
                             <p className="text-xs text-orange-700 mt-2">
