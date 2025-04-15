@@ -387,7 +387,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                       <div className="ml-7 mt-3 mb-2">
                         <div className="bg-orange-50 rounded-lg border border-orange-100 p-3">
                           <p className="text-xs font-medium text-orange-700 mb-2">
-                            Measure your opening for the best gate fit
+                            Measure opening width from inside of frame to inside of frame
                           </p>
                           <div className="flex items-center gap-3">
                             <input
