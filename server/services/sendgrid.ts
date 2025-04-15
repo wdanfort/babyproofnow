@@ -298,6 +298,98 @@ export async function sendSafetyReport({
         `;
       }).join('');
     
+    // Extract gate measurements from analyses
+    const gateHazards = analyses.flatMap(analysis => {
+      return (analysis.hazards || []).filter(hazard => {
+        // Skip hazards that are marked for removal
+        if (hazard.feedback === 'remove') return false;
+        
+        // Check if this is a gate-related hazard with measurements
+        const isGateHazard = (
+          (hazard.affiliate_product?.type === 'baby_gate_pressure' || 
+          hazard.affiliate_product?.type === 'baby_gate_stairs') ||
+          (hazard.recommendation?.toLowerCase().includes('gate') || 
+          hazard.description?.toLowerCase().includes('gate'))
+        );
+        
+        return isGateHazard && hazard.gate_width_inches;
+      }).map(hazard => ({
+        ...hazard,
+        roomType: analysis.room_type
+      }));
+    });
+    
+    // Group gates by room type
+    const roomGateMap = new Map();
+    gateHazards.forEach(hazard => {
+      const roomType = hazard.roomType || 'unknown';
+      if (!roomGateMap.has(roomType)) {
+        roomGateMap.set(roomType, []);
+      }
+      roomGateMap.get(roomType).push(hazard);
+    });
+    
+    // Generate gate measurements HTML
+    let gateMeasurementsHTML = '';
+    if (gateHazards.length > 0) {
+      gateMeasurementsHTML = `
+        <h2 style="color: #f97316; margin-top: 30px; border-bottom: 2px solid #f97316; padding-bottom: 8px;">Gate Measurements</h2>
+        <div style="margin: 20px 0; background-color: #fff7ed; padding: 20px; border-radius: 8px; border: 1px solid #fed7aa;">
+          <p style="margin-top: 0; margin-bottom: 15px;">Based on your photos, we've identified the following gate measurements needed for your home:</p>
+          
+          <div style="margin-top: 15px;">
+      `;
+      
+      Array.from(roomGateMap.entries()).forEach(([roomType, gates]) => {
+        const roomTypeFormatted = formatRoomType(roomType);
+        
+        gateMeasurementsHTML += `
+          <div style="margin-bottom: 20px;">
+            <h3 style="margin-top: 0; color: #333; font-size: 16px;">${roomTypeFormatted}:</h3>
+            <div style="padding-left: 15px;">
+        `;
+        
+        gates.forEach(gate => {
+          const location = gate.description.replace(/gate/i, '').trim() || 'Gate opening';
+          let gateTypeRecommendation = '';
+          
+          if (gate.gate_width_inches < 24) {
+            gateTypeRecommendation = 'You need an extra-narrow gate';
+          } else if (gate.gate_width_inches <= 48) {
+            gateTypeRecommendation = 'Standard pressure gate will fit';
+          } else if (gate.gate_width_inches <= 60) {
+            gateTypeRecommendation = 'Extra-wide gate recommended';
+          } else {
+            gateTypeRecommendation = 'Custom solution may be needed';
+          }
+          
+          gateMeasurementsHTML += `
+            <div style="margin-bottom: 12px; border-left: 3px solid #fdba74; padding-left: 10px;">
+              <div style="font-size: 15px;">
+                <span style="color: #ea580c; font-weight: bold;">${gate.gate_width_inches} inches</span> 
+                <span style="color: #666;">- ${location}</span>
+              </div>
+              <div style="font-size: 13px; color: #666; margin-top: 3px;">${gateTypeRecommendation}</div>
+            </div>
+          `;
+        });
+        
+        gateMeasurementsHTML += `
+            </div>
+          </div>
+        `;
+      });
+      
+      gateMeasurementsHTML += `
+          </div>
+          <p style="font-size: 13px; margin-top: 15px; color: #666;">
+            <strong>Note:</strong> When purchasing gates, select a size slightly wider than your measured opening (usually by 1-2 inches) to ensure a proper fit. 
+            For stairways, always use wall-mounted gates at the top of stairs, never pressure-mounted gates.
+          </p>
+        </div>
+      `;
+    }
+
     // Build email HTML
     const emailHtml = `
       <!DOCTYPE html>
@@ -669,6 +761,8 @@ export async function sendSafetyReport({
             <div style="margin: 20px 0;">
               ${roomsHtml}
             </div>
+            
+            ${gateMeasurementsHTML}
             
             <h2 style="color: #f97316; margin-top: 30px; border-bottom: 2px solid #f97316; padding-bottom: 8px;">Your Custom Safety Checklist</h2>
             
