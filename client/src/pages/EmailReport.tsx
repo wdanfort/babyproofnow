@@ -254,6 +254,7 @@ const EmailReport: React.FC<EmailReportProps> = ({
               topHazards={summaryData.topHazards}
               topRecommendations={summaryData.topRecommendations}
               childInfo={summaryData.childInfo}
+              gateMeasurements={summaryData.gateMeasurements}
               isLoading={false}
             />
             <div className="flex justify-center mb-6">

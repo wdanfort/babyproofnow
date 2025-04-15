@@ -148,7 +148,84 @@ export async function generateSafetyReportPdf(
         doc.moveDown(0.7);
       }
       
+      // Extract and add gate measurements section
+      const gateHazards = analyses.flatMap(analysis => {
+        return (analysis.hazards || []).filter(hazard => {
+          // Skip hazards that are marked for removal
+          if (hazard.feedback === 'remove') return false;
+          
+          // Check if this is a gate-related hazard with measurements
+          const isGateHazard = (
+            (hazard.affiliate_product?.type === 'baby_gate_pressure' || 
+             hazard.affiliate_product?.type === 'baby_gate_stairs') ||
+            hazard.recommendation?.toLowerCase().includes('gate') ||
+            hazard.description?.toLowerCase().includes('gate')
+          );
+          
+          return isGateHazard && hazard.gate_width_inches;
+        }).map(hazard => ({
+          ...hazard,
+          roomType: analysis.room_type
+        }));
+      });
+      
+      // Only add gate measurements section if we have gate measurements
+      if (gateHazards.length > 0) {
+        doc.moveDown(1.0);
+        
+        doc.font('Helvetica-Bold')
+           .fillColor('#f97316')
+           .text('Gate Measurements:')
+           .moveDown(0.3);
+        
+        // Group gates by room type
+        const roomGateMap = new Map();
+        gateHazards.forEach(hazard => {
+          const roomType = hazard.roomType || 'unknown';
+          if (!roomGateMap.has(roomType)) {
+            roomGateMap.set(roomType, []);
+          }
+          roomGateMap.get(roomType).push(hazard);
+        });
+        
+        // Add gate measurements by room
+        Array.from(roomGateMap.entries()).forEach(([roomType, gates]) => {
+          const roomTypeFormatted = roomType.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+          
+          doc.font('Helvetica-Bold')
+             .fillColor('#333')
+             .text(`${roomTypeFormatted}:`, { continued: false });
+             
+          gates.forEach((gate, index) => {
+            const location = gate.description.replace(/gate/i, '').trim() || 'Gate opening';
+            let gateTypeRecommendation = '';
+            
+            if (gate.gate_width_inches < 24) {
+              gateTypeRecommendation = 'You need an extra-narrow gate';
+            } else if (gate.gate_width_inches <= 48) {
+              gateTypeRecommendation = 'Standard pressure gate will fit';
+            } else if (gate.gate_width_inches <= 60) {
+              gateTypeRecommendation = 'Extra-wide gate recommended';
+            } else {
+              gateTypeRecommendation = 'Custom solution may be needed';
+            }
+            
+            doc.font('Helvetica')
+               .fillColor('#333')
+               .text(`• ${location}: ${gate.gate_width_inches} inches - ${gateTypeRecommendation}`, { 
+                 indent: 10,
+                 continued: false 
+               });
+          });
+          
+          doc.moveDown(0.5);
+        });
+        
+        doc.moveDown(0.5);
+      }
+      
       // Add follow-up reminder
+      doc.moveDown(0.5);
       doc.font('Helvetica-Bold')
          .fillColor('#f97316')
          .text('Next Steps:')
