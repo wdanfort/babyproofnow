@@ -11,6 +11,12 @@
  * @returns Array of consolidated hazards
  */
 export function consolidateHazards(hazards: any[]): any[] {
+  // First, filter out any hazards marked for removal
+  hazards = hazards.filter(hazard => hazard.feedback !== 'remove');
+  
+  // Log how many hazards remain after filtering
+  console.log(`consolidateHazards: ${hazards.length} hazards after filtering out removed items`);
+  
   // Major categories for common household hazards
   const categories = {
     "bathtub": ["bathtub", "drowning", "water"],

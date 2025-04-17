@@ -302,7 +302,10 @@ export async function sendSafetyReport({
     const gateHazards = analyses.flatMap(analysis => {
       return (analysis.hazards || []).filter(hazard => {
         // Skip hazards that are marked for removal
-        if (hazard.feedback === 'remove') return false;
+        if (hazard.feedback === 'remove') {
+          console.log(`Skipping gate hazard marked for removal: ${hazard.description}`);
+          return false;
+        }
         
         // Check if this is a gate-related hazard with measurements
         const isGateHazard = (

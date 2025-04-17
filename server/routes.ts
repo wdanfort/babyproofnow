@@ -784,11 +784,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
         
         // Filter out hazards marked for removal
+        const excludedHazardsForEmail = new Set<string>();
+        
+        // First build a set of all excluded hazards
+        feedbacks.forEach(feedback => {
+          if (feedback.feedback_type === 'remove') {
+            const key = `${feedback.analysis_id}_${feedback.hazard_index}`;
+            excludedHazardsForEmail.add(key);
+            console.log(`Adding hazard ${key} to exclusion list for email`);
+          }
+        });
+        
+        console.log(`Total excluded hazards for email: ${excludedHazardsForEmail.size}`);
+        
+        // Now filter out hazards and ensure feedback property is set
         analyses.forEach(analysis => {
           if (analysis.hazards && Array.isArray(analysis.hazards)) {
             analysis.hazards = analysis.hazards.filter((hazard, index) => {
               const key = `${analysis.id}_${index}`;
               const feedback = feedbackMap.get(key);
+              
+              // Add feedback property to the hazard object for filtering in other places
+              if (feedback) {
+                hazard.feedback = feedback.feedback_type;
+              }
+              
+              const isExcluded = excludedHazardsForEmail.has(key);
+              if (isExcluded) {
+                console.log(`Filtering out hazard ${key} from email: ${hazard.description}`);
+                return false;
+              }
+              
               return !feedback || feedback.feedback_type !== 'remove';
             });
           }
