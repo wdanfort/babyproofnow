@@ -188,9 +188,17 @@ export class DatabaseStorage implements IStorage {
       risk_level: insertAnalysis.risk_level,
       prompt_version: insertAnalysis.prompt_version || null,
       model_name: insertAnalysis.model_name || 'gpt-4o',
+      created_at: new Date().toISOString(), // Add timestamp
       hazards: typedHazards,
       recommendations: recommendations
     };
+    
+    // Log what we're trying to insert
+    console.log('Creating analysis with data:', {
+      ...analysisData, 
+      hazards: `[${typedHazards.length} hazards]`,
+      recommendations: `[${recommendations.length} recommendations]`
+    });
     
     // Create the analysis
     const [analysis] = await db.insert(analyses).values(analysisData).returning();
@@ -256,19 +264,22 @@ export class DatabaseStorage implements IStorage {
       // Update the specified property for the hazard
       updatedHazards[hazardIndex][property] = value;
       
-      // Update the analysis with the modified hazards array
-      const [updatedAnalysis] = await db
-        .update(analyses)
-        .set({
-          hazards: updatedHazards,
-          // Add 'updated_at' timestamp to trigger proper reload in queries
-          updated_at: new Date().toISOString()
-        })
-        .where(eq(analyses.id, analysisId))
-        .returning();
-      
-      console.log(`Successfully updated hazard property '${property}' for analysis ${analysisId}, hazard ${hazardIndex} to ${JSON.stringify(value)}`);
-      return true;
+      // Update the analysis with the modified hazards array and use only fields that are in the schema
+      try {
+        const [updatedAnalysis] = await db
+          .update(analyses)
+          .set({
+            hazards: updatedHazards
+          })
+          .where(eq(analyses.id, analysisId))
+          .returning();
+        
+        console.log(`Successfully updated hazard property '${property}' for analysis ${analysisId}, hazard ${hazardIndex} to ${JSON.stringify(value)}`);
+        return !!updatedAnalysis;
+      } catch (updateError) {
+        console.error('Error updating hazards:', updateError);
+        return false;
+      }
     } catch (error) {
       console.error('Error updating hazard property:', error);
       return false;
