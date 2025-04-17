@@ -565,10 +565,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`Total excluded hazards: ${excludedHazards.size}`);
       
       // Now filter out hazards marked for removal
+      // Create a deeply filtered copy with no duplicates
+      const uniqueProductTypes = new Set<string>();
       const allAffiliateProducts = filteredAnalyses.flatMap(a => {
         if (!a.hazards || !Array.isArray(a.hazards)) return [];
         
-        return a.hazards
+        const productsFromAnalysis = a.hazards
           .filter((h, index) => {
             // Filter out if hazard is removed
             const key = `${a.id}_${index}`;
@@ -576,12 +578,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             if (isExcluded) {
               console.log(`Filtering out hazard ${a.id}_${index} from affiliate products due to removal feedback`);
+              return false;
             }
             
-            // Only keep if has affiliate product and is not removed
-            return h && h.affiliate_product && !isExcluded;
+            // Check if product exists and hasn't been included yet
+            if (h && h.affiliate_product && h.affiliate_product.type) {
+              // Check for duplicates and skip if we already have this product type
+              if (uniqueProductTypes.has(h.affiliate_product.type)) {
+                console.log(`Skipping duplicate product ${h.affiliate_product.type}`);
+                return false;
+              }
+              
+              // Add to our set of seen product types
+              uniqueProductTypes.add(h.affiliate_product.type);
+              return true;
+            }
+            
+            return false;
           })
-          .map(h => h.affiliate_product);
+          .map(h => {
+            console.log(`Adding product ${h.affiliate_product.type} for hazard: ${h.description}`);
+            return h.affiliate_product;
+          });
+          
+        return productsFromAnalysis;
       });
       
       console.log(`Filtered affiliate products count after removing feedback: ${allAffiliateProducts.length}`);

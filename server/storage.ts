@@ -179,19 +179,21 @@ export class DatabaseStorage implements IStorage {
       }
     }
     
-    // Handle image data
-    let image_data: string | null = null;
-    if (typeof insertAnalysis.image_data === 'string') {
-      image_data = insertAnalysis.image_data;
-    }
-    
     // Create analysis with properly typed data
-    const [analysis] = await db.insert(analyses).values({
-      ...insertAnalysis,
+    // Only include fields that are defined in the schema
+    const analysisData = {
+      session_id: insertAnalysis.session_id,
+      filename: insertAnalysis.filename,
+      room_type: insertAnalysis.room_type,
+      risk_level: insertAnalysis.risk_level,
+      prompt_version: insertAnalysis.prompt_version || null,
+      model_name: insertAnalysis.model_name || 'gpt-4o',
       hazards: typedHazards,
-      recommendations: recommendations,
-      image_data
-    }).returning();
+      recommendations: recommendations
+    };
+    
+    // Create the analysis
+    const [analysis] = await db.insert(analyses).values(analysisData).returning();
     
     return analysis;
   }
@@ -233,6 +235,24 @@ export class DatabaseStorage implements IStorage {
       // Create a deep copy of the hazards array
       const updatedHazards = JSON.parse(JSON.stringify(analysis.hazards));
       
+      // Special logging for gate measurements
+      if (property === 'gate_width_inches') {
+        console.log(`Setting gate measurement for analysis ${analysisId}, hazard ${hazardIndex} to ${value}`);
+        
+        // Additional checks for gate measurements
+        const hazard = updatedHazards[hazardIndex];
+        const isGateHazard = (
+          (hazard.affiliate_product?.type === 'baby_gate_pressure' || 
+           hazard.affiliate_product?.type === 'baby_gate_stairs') ||
+          (hazard.recommendation?.toLowerCase().includes('gate') || 
+           hazard.description?.toLowerCase().includes('gate'))
+        );
+        
+        if (!isGateHazard) {
+          console.log(`Warning: Setting gate measurement for non-gate hazard: ${hazard.description}`);
+        }
+      }
+      
       // Update the specified property for the hazard
       updatedHazards[hazardIndex][property] = value;
       
@@ -240,12 +260,14 @@ export class DatabaseStorage implements IStorage {
       const [updatedAnalysis] = await db
         .update(analyses)
         .set({
-          hazards: updatedHazards
+          hazards: updatedHazards,
+          // Add 'updated_at' timestamp to trigger proper reload in queries
+          updated_at: new Date().toISOString()
         })
         .where(eq(analyses.id, analysisId))
         .returning();
       
-      console.log(`Updated hazard property '${property}' for analysis ${analysisId}, hazard ${hazardIndex}`);
+      console.log(`Successfully updated hazard property '${property}' for analysis ${analysisId}, hazard ${hazardIndex} to ${JSON.stringify(value)}`);
       return true;
     } catch (error) {
       console.error('Error updating hazard property:', error);
