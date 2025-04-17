@@ -597,9 +597,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             return false;
           })
           .map(h => {
-            console.log(`Adding product ${h.affiliate_product.type} for hazard: ${h.description}`);
-            return h.affiliate_product;
-          });
+            if (h.affiliate_product && h.affiliate_product.type) {
+              console.log(`Adding product ${h.affiliate_product.type} for hazard: ${h.description}`);
+              return h.affiliate_product;
+            }
+            return null;
+          })
+          .filter(product => product !== null);
           
         return productsFromAnalysis;
       });
@@ -629,8 +633,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           h.description?.toLowerCase().includes('gate')
         );
         
+        // Check for gate_width_inches - log additional debug info
+        if (isGateHazard) {
+          console.log(`Found gate-related hazard: "${h.description}" with width: ${h.gate_width_inches || 'none'}`);
+        }
+        
         // Only include if it has gate_width_inches measurement
-        return isGateHazard && h.gate_width_inches;
+        return isGateHazard && h.gate_width_inches && h.gate_width_inches > 0;
       });
       
       // Organize measured gates by room type

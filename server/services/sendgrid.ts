@@ -315,7 +315,13 @@ export async function sendSafetyReport({
           hazard.description?.toLowerCase().includes('gate'))
         );
         
-        return isGateHazard && hazard.gate_width_inches;
+        // Log info about gate measurements for debugging
+        if (isGateHazard) {
+          console.log(`Email gate hazard check: "${hazard.description}" has width: ${hazard.gate_width_inches || 'none'}`);
+        }
+        
+        // Only include gates with valid measurements
+        return isGateHazard && hazard.gate_width_inches && hazard.gate_width_inches > 0;
       }).map(hazard => ({
         ...hazard,
         roomType: analysis.room_type
