@@ -259,7 +259,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ sessionId, onUploadComplete }
     };
     
     fetchPreviousImages();
-  }, [sessionId, images.length]); // Depend on both sessionId and images.length to refresh when appropriate
+  }, [sessionId]); // Only depend on sessionId to prevent loop
 
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
