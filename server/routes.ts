@@ -397,6 +397,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       
       // Get the highest risk hazards (top 3) with room information
+      // Create a comprehensive set of hazards to exclude based on both trashing and feedback
+      const excludedHazardsForTopHazards = new Set<string>();
+      
+      // Add all hazards marked for removal to the excluded set
+      feedbacks.forEach(feedback => {
+        if (feedback.feedback_type === 'remove') {
+          const key = `${feedback.analysis_id}_${feedback.hazard_index}`;
+          excludedHazardsForTopHazards.add(key);
+          console.log(`Adding hazard ${key} to exclusion list from feedback (for top hazards)`);
+        }
+      });
+      
       // Also filter out hazards that have been marked for removal
       const allHazards = analyses.flatMap(a => 
         a.hazards
@@ -537,6 +549,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
+      // Create a comprehensive set of hazards to exclude based on both trashing and feedback
+      const excludedHazards = new Set<string>();
+      
+      // Add all hazards marked for removal to the excluded set
+      feedbacks.forEach(feedback => {
+        if (feedback.feedback_type === 'remove') {
+          const key = `${feedback.analysis_id}_${feedback.hazard_index}`;
+          excludedHazards.add(key);
+          console.log(`Adding hazard ${key} to exclusion list from feedback`);
+        }
+      });
+      
+      // Log complete exclusion list for debugging
+      console.log(`Total excluded hazards: ${excludedHazards.size}`);
+      
       // Now filter out hazards marked for removal
       const allAffiliateProducts = filteredAnalyses.flatMap(a => {
         if (!a.hazards || !Array.isArray(a.hazards)) return [];
@@ -545,15 +572,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .filter((h, index) => {
             // Filter out if hazard is removed
             const key = `${a.id}_${index}`;
-            const feedback = feedbackMap.get(key);
-            const isRemoved = feedback && feedback.feedback_type === 'remove';
+            const isExcluded = excludedHazards.has(key);
             
-            if (isRemoved) {
+            if (isExcluded) {
               console.log(`Filtering out hazard ${a.id}_${index} from affiliate products due to removal feedback`);
             }
             
             // Only keep if has affiliate product and is not removed
-            return h && h.affiliate_product && !isRemoved;
+            return h && h.affiliate_product && !isExcluded;
           })
           .map(h => h.affiliate_product);
       });
@@ -573,7 +599,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log(`Product ${index + 1}: ${product.type} - ${product.description}`);
         });
       
-      // Extract gate measurements from hazards
+      // Extract gate measurements from hazards - use excludedHazardsForTopHazards
       const gateHazards = allHazards.filter(h => {
         // Check if this is a gate-related hazard
         const isGateHazard = (
