@@ -564,7 +564,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Log complete exclusion list for debugging
       console.log(`Total excluded hazards: ${excludedHazards.size}`);
       
-      // Now filter out hazards marked for removal
+      // Create a map to track all removed products by type for more comprehensive filtering
+      const removedProductTypes = new Set<string>();
+      
+      // First, identify all product types that have been removed via trash can
+      for (const analysis of filteredAnalyses) {
+        if (!analysis.hazards || !Array.isArray(analysis.hazards)) continue;
+        
+        analysis.hazards.forEach((hazard, index) => {
+          const key = `${analysis.id}_${index}`;
+          if (excludedHazards.has(key) && hazard.affiliate_product?.type) {
+            // Add this product type to our removed set
+            removedProductTypes.add(hazard.affiliate_product.type);
+            console.log(`Marking product type "${hazard.affiliate_product.type}" as removed because hazard was trash-canned`);
+          }
+        });
+      }
+      
+      // Now filter out hazards marked for removal AND products of types that have been removed
       // Create a deeply filtered copy with no duplicates
       const uniqueProductTypes = new Set<string>();
       const allAffiliateProducts = filteredAnalyses.flatMap(a => {
@@ -581,20 +598,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
               return false;
             }
             
-            // Check if product exists and hasn't been included yet
-            if (h && h.affiliate_product && h.affiliate_product.type) {
-              // Check for duplicates and skip if we already have this product type
-              if (uniqueProductTypes.has(h.affiliate_product.type)) {
-                console.log(`Skipping duplicate product ${h.affiliate_product.type}`);
-                return false;
-              }
-              
-              // Add to our set of seen product types
-              uniqueProductTypes.add(h.affiliate_product.type);
-              return true;
+            // Check if product exists
+            if (!h.affiliate_product || !h.affiliate_product.type) {
+              return false;
             }
             
-            return false;
+            // IMPORTANT: Filter out if this product type has been removed elsewhere via trash can
+            if (removedProductTypes.has(h.affiliate_product.type)) {
+              console.log(`Filtering out product ${h.affiliate_product.type} because it was removed in another hazard`);
+              return false;
+            }
+            
+            // Check for duplicates and skip if we already have this product type
+            if (uniqueProductTypes.has(h.affiliate_product.type)) {
+              console.log(`Skipping duplicate product ${h.affiliate_product.type}`);
+              return false;
+            }
+            
+            // Add to our set of seen product types
+            uniqueProductTypes.add(h.affiliate_product.type);
+            return true;
           })
           .map(h => {
             if (h.affiliate_product && h.affiliate_product.type) {

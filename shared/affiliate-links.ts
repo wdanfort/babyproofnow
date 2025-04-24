@@ -51,7 +51,7 @@ export const affiliateProducts: AffiliateProduct[] = [
   {
     type: "furniture_anchor",
     description: "Furniture anchors",
-    link: "https://amzn.to/42n15XJ"
+    link: "https://amzn.to/4cRsHcI"
   }
 ];
 
