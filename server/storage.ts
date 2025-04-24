@@ -223,6 +223,8 @@ export class DatabaseStorage implements IStorage {
   
   async updateHazardProperty(analysisId: number, hazardIndex: number, property: string, value: any): Promise<boolean> {
     try {
+      console.log(`Attempting to update property "${property}" for analysis ${analysisId}, hazard ${hazardIndex} to value:`, value);
+      
       // Get the analysis to update
       const [analysis] = await db
         .select()
@@ -239,6 +241,9 @@ export class DatabaseStorage implements IStorage {
         console.error(`Hazard at index ${hazardIndex} not found in analysis ${analysisId}`);
         return false;
       }
+      
+      // Log what we found
+      console.log(`Found hazard: ${analysis.hazards[hazardIndex].description}`);
       
       // Create a deep copy of the hazards array
       const updatedHazards = JSON.parse(JSON.stringify(analysis.hazards));

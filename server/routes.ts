@@ -1098,24 +1098,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // New endpoint for updating hazard properties (like gate_width_inches)
   app.patch('/api/hazard-update', async (req: Request, res: Response) => {
     try {
-      // Create a schema for validating the request
-      const updateHazardSchema = z.object({
-        sessionId: z.string(),
-        analysisId: z.number(),
-        hazardIndex: z.number().int().min(0),
-        gateWidthInches: z.number().nullable().optional()
-      });
+      console.log('PATCH /api/hazard-update received request:', req.body);
       
-      // Validate the request
-      const validation = updateHazardSchema.safeParse(req.body);
-      if (!validation.success) {
-        return res.status(400).json({ 
-          message: 'Invalid request data',
-          errors: validation.error.errors
-        });
+      // Extract values from request body with type safety
+      const sessionId = req.body.sessionId;
+      const analysisId = req.body.analysisId;
+      const hazardIndex = req.body.hazardIndex;
+      const gateWidthInches = req.body.gateWidthInches; 
+      
+      // Perform manual validation for each field
+      if (!sessionId || typeof sessionId !== 'string') {
+        return res.status(400).json({ message: 'Invalid sessionId' });
       }
       
-      const { sessionId, analysisId, hazardIndex, gateWidthInches } = validation.data;
+      if (!analysisId || typeof analysisId !== 'number') {
+        return res.status(400).json({ message: 'Invalid analysisId' });
+      }
+      
+      if (hazardIndex === undefined || typeof hazardIndex !== 'number' || hazardIndex < 0) {
+        return res.status(400).json({ message: 'Invalid hazardIndex' });
+      }
+      
+      // Validate gateWidthInches if provided
+      if (gateWidthInches !== undefined && gateWidthInches !== null) {
+        if (typeof gateWidthInches !== 'number') {
+          return res.status(400).json({ message: 'Invalid gateWidthInches' });
+        }
+      }
       
       // Get the analysis to verify it exists and belongs to the session
       const analyses = await storage.getAnalysesBySessionId(sessionId);
