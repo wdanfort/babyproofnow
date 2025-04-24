@@ -622,6 +622,19 @@ export async function sendSafetyReport({
                   // Extract unique affiliate products across all hazards
                   const productMap = new Map();
                   
+                  // First, identify all removed product types to exclude them completely
+                  const removedProductTypes = new Set<string>();
+                  
+                  analyses.forEach(analysis => {
+                    const hazards = analysis.hazards || [];
+                    hazards.forEach((hazard: any) => {
+                      if (hazard.feedback === 'remove' && hazard.affiliate_product?.type) {
+                        removedProductTypes.add(hazard.affiliate_product.type);
+                        console.log(`Email: Marking product type "${hazard.affiliate_product.type}" as removed because hazard was trash-canned`);
+                      }
+                    });
+                  });
+                  
                   analyses.forEach(analysis => {
                     const hazards = analysis.hazards || [];
                     hazards.forEach((hazard: any) => {
@@ -630,7 +643,13 @@ export async function sendSafetyReport({
                         return;
                       }
                       
-                      if (hazard.affiliate_product) {
+                      if (hazard.affiliate_product && hazard.affiliate_product.type) {
+                        // Skip if this product type was removed elsewhere
+                        if (removedProductTypes.has(hazard.affiliate_product.type)) {
+                          console.log(`Email: Filtering out product ${hazard.affiliate_product.type} because it was removed in another hazard`);
+                          return;
+                        }
+                        
                         // Check if this hazard should have a product recommendation
                         const hazardText = (hazard.description + ' ' + hazard.recommendation).toLowerCase();
                         const shouldSkipRecommendation = noRecommendationKeywords.some(keyword => 
@@ -646,6 +665,7 @@ export async function sendSafetyReport({
                               product: hazard.affiliate_product, 
                               count: 1 
                             });
+                            console.log(`Email: Adding product ${type} to recommendations`);
                           }
                         }
                       }
