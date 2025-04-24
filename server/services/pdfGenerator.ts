@@ -286,6 +286,19 @@ export async function generateSafetyReportPdf(
       // Extract unique affiliate products (filtering out hazards marked for removal)
       const productMap = new Map();
       
+      // First, identify product types that should be completely removed
+      const removedProductTypes = new Set<string>();
+      
+      analyses.forEach(analysis => {
+        const hazards = analysis.hazards || [];
+        hazards.forEach(hazard => {
+          if (hazard.feedback === 'remove' && hazard.affiliate_product?.type) {
+            removedProductTypes.add(hazard.affiliate_product.type);
+            console.log(`PDF: Marking product type "${hazard.affiliate_product.type}" as removed because hazard was trash-canned`);
+          }
+        });
+      });
+      
       analyses.forEach(analysis => {
         const hazards = analysis.hazards || [];
         hazards.forEach(hazard => {
@@ -294,8 +307,15 @@ export async function generateSafetyReportPdf(
             return;
           }
           
-          if (hazard.affiliate_product) {
+          if (hazard.affiliate_product && hazard.affiliate_product.type) {
             const { type } = hazard.affiliate_product;
+            
+            // Skip if this product type was removed elsewhere
+            if (removedProductTypes.has(type)) {
+              console.log(`PDF: Filtering out product ${type} because it was removed in another hazard`);
+              return;
+            }
+            
             if (productMap.has(type)) {
               productMap.get(type).count += 1;
             } else {
@@ -303,6 +323,7 @@ export async function generateSafetyReportPdf(
                 product: hazard.affiliate_product, 
                 count: 1 
               });
+              console.log(`PDF: Adding product ${type} to recommendations`);
             }
           }
         });

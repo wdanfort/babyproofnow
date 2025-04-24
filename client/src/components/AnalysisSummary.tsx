@@ -240,7 +240,18 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
       'supervision', 'supervise', 'monitor', 'allergen', 'temperature'
     ];
     
-    // First, collect any products already detected in top hazards
+    // First, identify all product types that should be completely removed
+    // (because they're associated with trash-canned hazards)
+    const removedProductTypes = new Set<string>();
+    
+    topHazards.forEach(hazard => {
+      if (hazard.feedback === 'remove' && hazard.affiliate_product?.type) {
+        removedProductTypes.add(hazard.affiliate_product.type);
+        console.log(`UI: Marking product type "${hazard.affiliate_product.type}" as removed because hazard was trash-canned`);
+      }
+    });
+    
+    // Then collect any products already detected in top hazards that weren't removed
     topHazards.forEach(hazard => {
       // Skip if the hazard is marked as "removed" via feedback
       if (hazard.feedback === 'remove') {
@@ -248,7 +259,13 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
         return;
       }
       
-      if (hazard.affiliate_product) {
+      if (hazard.affiliate_product && hazard.affiliate_product.type) {
+        // Skip if this product type was removed elsewhere
+        if (removedProductTypes.has(hazard.affiliate_product.type)) {
+          console.log(`UI: Filtering out product ${hazard.affiliate_product.type} because it was removed in another hazard`);
+          return;
+        }
+        
         // Check if this hazard should have a product recommendation
         const hazardText = (hazard.description + ' ' + hazard.recommendation).toLowerCase();
         const shouldSkipRecommendation = noRecommendationKeywords.some(keyword => 
@@ -275,9 +292,18 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
       console.log("Found allAffiliateProducts in summary:", analyzed.allAffiliateProducts.length);
       analyzed.allAffiliateProducts.forEach((product, index) => {
         console.log(`Product ${index+1} from all analyses:`, product.type, product.description);
-        if (product && product.type && !productMap.has(product.type)) {
-          productMap.set(product.type, { product, count: 1 });
-          console.log(`Added product ${product.type} to recommendations`);
+        
+        // Skip removed product types
+        if (product && product.type) {
+          if (removedProductTypes.has(product.type)) {
+            console.log(`UI: Filtering out global product ${product.type} because it was removed in a hazard`);
+            return;
+          }
+          
+          if (!productMap.has(product.type)) {
+            productMap.set(product.type, { product, count: 1 });
+            console.log(`Added product ${product.type} to recommendations`);
+          }
         }
       });
     } else {
