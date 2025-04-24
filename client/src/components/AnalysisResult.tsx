@@ -12,6 +12,13 @@ import { getAffiliateProductByType, findAffiliateProductForText, AffiliateProduc
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
+// Function to convert numeric risk level to text-based risk level
+export const getRiskLevelText = (riskLevel: number): string => {
+  if (riskLevel >= 8) return "High";
+  if (riskLevel >= 4) return "Medium";
+  return "Low";
+};
+
 interface AnalysisResultProps {
   filename: string;
   roomType: string;
@@ -87,7 +94,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
 
   // Helper function to get risk level class and text
   const getRiskLevelInfo = (level: number) => {
-    if (level >= 7) {
+    if (level >= 8) {
       return {
         className: "bg-red-500 bg-opacity-15 text-red-500",
         text: "High Risk",
@@ -266,7 +273,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
           <span
             className={`px-2 py-1 ${riskLevelInfo.className} rounded text-xs font-medium`}
           >
-            {riskLevelInfo.text} ({riskLevel}/10)
+            {riskLevelInfo.text}
           </span>
         </div>
         
@@ -317,7 +324,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({
                       <div className="flex justify-between gap-2">
                         <p className="text-sm font-medium text-gray-900">{hazard.description}</p>
                         <span className={`px-2 h-6 flex items-center ${hazardRiskInfo.className} rounded text-xs font-medium whitespace-nowrap`}>
-                          {hazard.risk_level}/10
+                          {hazardRiskInfo.text}
                         </span>
                       </div>
                     </div>
