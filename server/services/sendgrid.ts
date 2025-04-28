@@ -226,20 +226,21 @@ export async function sendSafetyReport({
           let fixTimeEstimate;
           if (hazard.risk_level >= 8) {
             fixTimeEstimate = "Fix today";
-          } else if (hazard.risk_level >= 5) {
+          } else if (hazard.risk_level >= 4) {
             fixTimeEstimate = "Fix this week";
           } else {
             fixTimeEstimate = "Fix when possible";
           }
           
-          // Get risk level class
-          let riskLevelClass = hazard.risk_level >= 7 ? 'risk-high' : (hazard.risk_level >= 4 ? 'risk-medium' : 'risk-low');
+          // Get risk level class and text
+          let riskLevelClass = hazard.risk_level >= 8 ? 'risk-high' : (hazard.risk_level >= 4 ? 'risk-medium' : 'risk-low');
+          let riskLevelText = hazard.risk_level >= 8 ? 'High' : (hazard.risk_level >= 4 ? 'Medium' : 'Low');
           
           return `
-          <div style="margin-bottom: 18px; border: 1px solid ${hazard.risk_level >= 7 ? '#fecaca' : (hazard.risk_level >= 4 ? '#fed7aa' : '#bbf7d0')}; border-radius: 6px; overflow: hidden; background-color: white;">
-            <div style="background-color: ${hazard.risk_level >= 7 ? '#fee2e2' : (hazard.risk_level >= 4 ? '#ffedd5' : '#dcfce7')}; padding: 10px 12px; border-bottom: 1px solid ${hazard.risk_level >= 7 ? '#fecaca' : (hazard.risk_level >= 4 ? '#fed7aa' : '#bbf7d0')}; display: flex; justify-content: space-between; align-items: center;">
+          <div style="margin-bottom: 18px; border: 1px solid ${hazard.risk_level >= 8 ? '#fecaca' : (hazard.risk_level >= 4 ? '#fed7aa' : '#bbf7d0')}; border-radius: 6px; overflow: hidden; background-color: white;">
+            <div style="background-color: ${hazard.risk_level >= 8 ? '#fee2e2' : (hazard.risk_level >= 4 ? '#ffedd5' : '#dcfce7')}; padding: 10px 12px; border-bottom: 1px solid ${hazard.risk_level >= 8 ? '#fecaca' : (hazard.risk_level >= 4 ? '#fed7aa' : '#bbf7d0')}; display: flex; justify-content: space-between; align-items: center;">
               <p style="margin: 0; color: #333; font-weight: 600; font-size: 14px;">${hazard.description}</p>
-              <span style="font-size: 15px; font-weight: bold; color: ${hazard.risk_level >= 7 ? '#ef4444' : (hazard.risk_level >= 4 ? '#f97316' : '#22c55e')}; white-space: nowrap;">${hazard.risk_level}/10</span>
+              <span style="font-size: 15px; font-weight: bold; color: ${hazard.risk_level >= 8 ? '#ef4444' : (hazard.risk_level >= 4 ? '#f97316' : '#22c55e')}; white-space: nowrap;">${riskLevelText}</span>
             </div>
             <div style="padding: 12px;">
               <div style="display: block; margin-bottom: 10px;">
@@ -270,17 +271,20 @@ export async function sendSafetyReport({
           sortedHazards.reduce((sum: number, h: any) => sum + h.risk_level, 0) / sortedHazards.length
         );
         
+        // Get risk level text for room
+        const roomRiskLevelText = avgRiskLevel >= 8 ? 'High' : (avgRiskLevel >= 4 ? 'Medium' : 'Low');
+        
         return `
           <div id="${roomType}" style="margin-bottom: 30px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
-            <div style="background-color: ${avgRiskLevel >= 7 ? '#fee2e2' : (avgRiskLevel >= 4 ? '#ffedd5' : '#dcfce7')}; 
-                        border-bottom: 2px solid ${avgRiskLevel >= 7 ? '#fecaca' : (avgRiskLevel >= 4 ? '#fed7aa' : '#bbf7d0')}; 
+            <div style="background-color: ${avgRiskLevel >= 8 ? '#fee2e2' : (avgRiskLevel >= 4 ? '#ffedd5' : '#dcfce7')}; 
+                        border-bottom: 2px solid ${avgRiskLevel >= 8 ? '#fecaca' : (avgRiskLevel >= 4 ? '#fed7aa' : '#bbf7d0')}; 
                         color: #333; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;">
               <div>
                 <h2 style="margin: 0; font-size: 18px;">${roomTypeFormatted}</h2>
                 <p style="margin: 3px 0 0 0; font-size: 13px;">Found ${sortedHazards.length} hazard${sortedHazards.length !== 1 ? 's' : ''}</p>
               </div>
-              <div style="font-size: 20px; font-weight: bold; color: ${avgRiskLevel >= 7 ? '#ef4444' : (avgRiskLevel >= 4 ? '#f97316' : '#22c55e')};">
-                ${avgRiskLevel}/10
+              <div style="font-size: 20px; font-weight: bold; color: ${avgRiskLevel >= 8 ? '#ef4444' : (avgRiskLevel >= 4 ? '#f97316' : '#22c55e')};">
+                ${roomRiskLevelText}
               </div>
             </div>
             <div style="padding: 16px;">
@@ -547,16 +551,21 @@ export async function sendSafetyReport({
                                 const avgRisk = Math.round(
                                   analyses.reduce((sum, a) => sum + a.risk_level, 0) / analyses.length
                                 );
-                                return avgRisk >= 7 ? '#ef4444' : (avgRisk >= 4 ? '#f97316' : '#22c55e');
+                                return avgRisk >= 8 ? '#ef4444' : (avgRisk >= 4 ? '#f97316' : '#22c55e');
                               })()
                             ) 
                           : '#6b7280'
                       };">
                         ${
                           analyses.length > 0 
-                            ? Math.round(analyses.reduce((sum, a) => sum + a.risk_level, 0) / analyses.length)
+                            ? (() => {
+                                const avgRisk = Math.round(
+                                  analyses.reduce((sum, a) => sum + a.risk_level, 0) / analyses.length
+                                );
+                                return avgRisk >= 8 ? 'High' : (avgRisk >= 4 ? 'Medium' : 'Low');
+                              })()
                             : 'N/A'
-                        }/10
+                        }
                       </div>
                       <div style="font-size: 13px; color: #6b7280;">
                         ${
@@ -565,11 +574,11 @@ export async function sendSafetyReport({
                                 const avgRisk = Math.round(
                                   analyses.reduce((sum, a) => sum + a.risk_level, 0) / analyses.length
                                 );
-                                return avgRisk >= 7 
-                                  ? 'High risk - action needed' 
+                                return avgRisk >= 8 
+                                  ? 'Immediate action recommended' 
                                   : (avgRisk >= 4 
-                                      ? 'Medium risk - address soon' 
-                                      : 'Lower risk - fix when convenient');
+                                      ? 'Action recommended soon' 
+                                      : 'Minor improvements needed');
                               })()
                             : 'No rooms analyzed'
                         }
