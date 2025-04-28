@@ -90,12 +90,12 @@ export async function generateSafetyReportPdf(
       
       // Determine safety status based on overall score
       let safetyStatus = 'Safe';
-      if (overallScore >= 7) {
+      if (overallScore >= 8) {
         safetyStatus = 'High Risk';
       } else if (overallScore >= 4) {
-        safetyStatus = 'Needs Attention';
+        safetyStatus = 'Medium Risk';
       } else if (overallScore >= 1) {
-        safetyStatus = 'Generally Safe';
+        safetyStatus = 'Low Risk';
       }
         
       // Add safety snapshot section header
@@ -113,7 +113,10 @@ export async function generateSafetyReportPdf(
       // Safety snapshot details as a simple list
       doc.text(`Safety Status: ${safetyStatus}`, { continued: false });
       doc.moveDown(0.3);
-      doc.text(`Risk Level: ${overallScore}/10`, { continued: false });
+      
+      // Convert score to text-based risk level
+      const riskLevelText = overallScore >= 8 ? "High" : (overallScore >= 4 ? "Medium" : "Low");
+      doc.text(`Risk Level: ${riskLevelText}`, { continued: false });
       doc.moveDown(0.3);
       doc.text(`Rooms Analyzed: ${roomAnalysesMap.size}`, { continued: false });
       doc.moveDown(0.3);
@@ -519,17 +522,22 @@ export async function generateSafetyReportPdf(
             let fixTimeEstimate = "Fix Today";
             if (hazard.risk_level <= 3) {
               fixTimeEstimate = "Fix This Month";
-            } else if (hazard.risk_level <= 6) {
+            } else if (hazard.risk_level <= 7) {
               fixTimeEstimate = "Fix This Week";
             }
             
             // Determine text color based on risk level
             let riskColor = '#22c55e'; // Low risk (green)
-            if (hazard.risk_level >= 7) {
+            if (hazard.risk_level >= 8) {
               riskColor = '#ef4444'; // High risk (red)
             } else if (hazard.risk_level >= 4) {
               riskColor = '#f97316'; // Medium risk (orange)
             }
+            
+            // Determine risk level text
+            let riskLevelText = hazard.risk_level >= 8 
+              ? "High" 
+              : (hazard.risk_level >= 4 ? "Medium" : "Low");
             
             // Draw checkbox
             doc.rect(doc.x, doc.y, 12, 12)
@@ -538,7 +546,7 @@ export async function generateSafetyReportPdf(
             // Move text to the right of the checkbox
             doc.font('Helvetica-Bold')
                .fillColor(riskColor)
-               .text(`${hazard.description} (${hazard.risk_level}/10)`, { continued: false, indent: 18 });
+               .text(`${hazard.description} (${riskLevelText})`, { continued: false, indent: 18 });
             
             doc.font('Helvetica')
                .fillColor('#666')
