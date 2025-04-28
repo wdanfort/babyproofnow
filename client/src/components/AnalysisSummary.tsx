@@ -182,7 +182,7 @@ const formatRoomType = (roomType: string): string => {
 
 const getRiskLevelColor = (riskLevel: number): string => {
   if (riskLevel >= 8) return "bg-red-100 text-red-800 border-red-200";
-  if (riskLevel >= 5) return "bg-yellow-100 text-yellow-800 border-yellow-200";
+  if (riskLevel >= 4) return "bg-yellow-100 text-yellow-800 border-yellow-200";
   return "bg-green-100 text-green-800 border-green-200";
 };
 
@@ -446,13 +446,19 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
 
           <div className={`p-4 rounded-lg border ${getRiskLevelColor(overallRiskLevel)}`}>
             <div className="font-medium text-gray-800 mb-1">Overall Risk Level</div>
-            <div className="text-3xl font-bold">{overallRiskLevel}/10</div>
+            <div className="text-3xl font-bold">
+              {overallRiskLevel >= 8
+                ? "High"
+                : overallRiskLevel >= 4
+                ? "Medium"
+                : "Low"}
+            </div>
             <div className="text-sm mt-1">
               {overallRiskLevel >= 8
-                ? "High risk - immediate action recommended"
-                : overallRiskLevel >= 5
-                ? "Medium risk - action recommended soon"
-                : "Low risk - minor improvements needed"}
+                ? "Immediate action recommended"
+                : overallRiskLevel >= 4
+                ? "Action recommended soon"
+                : "Minor improvements needed"}
             </div>
           </div>
 
@@ -489,7 +495,11 @@ const AnalysisSummary: React.FC<AnalysisSummaryProps> = ({
               <div key={index} className="flex">
                 <div className="flex-shrink-0 mr-3 mt-1">
                   <Badge variant="outline" className={getRiskLevelColor(hazard.risk_level)}>
-                    {hazard.risk_level}/10
+                    {hazard.risk_level >= 8
+                      ? "High"
+                      : hazard.risk_level >= 4
+                      ? "Medium"
+                      : "Low"}
                   </Badge>
                 </div>
                 <div>
