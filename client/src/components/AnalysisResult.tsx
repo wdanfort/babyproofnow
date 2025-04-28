@@ -14,7 +14,7 @@ import { apiRequest } from "@/lib/queryClient";
 
 // Function to convert numeric risk level to text-based risk level
 export const getRiskLevelText = (riskLevel: number): string => {
-  if (riskLevel >= 8) return "High";
+  if (riskLevel >= 7) return "High";
   if (riskLevel >= 4) return "Medium";
   return "Low";
 };
